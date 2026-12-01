@@ -2520,6 +2520,18 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       notice = '';
       refresh();
     }
+    const dmm = FMOREASim.ui.createMultimeterApplet({
+      host: document.querySelector('.bench'),
+      anchor: () => document.getElementById('view3d').hidden
+        ? document.querySelector('.boardscroll')
+        : document.getElementById('navStage3d'),
+      onMeasure: () => setTool('probe'),
+      onClear: () => {
+        probes = [];
+        if (tool !== 'probe') { setTool('probe'); return; }
+        refresh();
+      }
+    });
     function recalc() {
       voltages = null;
       try { solve(); $('error').textContent = ''; }
@@ -2798,6 +2810,13 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       if(sw&&io){io.button=sw.on;document.getElementById('button').checked=sw.on;lastButton=sw.on}
 
       recalc();
+      const [a, b] = probes;
+      dmm.update({
+        probes,
+        reading: a && b && voltages ? voltages(a) - voltages(b) : null,
+        active: tool === 'probe',
+        error: $('error').textContent.trim()
+      });
       updateGuideIndicators();
       updateElectricalIntegration();
       updateJacks();
@@ -2826,12 +2845,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
 
       if (tool === 'probe') {
         title.textContent = 'Voltmetro DC (DMM)';
-        const [a, b] = probes;
-        const ready = b && voltages && Number.isFinite(voltages(a)) && Number.isFinite(voltages(b));
-        const out = document.createElement('p');
-        out.className = 'readout';
-        out.textContent = ready ? 'ΔV = ' + fmt(voltages(a) - voltages(b)) + ' V' : b ? 'Misura indisponibile' : '— V';
-        panel.append(out, 'Puntale A (+): ' + (a || '…') + '   /   Puntale B (−): ' + (b || '…'));
+        panel.append('Usa il multimetro sul banco: puntale rosso A (+), puntale nero COM B (−). La lettura firmata si aggiorna in tempo reale.');
         return;
       }
 

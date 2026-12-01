@@ -546,6 +546,183 @@
     return Object.freeze({ render });
   }
 
+  function createMultimeterApplet({ host, anchor, onMeasure, onClear }) {
+    if (!host || typeof host.append !== 'function') throw new TypeError('A multimeter host element is required.');
+    if (typeof onMeasure !== 'function' || typeof onClear !== 'function') {
+      throw new TypeError('Multimeter actions must be functions.');
+    }
+
+    if (!document.getElementById('fm-dmm-styles')) {
+      const style = document.createElement('style');
+      style.id = 'fm-dmm-styles';
+      style.textContent = `
+        .fm-dmm{position:absolute;z-index:40;width:224px;max-width:calc(100% - 16px);box-sizing:border-box;padding:7px;background:#f2c94c;border:1px solid #8c6b16;border-radius:12px;box-shadow:0 8px 22px #0f172a45;color:#17202a;font:12px/1.35 system-ui,sans-serif;pointer-events:auto;user-select:none}
+        .fm-dmm-head{display:flex;align-items:center;gap:6px;cursor:move;touch-action:none}
+        .fm-dmm-brand{font-weight:850;letter-spacing:.04em}
+        .fm-dmm-mode{margin-left:auto;padding:2px 6px;border-radius:4px;background:#17202a;color:#fff;font-size:10px;font-weight:800;letter-spacing:.05em}
+        .fm-dmm-toggle{width:26px;min-width:26px;height:26px;padding:0!important;border-radius:6px!important;font-size:16px!important;line-height:1}
+        .fm-dmm-body{display:grid;gap:6px;margin-top:6px}
+        .fm-dmm-screen{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#0b1714;border:3px solid #37443c;border-radius:6px;box-shadow:inset 0 1px 5px #0008}
+        .fm-dmm-screen output{min-width:0;flex:1;color:#b8f4c7;font:700 25px/1.1 ui-monospace,Consolas,monospace;text-align:right;font-variant-numeric:tabular-nums}
+        .fm-dmm-unit{color:#b8f4c7;font:700 15px ui-monospace,Consolas,monospace}
+        .fm-dmm-leads{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+        .fm-dmm-lead{display:flex;align-items:center;gap:5px;min-width:0;padding:4px 5px;border:1px solid #aeb8c1;border-radius:5px;background:#fff;font-size:10px;font-weight:800}
+        .fm-dmm-lead::before{content:'';width:8px;height:8px;flex:none;border-radius:50%;background:#cbd5e1}
+        .fm-dmm-lead--red::before{background:#dc2626}
+        .fm-dmm-lead--black::before{background:#1e293b}
+        .fm-dmm-lead output{min-width:0;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475569;font:600 10px ui-monospace,Consolas,monospace}
+        .fm-dmm-status{min-height:28px;color:#334155;font-size:11px}
+        .fm-dmm-actions{display:flex;gap:5px}
+        .fm-dmm button{min-height:30px;padding:3px 8px;border:1px solid #8c9aa8;border-radius:6px;background:#fff;color:#17202a;font:700 11px system-ui,sans-serif;cursor:pointer}
+        .fm-dmm button:focus-visible{outline:3px solid #2563eb;outline-offset:1px}
+        .fm-dmm .fm-dmm-measure{flex:1;background:#174ea6;border-color:#174ea6;color:#fff}
+        .fm-dmm .fm-dmm-measure[aria-pressed=true]{background:#123a79}
+        .fm-dmm--collapsed{width:auto;padding:5px 7px}
+        .fm-dmm--collapsed .fm-dmm-body{display:none}
+      `;
+      document.head.append(style);
+    }
+
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+
+    const make = (tag, className, text) => {
+      const element = document.createElement(tag);
+      element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    };
+    const applet = make('section', 'fm-dmm');
+    applet.setAttribute('aria-label', 'Multimetro digitale, tensione continua');
+    const header = make('div', 'fm-dmm-head');
+    const brand = make('strong', 'fm-dmm-brand', 'FMOREA · DMM');
+    const mode = make('span', 'fm-dmm-mode', 'V⎓ AUTO');
+    const toggle = make('button', 'fm-dmm-toggle', '−');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Riduci multimetro');
+    toggle.setAttribute('aria-expanded', 'true');
+    header.append(brand, mode, toggle);
+
+    const body = make('div', 'fm-dmm-body');
+    const screen = make('div', 'fm-dmm-screen');
+    const display = make('output', '', '----');
+    display.setAttribute('aria-label', 'Lettura in volt');
+    const unit = make('span', 'fm-dmm-unit', 'V');
+    screen.append(display, unit);
+
+    const leads = make('div', 'fm-dmm-leads');
+    const redLead = make('div', 'fm-dmm-lead fm-dmm-lead--red', 'VΩ · A (+)');
+    const redNode = make('output', '', '—');
+    redLead.append(redNode);
+    const blackLead = make('div', 'fm-dmm-lead fm-dmm-lead--black', 'COM · B (−)');
+    const blackNode = make('output', '', '—');
+    blackLead.append(blackNode);
+    leads.append(redLead, blackLead);
+
+    const status = make('div', 'fm-dmm-status', 'Premi Misura e scegli due nodi sul circuito.');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    const actions = make('div', 'fm-dmm-actions');
+    const measure = make('button', 'fm-dmm-measure', 'Misura');
+    measure.type = 'button';
+    measure.setAttribute('aria-pressed', 'false');
+    const clear = make('button', '', 'Nuova misura');
+    clear.type = 'button';
+    actions.append(measure, clear);
+    body.append(screen, leads, status, actions);
+    applet.append(header, body);
+    host.append(applet);
+
+    let userPositioned = false, drag = null;
+    function position() {
+      const hostRect = host.getBoundingClientRect();
+      if (!hostRect.width || !hostRect.height) return;
+      const maxLeft = Math.max(8, host.clientWidth - applet.offsetWidth - 8);
+      const maxTop = Math.max(8, host.clientHeight - applet.offsetHeight - 8);
+      if (userPositioned) {
+        const left = Number.parseFloat(applet.style.left) || 8;
+        const top = Number.parseFloat(applet.style.top) || 8;
+        applet.style.left = Math.max(8, Math.min(maxLeft, left)) + 'px';
+        applet.style.top = Math.max(8, Math.min(maxTop, top)) + 'px';
+        return;
+      }
+      const target = typeof anchor === 'function' ? anchor() : anchor;
+      if (!target) return;
+      const targetRect = target.getBoundingClientRect();
+      if (!targetRect.width || !targetRect.height) return;
+      const left = targetRect.right - hostRect.left - applet.offsetWidth - 10;
+      const top = targetRect.top - hostRect.top + 10;
+      applet.style.left = Math.max(8, Math.min(maxLeft, left)) + 'px';
+      applet.style.top = Math.max(8, Math.min(maxTop, top)) + 'px';
+    }
+
+    header.addEventListener('pointerdown', event => {
+      if (event.target.closest('button')) return;
+      const hostRect = host.getBoundingClientRect();
+      const appletRect = applet.getBoundingClientRect();
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: appletRect.left - hostRect.left, top: appletRect.top - hostRect.top };
+      header.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    header.addEventListener('pointermove', event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      userPositioned = true;
+      applet.style.left = drag.left + event.clientX - drag.x + 'px';
+      applet.style.top = drag.top + event.clientY - drag.y + 'px';
+      position();
+    });
+    header.addEventListener('pointerup', event => {
+      if (drag?.id === event.pointerId) drag = null;
+    });
+    header.addEventListener('pointercancel', () => { drag = null; });
+    toggle.addEventListener('click', () => {
+      const collapsed = applet.classList.toggle('fm-dmm--collapsed');
+      toggle.textContent = collapsed ? '+' : '−';
+      toggle.setAttribute('aria-label', collapsed ? 'Espandi multimetro' : 'Riduci multimetro');
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      requestAnimationFrame(position);
+    });
+    measure.addEventListener('click', onMeasure);
+    clear.addEventListener('click', onClear);
+    window.addEventListener('resize', position);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(position) : null;
+    observer?.observe(host);
+    requestAnimationFrame(position);
+
+    return Object.freeze({
+      update({ probes = [], reading = null, active = false, error = '' } = {}) {
+        const selected = Array.isArray(probes) ? probes.slice(0, 2) : [];
+        redNode.textContent = selected[0] || '—';
+        blackNode.textContent = selected[1] || '—';
+        if (error && selected.length === 2) {
+          display.textContent = 'ERR';
+          status.textContent = error;
+        } else if (Number.isFinite(reading)) {
+          const value = Math.abs(reading).toLocaleString('it-IT', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+          display.textContent = (reading < 0 ? '−' : '+') + value;
+          status.textContent = selected[0] + ' − ' + selected[1] + ' · misura DC in tempo reale.';
+        } else {
+          display.textContent = selected.length === 2 ? 'OL' : '----';
+          status.textContent = selected.length === 1
+            ? 'Puntale rosso su ' + selected[0] + ' · scegli ora il riferimento COM.'
+            : selected.length === 2
+              ? 'Misura non disponibile. ' + (error || 'Controlla collegamenti e alimentazione.')
+              : active
+                ? 'Puntale rosso (+): tocca un nodo del circuito.'
+                : 'Premi Misura e scegli due nodi sul circuito.';
+        }
+        measure.setAttribute('aria-pressed', String(active));
+        measure.textContent = active ? 'Puntali attivi' : 'Misura';
+        position();
+      },
+      position,
+      destroy() {
+        observer?.disconnect();
+        window.removeEventListener('resize', position);
+        applet.remove();
+      }
+    });
+  }
+
   global.FMOREASim = Object.freeze({
     version: '0.1.0',
     vec3,
@@ -553,6 +730,7 @@
     mesh: Object.freeze({ tubeRings, latheRings }),
     electrical: Object.freeze({ solveDC }),
     optics: Object.freeze({ opticalLinkBudget }),
-    rendering: Object.freeze({ createBreadboardRenderer })
+    rendering: Object.freeze({ createBreadboardRenderer }),
+    ui: Object.freeze({ createMultimeterApplet })
   });
 })(globalThis);

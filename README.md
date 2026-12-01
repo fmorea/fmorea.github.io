@@ -25,6 +25,7 @@ Piattaforma telematica d'esame eseguibile direttamente da **GitHub Pages** (`fmo
 - `vec3` e `cameraBasis` condividono operazioni 3D e basi camera con asse verticale Y o Z.
 - `mesh.tubeRings` e `mesh.latheRings` generano le geometrie usate dai renderer Arduino, Fibra e Breadboard.
 - `rendering.createBreadboardRenderer(meshCanvas, labelCanvas)` crea il renderer WebGL della breadboard MB-30; restituisce `null` quando WebGL non è disponibile, così la pagina può mantenere il fallback 2D.
+- `ui.createMultimeterApplet({ host, anchor, onMeasure, onClear })` crea il multimetro compatto condiviso da Breadboard e Arduino; `update({ probes, reading, active, error })` aggiorna display e puntali.
 - `electrical.solveDC` risolve reti didattiche con resistori, diodi e transistor NPN; accetta anche nodi a tensione imposta tramite `fixedVoltages`.
 - `optics.opticalLinkBudget` calcola il bilancio in dB a partire da lunghezze in km, attenuazioni in dB/km e perdite esplicite di connettori, giunti e splitter.
 
