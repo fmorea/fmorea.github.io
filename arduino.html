@@ -1159,31 +1159,31 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     "kind": "led"
   },
   {
-    "name": "Memorizzare una pressione",
+    "name": "Seguire lo stato del pulsante",
     "pages": "299–300",
-    "why": "L’assenza di una scrittura LOW conserva lo stato dell’uscita anche dopo il rilascio.",
+    "why": "Il ramo if accende il LED quando D12 è HIGH; il ramo else lo spegne quando il pulsante viene rilasciato.",
     "wires": "5 V → linea positiva TV; GND → linea negativa TG. Pulsante tra TV49 e a60; cavetto D12 → b60; resistenza pull-down da 10 kΩ tra e60 e TG50. a60, b60 ed e60 sono elettricamente comuni. L è il LED integrato su D13. Il banco precarica anche un LED esterno di osservazione su D13 con 330 Ω in serie verso GND; il ramo è facoltativo.",
-    "watch": "Avvia, poi premi e rilascia il pulsante (o usa il controllo D12). L rimane acceso anche dopo il rilascio. Reset riporta l’uscita allo stato iniziale.",
-    "challenge": "Quale modifica fa seguire al LED lo stato del pulsante?",
-    "answer": "Nel loop scrivi digitalWrite(13, digitalRead(12)); a ogni passaggio.",
+    "watch": "Avvia, poi premi e rilascia il pulsante (o usa il controllo D12). L si accende mentre premi e si spegne al rilascio.",
+    "challenge": "Quale ramo esegue il programma quando D12 torna LOW?",
+    "answer": "Il ramo else esegue digitalWrite(13, LOW), spegnendo il LED.",
     "pins": [
       13
     ],
-    "code": "void setup() {\n  pinMode(13, OUTPUT);\n  pinMode(12, INPUT);\n}\n\nvoid loop() {\n  if (digitalRead(12) == HIGH) {\n    digitalWrite(13, HIGH);\n  }\n}",
+    "code": "void setup() {\n  pinMode(13, OUTPUT);\n  pinMode(12, INPUT);\n}\n\nvoid loop() {\n  if (digitalRead(12) == HIGH) {\n    digitalWrite(13, HIGH);\n  }\n  else {\n    digitalWrite(13, LOW);\n  }\n}",
     "kind": "button"
   },
   {
     "name": "Comandare una luce per cinque secondi",
     "pages": "300–301",
-    "why": "Il pulsante avvia una pausa bloccante. La lettura successiva avviene soltanto al termine della pausa.",
+    "why": "La pausa blocca il loop per 5 s; al termine, una seconda if spegne il LED soltanto se D12 è LOW.",
     "wires": "5 V → linea positiva TV; GND → linea negativa TG. Pulsante tra TV49 e a60; cavetto D12 → b60; resistenza pull-down da 10 kΩ tra e60 e TG50. a60, b60 ed e60 sono elettricamente comuni. L è il LED integrato su D13. Il banco precarica anche un LED esterno di osservazione su D13 con 330 Ω in serie verso GND; il ramo è facoltativo.",
-    "watch": "Avvia, premi brevemente e rilascia il pulsante. Dopo circa 5 s dalla rilevazione della pressione L si spegne. Se tieni premuto, il programma può avviare altre attese.",
+    "watch": "Quando il loop legge D12 HIGH, L si accende e parte l’attesa di 5 s. Al termine si spegne se il pulsante è stato rilasciato; le pressioni brevi durante l’attesa non vengono lette.",
     "challenge": "Perché il LED può restare acceso oltre 5 s?",
-    "answer": "Se D12 è ancora alto al controllo successivo, il programma attende altri 5 s prima di poter eseguire il ramo di spegnimento.",
+    "answer": "Se D12 è ancora HIGH dopo l’attesa, la seconda if non spegne il LED. Il loop riparte, lo mantiene acceso e avvia un’altra attesa di 5 s.",
     "pins": [
       13
     ],
-    "code": "void setup() {\n  pinMode(13, OUTPUT);\n  pinMode(12, INPUT);\n}\n\nvoid loop() {\n  if (digitalRead(12) == HIGH) {\n    digitalWrite(13, HIGH);\n    delay(5000);\n  } else {\n    digitalWrite(13, LOW);\n  }\n}",
+    "code": "void setup() {\n  pinMode(13, OUTPUT);\n  pinMode(12, INPUT);\n}\n\nvoid loop() {\n  if (digitalRead(12) == HIGH) {\n    digitalWrite(13, HIGH);\n  }\n  delay(5000);\n  if (digitalRead(12) == LOW) {\n    digitalWrite(13, LOW);\n  }\n}",
     "kind": "button"
   },
   {

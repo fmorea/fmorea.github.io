@@ -606,6 +606,7 @@
     const screen = make('div', 'fm-dmm-screen');
     const display = make('output', '', '----');
     display.setAttribute('aria-label', 'Lettura in volt');
+    display.setAttribute('aria-live', 'off');
     const unit = make('span', 'fm-dmm-unit', 'V');
     screen.append(display, unit);
 
