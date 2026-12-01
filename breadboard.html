@@ -335,61 +335,127 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
-      margin: 0 0 12px;
-      padding: 10px 12px;
-      border: 1px solid #dbeafe;
-      border-radius: 12px;
-      background: linear-gradient(95deg, #eff6ff, #f8fafc);
+      gap: 8px;
+      margin: 0 0 10px;
+      padding: 7px 10px;
+      border: 1px solid #dbe3eb;
+      border-radius: 10px;
+      background: #f8fafc;
     }
     .lesson-picker, .lesson-nav, .lesson-actions {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
     .lesson-picker { flex: 1 1 340px; }
     .lesson-picker label {
       color: #1e3a8a;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: .04em;
       text-transform: uppercase;
     }
-    .lesson-picker select { flex: 1 1 260px; max-width: 620px; font-weight: 700; }
+    .lesson-picker select { flex: 1 1 260px; max-width: 620px; font-weight: 700; color: #0f172a; }
     .lesson-nav button { min-width: 40px; }
-    .lesson-card {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 14px;
-      margin: 0 0 14px;
-      padding: 14px 16px;
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      background: #f8fbff;
+    .lesson-nav button.primary {
+      color: #fff;
+      background: #2563eb;
+      border-color: #2563eb;
     }
-    .lesson-card h2 { margin: 4px 0 6px; font-size: clamp(18px, 2vw, 23px); }
-    .lesson-card p { margin: 5px 0 9px; }
+    .lesson-nav button.primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    .lesson-card {
+      margin: 14px 0;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, .05);
+    }
+    .lesson-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #dbeafe;
+      background: linear-gradient(95deg, #eff6ff, #f8fafc);
+    }
+    .lesson-card-head h2 { margin: 2px 0 0; font-size: clamp(18px, 2vw, 23px); color: #0f172a; }
     .lesson-kicker { color: #1d4ed8; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-    .lesson-steps { display: grid; gap: 4px; margin: 8px 0; padding-left: 22px; }
+    .lesson-count { color: #1d4ed8; font-size: 12px; font-weight: 800; }
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(230px, .7fr);
+      gap: 16px;
+      padding: 14px 16px;
+    }
+    .lesson-grid h3 { margin: 12px 0 5px; color: #0f172a; font-size: 13px; }
+    .lesson-grid p { margin: 5px 0 9px; }
+    .lesson-steps { display: grid; gap: 5px; margin: 8px 0; padding-left: 22px; }
     .lesson-steps li { padding-left: 3px; }
+    .lesson-note {
+      align-self: start;
+      padding: 12px;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13px;
+    }
+    .lesson-note strong { color: #1e3a8a; }
     .lesson-card details {
-      margin-top: 9px;
-      padding: 8px 10px;
+      margin-top: 10px;
+      padding: 9px 11px;
       border: 1px solid #bbf7d0;
       border-radius: 9px;
       background: #f0fdf4;
     }
     .lesson-card details summary { color: #166534; cursor: pointer; font-weight: 750; }
     .lesson-card details p { margin-bottom: 0; }
-    .lesson-actions { align-content: center; justify-content: flex-end; min-width: 175px; }
-    .lesson-actions button { width: 100%; }
-    .lesson-count { color: #64748b; font-size: 12px; text-align: center; }
+    header.page-head {
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #dbeafe;
+    }
+    .page-head h1 { font-size: clamp(21px, 2.3vw, 28px); }
+    .page-head .subtitle { font-size: 13px; }
+    @media (max-width: 900px) {
+      .lesson-grid { grid-template-columns: 1fr; }
+      .lesson-note { max-width: none; }
+    }
     @media (max-width: 760px) {
-      .lesson-card { grid-template-columns: 1fr; }
-      .lesson-actions { justify-content: flex-start; min-width: 0; }
-      .lesson-actions button { width: auto; min-height: 44px; }
+      .lesson-picker { flex-basis: 100%; }
       .lesson-nav button { min-height: 44px; }
+      .lesson-nav .btn-link, .lesson-nav .btn-primary { min-height: 44px; }
+      .lesson-card-head, .lesson-grid { padding-left: 12px; padding-right: 12px; }
+    }
+    @media (max-width: 620px) {
+      .page-head h1 { font-size: 21px; line-height: 1.2; }
+      .page-head .subtitle { display: none; }
+      .lesson-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+      .lesson-nav button, .lesson-nav .btn-link {
+        min-height: 44px;
+        padding: 5px 8px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .bar { display: grid; gap: 6px; }
+      .bar .tools {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 2px;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+      }
+      .bar .tools button { flex: none; min-height: 44px; }
+      .bar > div { display: flex; gap: 6px; }
     }
   </style>
 </head>
@@ -407,7 +473,7 @@
   </header>
 
   <main>
-    <header>
+    <header class="page-head">
       <div>
         <h1>Breadboard interattiva e simulatore DC</h1>
         <p class="subtitle">Monta circuiti su basetta a 30 colonne con alimentatore da banco, voltmetro e schema elettrico in tempo reale.</p>
@@ -431,32 +497,16 @@
 
     <div class="lesson-bar" aria-label="Navigazione tutorial">
       <div class="lesson-picker">
-        <label for="lessonSelect">Tutorial</label>
-        <select id="lessonSelect" aria-label="Seleziona un tutorial"></select>
+        <label for="lessonSelect">Esperienza</label>
+        <select id="lessonSelect" aria-label="Seleziona un'esperienza"></select>
       </div>
       <div class="lesson-nav">
-        <button id="prevLesson" type="button" aria-label="Tutorial precedente" title="Tutorial precedente">←</button>
-        <button id="nextLesson" type="button" aria-label="Tutorial successivo" title="Tutorial successivo">→</button>
-        <a class="btn-link" href="#lessonGuide">Guida ↓</a>
+        <button id="prevLesson" type="button" aria-label="Esperienza precedente" title="Esperienza precedente">←</button>
+        <button id="nextLesson" type="button" aria-label="Esperienza successiva" title="Esperienza successiva">→</button>
+        <button class="primary" id="loadLessonCircuit" type="button">Carica circuito guida</button>
+        <a class="btn-link" href="#lessonGuide">Guida &amp; Schema ↓</a>
       </div>
     </div>
-    <section class="lesson-card" id="lessonGuide" aria-labelledby="lessonTitle" aria-live="polite">
-      <div>
-        <span class="lesson-kicker" id="lessonLevel"></span>
-        <h2 id="lessonTitle"></h2>
-        <p id="lessonConcept"></p>
-        <ol class="lesson-steps" id="lessonSteps"></ol>
-        <details>
-          <summary id="lessonQuestion"></summary>
-          <p id="lessonAnswer"></p>
-        </details>
-      </div>
-      <div class="lesson-actions">
-        <button class="primary" id="loadLessonCircuit" type="button">Carica circuito guida</button>
-        <a class="btn-link" href="#simulatore">Vai al banco ↓</a>
-        <span class="lesson-count" id="lessonCount"></span>
-      </div>
-    </section>
 
     <div class="bar">
       <nav class="tools" id="tools" aria-label="Strumenti"></nav>
@@ -561,6 +611,31 @@
         <svg id="paper" role="img" aria-label="Schema elettrico del circuito in continua"></svg>
       </div>
       <div id="paperHint" class="status"></div>
+    </section>
+
+    <section class="lesson-card" id="lessonGuide" aria-labelledby="lessonTitle" aria-live="polite">
+      <div class="lesson-card-head">
+        <div>
+          <span class="lesson-kicker" id="lessonLevel"></span>
+          <h2 id="lessonTitle"></h2>
+        </div>
+        <span class="lesson-count" id="lessonCount"></span>
+      </div>
+      <div class="lesson-grid">
+        <div>
+          <p id="lessonConcept"></p>
+          <h3>Prova al banco</h3>
+          <ol class="lesson-steps" id="lessonSteps"></ol>
+          <details>
+            <summary id="lessonQuestion"></summary>
+            <p id="lessonAnswer"></p>
+          </details>
+        </div>
+        <div class="lesson-note">
+          <strong>Come usare questa esperienza</strong>
+          <p>Esamina il circuito e lo schema, poi segui i passaggi al banco. Puoi cambiare componenti e misure: per ricaricare il montaggio di partenza usa «Carica circuito guida».</p>
+        </div>
+      </div>
     </section>
 
     <p class="error" id="error" role="status"></p>
@@ -1590,7 +1665,7 @@
       $('lessonQuestion').textContent = lesson.question;
       $('lessonAnswer').textContent = lesson.answer;
       $('lessonGuide').querySelector('details').open = false;
-      $('lessonCount').textContent = 'Esperienza ' + (currentLesson + 1) + ' di ' + lessons.length + ' · il circuito si carica solo su richiesta.';
+      $('lessonCount').textContent = 'Esperienza ' + (currentLesson + 1) + ' di ' + lessons.length;
       $('prevLesson').disabled = currentLesson === 0;
       $('nextLesson').disabled = currentLesson === lessons.length - 1;
       if (updateHash) history.replaceState(null, '', location.pathname + location.search + '#guida-' + (currentLesson + 1));
