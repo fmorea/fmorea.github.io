@@ -205,6 +205,19 @@
       user-select: none;
       touch-action: pan-x pan-y pinch-zoom;
     }
+    #board.hidden3d, #focus3d[hidden] { display: none !important; }
+    #board3dView[hidden] { display: none; }
+    #board3dCanvas {
+      display: block;
+      width: 100%;
+      min-width: 760px;
+      height: clamp(250px, 32vw, 380px);
+      background: radial-gradient(ellipse at 50% 40%, #fff 0%, #e8eef5 78%, #dbe4ee 100%);
+      touch-action: none;
+      cursor: grab;
+    }
+    #board3dCanvas:active { cursor: grabbing; }
+    .view3d-hint { margin: 0; padding: 7px 12px; color: #475569; font-size: 12px; }
     #board.move-touch { touch-action: none; }
     #board text { font-family: Consolas, ui-monospace, monospace; }
     #board g[data-id]:hover { filter: drop-shadow(0 0 2px #0284c7); }
@@ -432,19 +445,25 @@
       .lesson-card-head, .lesson-grid { padding-left: 12px; padding-right: 12px; }
     }
     @media (max-width: 620px) {
+      .mast { gap: 4px; padding: 6px 8px; }
+      .mast-brand { font-size: 17px; }
+      .mast-nav { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 3px; }
+      .mast-nav a { white-space: nowrap; font-size: 11px; padding: 4px 7px; }
       .page-head h1 { font-size: 21px; line-height: 1.2; }
       .page-head .subtitle { display: none; }
       .lesson-nav {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 44px 44px minmax(0, 1fr);
         width: 100%;
       }
       .lesson-nav button, .lesson-nav .btn-link {
         min-height: 44px;
         padding: 5px 8px;
         font-size: 12px;
-        white-space: nowrap;
       }
+      .lesson-nav > .btn-link { grid-column: 1 / -1; }
+      .lesson-nav > #prevLesson, .lesson-nav > #nextLesson { padding: 5px; }
+      .lesson-nav > #loadLessonCircuit { white-space: nowrap; }
       .bar { display: grid; gap: 6px; }
       .bar .tools {
         width: 100%;
@@ -520,6 +539,8 @@
       <div class="bench">
         <div class="benchhead">
           <strong>Piano di montaggio · Basetta MB-30</strong>
+          <button id="toggle3d" type="button" aria-pressed="false">Vista 3D</button>
+          <button id="focus3d" type="button" hidden>Inquadra componente</button>
           <label>Zoom
             <select id="zoom">
               <option value="1">100%</option>
@@ -590,6 +611,10 @@
             <g id="objects"></g>
             <g id="instrument" pointer-events="none"></g>
           </svg>
+          <div id="board3dView" hidden>
+            <canvas id="board3dCanvas" role="img" aria-label="Vista tridimensionale ruotabile della breadboard e dei componenti"></canvas>
+            <p class="view3d-hint">Trascina per ruotare · rotella o pinch per zoom · la vista 3D segue il circuito montato.</p>
+          </div>
         </div>
         <div class="status" id="status" role="status"></div>
       </div>
@@ -1050,19 +1075,22 @@
       } else {
         art = pts.map(q =>
           line(...q, x, y, 'transparent', 15) +
-          line(...q, x, y, 'url(#bbLead)', 3.2) +
-          circle(q[0], q[1], 2.7, '#e2e8f0', 'stroke="#475569" stroke-width="0.8"')
+          line(...q, x, y, '#334155', 5.2) +
+          line(...q, x, y, 'url(#bbLead)', 2.8) +
+          circle(q[0], q[1], 4.3, '#1e293b', 'stroke="#f8fafc" stroke-width="0.8"') +
+          circle(q[0], q[1], 2.6, 'url(#bbLead)', 'stroke="#e2e8f0" stroke-width="0.7"')
         ).join('');
       }
 
       if (p.t === 'resistor') {
         const resBody = 'M -18 -7.5 C -14 -7.5, -11 -6, -7 -6 L 7 -6 C 11 -6, 14 -7.5, 18 -7.5 C 20 -7.5, 21 -5, 21 0 C 21 5, 20 7.5, 18 7.5 C 14 7.5, 11 6, 7 6 L -7 6 C -11 6, -14 7.5, -18 7.5 C -20 7.5, -21 5, -21 0 C -21 -5, -20 -7.5, -18 -7.5 Z';
         const bandPos = [-13.5, -7.5, -1.5, 11.5];
+        const bodyLength = Math.min(70, Math.max(14, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.46));
         const stripes = p.bands.map((band, i) => {
           const fill = band === 10 ? 'url(#bbGold)' : band === 11 ? 'url(#bbSilver)' : palette[band];
           return '<rect x="' + bandPos[i] + '" y="-7.2" width="3.8" height="14.4" fill="' + fill + '"/>';
         }).join('');
-        art += '<g transform="translate(' + x + ' ' + y + ') rotate(' + ang + ')" filter="url(#bbShadow)">' +
+        art += '<g transform="translate(' + x + ' ' + y + ') rotate(' + ang + ') scale(' + (bodyLength / 42) + ' 0.95)" filter="url(#bbShadow)">' +
                '<path d="' + resBody + '" fill="url(#bbResBody)" stroke="#9a7441" stroke-width="1"/>' +
                stripes +
                '<path d="' + resBody + '" fill="none" stroke="#9a7441" stroke-width="0.9"/>' +
@@ -1112,6 +1140,170 @@
       return '<g data-id="' + p.id + '" style="cursor:grab" opacity="' + (ghost ? .55 : 1) + '">' + art + label(lblX, lblY, p.id, 10, '#0f172a') + '</g>';
     }
 
+    const canvas3d = $('board3dCanvas'), ctx3d = canvas3d.getContext('2d');
+    let view3d = false, yaw3d = -0.28, tilt3d = 0.82, zoom3d = 1, orbit3d = null, pinch3d = 0;
+    const pointers3d = new Map();
+    let target3d = [585, 215, 0], focused3d = false;
+    function paint3D() {
+      if (!view3d || !ctx3d) return;
+      const rect = canvas3d.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      if (!rect.width || !rect.height) return;
+      const width = Math.round(rect.width * dpr), height = Math.round(rect.height * dpr);
+      if (canvas3d.width !== width || canvas3d.height !== height) {
+        canvas3d.width = width;
+        canvas3d.height = height;
+      }
+      ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx3d.clearRect(0, 0, rect.width, rect.height);
+
+      const cosY = Math.cos(yaw3d), sinY = Math.sin(yaw3d);
+      const cosT = Math.cos(tilt3d), sinT = Math.sin(tilt3d);
+      const project = ([x, y, z = 0]) => {
+        const dx = x - target3d[0], dy = y - target3d[1], dz = z - target3d[2];
+        return [
+          dx * cosY + dy * sinY,
+          -dx * sinY * cosT + dy * cosY * cosT - dz * sinT,
+          -dx * sinY * sinT + dy * cosY * sinT + dz * cosT
+        ];
+      };
+      const bounds = [];
+      for (const x of [5, 1165]) for (const y of [4, 430]) for (const z of [-14, 32]) bounds.push(project([x, y, z]));
+      const minX = Math.min(...bounds.map(p => p[0])), maxX = Math.max(...bounds.map(p => p[0]));
+      const minY = Math.min(...bounds.map(p => p[1])), maxY = Math.max(...bounds.map(p => p[1]));
+      const scale = Math.min((rect.width - 44) / (maxX - minX), (rect.height - 44) / (maxY - minY)) * zoom3d * (focused3d ? 2.6 : 1);
+      const ox = rect.width / 2 - (focused3d ? 0 : (minX + maxX) * scale / 2);
+      const oy = rect.height / 2 - (focused3d ? 0 : (minY + maxY) * scale / 2);
+      const screen = p => { const q = project(p); return [ox + q[0] * scale, oy + q[1] * scale, q[2]]; };
+      const polygon = (points, fill, stroke = '') => {
+        const ps = points.map(screen);
+        ctx3d.beginPath();
+        ctx3d.moveTo(ps[0][0], ps[0][1]);
+        ps.slice(1).forEach(p => ctx3d.lineTo(p[0], p[1]));
+        ctx3d.closePath();
+        ctx3d.fillStyle = fill;
+        ctx3d.fill();
+        if (stroke) { ctx3d.strokeStyle = stroke; ctx3d.lineWidth = 0.8; ctx3d.stroke(); }
+      };
+      const line3d = (points, color, width, highlight = '') => {
+        const ps = points.map(screen);
+        ctx3d.beginPath();
+        ctx3d.moveTo(ps[0][0], ps[0][1]);
+        ps.slice(1).forEach(p => ctx3d.lineTo(p[0], p[1]));
+        ctx3d.lineCap = 'round';
+        ctx3d.lineJoin = 'round';
+        ctx3d.strokeStyle = color;
+        ctx3d.lineWidth = width;
+        ctx3d.stroke();
+        if (highlight) {
+          ctx3d.strokeStyle = highlight;
+          ctx3d.lineWidth = Math.max(0.7, width * 0.25);
+          ctx3d.stroke();
+        }
+      };
+      const disc = (x, y, z, radius, fill, stroke = '') => {
+        polygon(Array.from({ length: 14 }, (_, i) => [
+          x + Math.cos(i * Math.PI / 7) * radius,
+          y + Math.sin(i * Math.PI / 7) * radius,
+          z
+        ]), fill, stroke);
+      };
+      const tube = (center, axis, length, radius, z, color, stripes = []) => {
+        const [ux, uy] = axis, perp = [-uy, ux], steps = 14;
+        const ring = (t, a) => [
+          center[0] + ux * t + perp[0] * Math.cos(a) * radius,
+          center[1] + uy * t + perp[1] * Math.cos(a) * radius,
+          z + Math.sin(a) * radius * 0.82
+        ];
+        const faces = [];
+        for (let j = 0; j < steps; j++) {
+          const a0 = j * Math.PI * 2 / steps, a1 = (j + 1) * Math.PI * 2 / steps;
+          const shade = Math.round(25 * Math.sin((a0 + a1) / 2));
+          const colorValue = Math.max(0, Math.min(255, 190 + shade));
+          const bodyColor = color === 'resistor'
+            ? 'rgb(' + colorValue + ',' + Math.round(colorValue * 0.82) + ',' + Math.round(colorValue * 0.58) + ')'
+            : color;
+          for (let k = 0; k < 4; k++) {
+            const t0 = -length / 2 + length * k / 4, t1 = -length / 2 + length * (k + 1) / 4;
+            const pts = [ring(t0, a0), ring(t1, a0), ring(t1, a1), ring(t0, a1)];
+            faces.push({ pts, depth: pts.reduce((sum, p) => sum + project(p)[2], 0) / 4, fill: bodyColor });
+          }
+        }
+        faces.sort((a, b) => a.depth - b.depth).forEach(face => polygon(face.pts, face.fill, 'rgba(15,23,42,.13)'));
+        if (color === 'resistor') {
+          stripes.forEach((band, i) => {
+            const t = [-length * 0.32, -length * 0.08, length * 0.16, length * 0.36][i];
+            const w = Math.max(1.7, Math.min(3.2, length * 0.065));
+            const facesBand = [];
+            for (let j = 0; j < steps; j++) {
+              const a0 = j * Math.PI * 2 / steps, a1 = (j + 1) * Math.PI * 2 / steps;
+              const pts = [ring(t - w / 2, a0), ring(t + w / 2, a0), ring(t + w / 2, a1), ring(t - w / 2, a1)];
+              facesBand.push({ pts, depth: pts.reduce((sum, p) => sum + project(p)[2], 0) / 4 });
+            }
+            const fill = band === 10 ? '#d5a928' : band === 11 ? '#bfc8d2' : palette[band];
+            facesBand.sort((a, b) => a.depth - b.depth).forEach(face => polygon(face.pts, fill));
+          });
+        }
+      };
+      const cuboid = (x, y, w, h, z, height, fill) => {
+        const c = [[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]];
+        for (const i of [1, 2]) polygon([c[i], c[(i+1)%4], [c[(i+1)%4][0], c[(i+1)%4][1], z], [c[i][0], c[i][1], z]], '#334155');
+        polygon(c.map(([px,py]) => [px,py,z + height]), fill, '#0f172a');
+      };
+
+      const corners = [[5,4],[1165,4],[1165,430],[5,430]];
+      polygon(corners.map(([x,y]) => [x,y,-13]), '#64748b');
+      polygon([[5,430,0],[1165,430,0],[1165,430,-13],[5,430,-13]], '#64748b');
+      polygon([[1165,4,0],[1165,430,0],[1165,430,-13],[1165,4,-13]], '#78889a');
+      polygon(corners.map(([x,y]) => [x,y,0]), '#f3f1e8', '#94a3b8');
+      polygon([[18,201,1],[1152,201,1],[1152,225,1],[18,225,1]], '#d4dad3', '#b8c0b8');
+      for (const y of [ys[0] + 9, ys[1] + 9, ys[12] + 9, ys[13] + 9]) {
+        const i = [ys[0] + 9, ys[1] + 9, ys[12] + 9, ys[13] + 9].indexOf(y);
+        line3d([[52,y,1],[1130,y,1]], i % 2 ? '#3b82f6' : '#ef4444', 2.4);
+      }
+      for (const h of holes) {
+        const [x,y] = coords[h];
+        disc(x, y, 0.7, 4.7, '#c6c3b8', '#9c9b91');
+        disc(x, y, 1, 2.8, '#17212d');
+        disc(x, y, 1.1, 1.05, '#94a3b8');
+      }
+      for (const p of parts.filter(p => p.t === 'wire')) {
+        const [a,b] = p.p.map(h => coords[h]), [cx,cy] = wireArc(a,b), color = resolveWireColor(p);
+        const points = Array.from({length:25}, (_,i) => {
+          const t = i / 24, u = 1-t;
+          return [u*u*a[0] + 2*u*t*cx + t*t*b[0], u*u*a[1] + 2*u*t*cy + t*t*b[1], 10 + Math.sin(t*Math.PI) * Math.min(42, Math.max(20, Math.hypot(b[0]-a[0], b[1]-a[1])*.16))];
+        });
+        line3d(points, 'rgba(15,23,42,.32)', 7 * scale);
+        line3d(points, color.stroke, 4.6 * scale, color.hi);
+      }
+      for (const p of parts.filter(p => p.t !== 'wire')) {
+        const pts = p.p.map(h => coords[h]), [a,b] = pts, center = pts.length === 3 ? b : [(a[0]+b[0])/2,(a[1]+b[1])/2];
+        const dx = b[0]-a[0], dy = b[1]-a[1], distance = Math.hypot(dx,dy) || 1, axis = [dx/distance,dy/distance];
+        const bodyLength = p.t === 'resistor' ? Math.min(distance*.56, 46) : Math.max(10, distance*.34);
+        const half = bodyLength / 2;
+        pts.forEach(q => disc(q[0], q[1], 1.8, 3.3, '#475569'));
+        for (const [q, sign] of [[a,1],[b,-1]]) {
+          const end = [center[0] + axis[0] * half * sign, center[1] + axis[1] * half * sign];
+          line3d([[q[0],q[1],1],[q[0],q[1],8],[end[0],end[1],16]], '#475569', 3.2 * scale, '#e2e8f0');
+        }
+        if (p.t === 'resistor') tube(center, axis, bodyLength, 5.2, 17, 'resistor', p.bands);
+        if (p.t === 'led') {
+          const color = ledColors[p.color] || ledColors.red, on = voltages && (currents.get(p.id) || 0) > .0001;
+          disc(center[0], center[1], 5, 8.5, '#991b1b', '#475569');
+          disc(center[0], center[1], 18, 8, on ? color.on : color.off, '#334155');
+          disc(center[0], center[1], 22, 6.4, on ? color.core : 'rgba(255,255,255,.25)');
+        }
+        if (p.t === 'button') {
+          cuboid(center[0], center[1], 25, 22, 2, p.on ? 13 : 10, p.on ? '#22c55e' : '#475569');
+          disc(center[0], center[1], p.on ? 16 : 13, 6, p.on ? '#86efac' : '#94a3b8', '#1e293b');
+        }
+        if (p.t === 'transistor') {
+          disc(center[0], center[1], 4, 14, '#0f172a', '#334155');
+          disc(center[0], center[1], 19, 12, '#1e293b', '#0f172a');
+          line3d([[center[0]-6,center[1]-5,20],[center[0]+5,center[1]-5,20]], '#cbd5e1', 1.2 * scale);
+        }
+      }
+    }
+
     function paint() {
       svg.style.cursor = tool === 'select' ? 'default' : 'crosshair';
       let overlay = '', pos = drag?.candidate;
@@ -1156,6 +1348,7 @@
                 ? 'Cavo da ' + draft[0] + ' · Tocca il foro di arrivo oppure un morsetto Va/Vb.'
                 : names[tool] + ' · ' + terminals[tool][draft.length] + ' — scegli un foro libero (Esc per tornare a Seleziona).'
       ) + (hover ? '   ·   ' + hover + (voltages && Number.isFinite(voltages(hover)) ? ' (' + fmt(voltages(hover)) + ' V)' : '') : '');
+      paint3D();
     }
 
     function inventory() {
@@ -1713,6 +1906,82 @@
       svg.style.width = (100 * Number(e.target.value)) + '%';
       svg.style.minWidth = (760 * Number(e.target.value)) + 'px';
     };
+    $('toggle3d').onclick = () => {
+      view3d = !view3d;
+      svg.classList.toggle('hidden3d', view3d);
+      $('board3dView').hidden = !view3d;
+      $('zoom').closest('label').hidden = view3d;
+      $('focus3d').hidden = !view3d;
+      $('toggle3d').textContent = view3d ? 'Editor 2D' : 'Vista 3D';
+      $('toggle3d').setAttribute('aria-pressed', String(view3d));
+      if (!view3d && focused3d) {
+        target3d = [585, 215, 0];
+        zoom3d = 1;
+        focused3d = false;
+        $('focus3d').textContent = 'Inquadra componente';
+      }
+      if (view3d) requestAnimationFrame(paint3D);
+    };
+    $('focus3d').onclick = () => {
+      if (focused3d) {
+        target3d = [585, 215, 0];
+        zoom3d = 1;
+        focused3d = false;
+        $('focus3d').textContent = 'Inquadra componente';
+        paint3D();
+        return;
+      }
+      const selected = parts.find(p => p.id === active) || parts.find(p => p.t !== 'wire') || parts[0];
+      if (!selected) {
+        $('status').textContent = 'Monta o seleziona un componente per inquadrarlo in 3D.';
+        return;
+      }
+      const selectedCoords = selected.p.map(h => coords[h]);
+      const focus = selectedCoords.length === 3 ? selectedCoords[1] : [
+        (selectedCoords[0][0] + selectedCoords[1][0]) / 2,
+        (selectedCoords[0][1] + selectedCoords[1][1]) / 2
+      ];
+      target3d = [focus[0], focus[1], 16];
+      zoom3d = 1;
+      focused3d = true;
+      $('focus3d').textContent = 'Vista intera';
+      paint3D();
+    };
+    canvas3d.onpointerdown = e => {
+      pointers3d.set(e.pointerId, [e.clientX, e.clientY]);
+      canvas3d.setPointerCapture(e.pointerId);
+      if (pointers3d.size === 1) orbit3d = [e.clientX, e.clientY];
+      if (pointers3d.size === 2) {
+        const [a,b] = [...pointers3d.values()];
+        pinch3d = Math.hypot(a[0]-b[0],a[1]-b[1]);
+        orbit3d = null;
+      }
+    };
+    canvas3d.onpointermove = e => {
+      if (!pointers3d.has(e.pointerId)) return;
+      pointers3d.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pointers3d.size > 1) {
+        const [a,b] = [...pointers3d.values()], distance = Math.hypot(a[0]-b[0],a[1]-b[1]);
+        if (pinch3d) zoom3d = Math.max(.65, Math.min(1.7, zoom3d * distance / pinch3d));
+        pinch3d = distance;
+      } else if (orbit3d) {
+        yaw3d += (e.clientX - orbit3d[0]) * .008;
+        tilt3d = Math.max(.22, Math.min(1.42, tilt3d + (e.clientY - orbit3d[1]) * .006));
+        orbit3d = [e.clientX, e.clientY];
+      }
+      paint3D();
+    };
+    canvas3d.onpointerup = canvas3d.onpointercancel = e => {
+      pointers3d.delete(e.pointerId);
+      pinch3d = 0;
+      orbit3d = pointers3d.size ? [...pointers3d.values()][0] : null;
+    };
+    canvas3d.onwheel = e => {
+      e.preventDefault();
+      zoom3d = Math.max(.65, Math.min(1.7, zoom3d * (e.deltaY < 0 ? 1.08 : .92)));
+      paint3D();
+    };
+    window.addEventListener('resize', paint3D);
 
     $('export').onclick = () => {
       const supply = $('supply').valueAsNumber;
