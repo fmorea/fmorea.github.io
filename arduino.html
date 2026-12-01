@@ -2032,7 +2032,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       draw();
     }
 
-    let chipSignature = '';
+    let chipSignature = '', jumpers = [];
     function updateElectricalIntegration() {
       const chips = $('resistorChips');
       const nextChipSignature = lesson.name + '/' + seriesOhms;
@@ -2098,6 +2098,10 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
 
       if(usesExt&&['button','night'].includes(lesson.kind)){const v=nativeBoard.peek('D12');$('elecReadout').textContent+=' · '+(v===null?'D12 scollegato':'V(D12) = '+fmt(v,2)+' V');}
       if(usesExt&&lesson.kind==='analog'){const v=nativeBoard.peek('A0');$('elecReadout').textContent+=' · '+(v===null?'A0 scollegato':'V(A0) = '+fmt(v,3)+' V · ADC '+Math.round(v*1023/5));}
+      const disconnectedOutputs=io.pins.flatMap((value,p)=>io.modes[p]===1&&value>0&&!jumpers.some(j=>j.pin==='D'+p)?[p]:[]);
+      if(disconnectedOutputs.length){
+        $('elecReadout').textContent+=' · Uscita attiva senza jumper verso la breadboard: '+disconnectedOutputs.map(p=>'D'+p+' ('+io.pins[p]+'/255)').join(', ')+'. Collega il pin al carico per vederne l’effetto.';
+      }
       const mainBands = resistanceToBands(usesExt ? seriesOhms : (['button', 'night'].includes(lesson.kind) ? 10000 : 330));
       $('openResistenze').href = 'resistenze.html?bands=' + mainBands.join(',');
 
@@ -3070,7 +3074,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     $('undo').onclick=()=>restore(hist,future);
     $('redo').onclick=()=>restore(future,hist);
     const sockets = new Map();
-    let jumpers=[], pending='', key='', signature='', lastR, lastAdc, lastButton, lastPol;
+    let pending='', key='', signature='', lastR, lastAdc, lastButton, lastPol;
     const host = document.querySelector('.physicalBench');
     function getVoltage(pin){
       if(pin==='5V')return 5;
@@ -3546,14 +3550,18 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     }
     $('reset').onclick = reset;
     $('boardReset').onclick = reset;
-    $('code').oninput = reset;
+    function sketchChanged() {
+      reset();
+      $('status').textContent = 'Sketch modificato: simulazione azzerata. Premi Avvia o Step per applicare le uscite alla breadboard.';
+    }
+    $('code').oninput = sketchChanged;
     $('code').addEventListener('keydown', e => {
       if (e.key === 'Tab') {
         e.preventDefault();
         const ta = e.target, s = ta.selectionStart, end = ta.selectionEnd;
         ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
         ta.selectionStart = ta.selectionEnd = s + 2;
-        reset();
+        sketchChanged();
       }
     });
     $('original').onclick = () => { $('code').value = source(); reset(); };
