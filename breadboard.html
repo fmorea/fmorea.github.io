@@ -330,6 +330,67 @@
       .bar button { padding: 6px 9px; }
       .scroll { padding: 8px 2px; }
     }
+    .lesson-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      background: linear-gradient(95deg, #eff6ff, #f8fafc);
+    }
+    .lesson-picker, .lesson-nav, .lesson-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .lesson-picker { flex: 1 1 340px; }
+    .lesson-picker label {
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .lesson-picker select { flex: 1 1 260px; max-width: 620px; font-weight: 700; }
+    .lesson-nav button { min-width: 40px; }
+    .lesson-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      margin: 0 0 14px;
+      padding: 14px 16px;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      background: #f8fbff;
+    }
+    .lesson-card h2 { margin: 4px 0 6px; font-size: clamp(18px, 2vw, 23px); }
+    .lesson-card p { margin: 5px 0 9px; }
+    .lesson-kicker { color: #1d4ed8; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .lesson-steps { display: grid; gap: 4px; margin: 8px 0; padding-left: 22px; }
+    .lesson-steps li { padding-left: 3px; }
+    .lesson-card details {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border: 1px solid #bbf7d0;
+      border-radius: 9px;
+      background: #f0fdf4;
+    }
+    .lesson-card details summary { color: #166534; cursor: pointer; font-weight: 750; }
+    .lesson-card details p { margin-bottom: 0; }
+    .lesson-actions { align-content: center; justify-content: flex-end; min-width: 175px; }
+    .lesson-actions button { width: 100%; }
+    .lesson-count { color: #64748b; font-size: 12px; text-align: center; }
+    @media (max-width: 760px) {
+      .lesson-card { grid-template-columns: 1fr; }
+      .lesson-actions { justify-content: flex-start; min-width: 0; }
+      .lesson-actions button { width: auto; min-height: 44px; }
+      .lesson-nav button { min-height: 44px; }
+    }
   </style>
 </head>
 <body>
@@ -340,6 +401,7 @@
       <a href="resistenze.html">Resistenze</a>
       <a href="breadboard.html" aria-current="page">Breadboard</a>
       <a href="arduino.html">Arduino Uno</a>
+      <a href="fibra.html">Fibra ottica</a>
       <a href="programmazione.html">Laboratorio C</a>
     </nav>
   </header>
@@ -367,6 +429,35 @@
       </div>
     </header>
 
+    <div class="lesson-bar" aria-label="Navigazione tutorial">
+      <div class="lesson-picker">
+        <label for="lessonSelect">Tutorial</label>
+        <select id="lessonSelect" aria-label="Seleziona un tutorial"></select>
+      </div>
+      <div class="lesson-nav">
+        <button id="prevLesson" type="button" aria-label="Tutorial precedente" title="Tutorial precedente">←</button>
+        <button id="nextLesson" type="button" aria-label="Tutorial successivo" title="Tutorial successivo">→</button>
+        <a class="btn-link" href="#lessonGuide">Guida ↓</a>
+      </div>
+    </div>
+    <section class="lesson-card" id="lessonGuide" aria-labelledby="lessonTitle" aria-live="polite">
+      <div>
+        <span class="lesson-kicker" id="lessonLevel"></span>
+        <h2 id="lessonTitle"></h2>
+        <p id="lessonConcept"></p>
+        <ol class="lesson-steps" id="lessonSteps"></ol>
+        <details>
+          <summary id="lessonQuestion"></summary>
+          <p id="lessonAnswer"></p>
+        </details>
+      </div>
+      <div class="lesson-actions">
+        <button class="primary" id="loadLessonCircuit" type="button">Carica circuito guida</button>
+        <a class="btn-link" href="#simulatore">Vai al banco ↓</a>
+        <span class="lesson-count" id="lessonCount"></span>
+      </div>
+    </section>
+
     <div class="bar">
       <nav class="tools" id="tools" aria-label="Strumenti"></nav>
       <div>
@@ -375,7 +466,7 @@
       </div>
     </div>
 
-    <div class="workspace">
+    <div class="workspace" id="simulatore">
       <div class="bench">
         <div class="benchhead">
           <strong>Piano di montaggio · Basetta MB-30</strong>
@@ -565,7 +656,89 @@
       }
     };
 
+    const lessons = [
+      {
+        name: 'LED in serie: il primo circuito',
+        level: 'Fondamenti · 1/6',
+        concept: 'La breadboard collega tra loro alcuni fori: nelle righe a–e ogni gruppo di cinque fori della stessa colonna è comune. La corrente del LED deve attraversare una resistenza in serie.',
+        steps: [
+          'Carica il circuito guida: alimentazione a 9 V, resistenza da 330 Ω e LED rosso.',
+          'Segui il percorso: rail positivo → resistenza → LED → rail negativo.',
+          'Controlla polarità e schema equivalente; misura la tensione ai capi della resistenza con il voltmetro.'
+        ],
+        question: 'Perché non collegare il LED direttamente all’alimentatore?',
+        answer: 'La resistenza limita la corrente. Senza di essa il LED può assorbire una corrente eccessiva e danneggiarsi.',
+        preset: 'led'
+      },
+      {
+        name: 'LED, polarità e alimentazione a 5 V',
+        level: 'Fondamenti · 2/6',
+        concept: 'Il LED è polarizzato: l’anodo va verso il potenziale positivo e il catodo verso quello più basso. Una resistenza in serie protegge il componente e imposta la corrente.',
+        steps: [
+          'Carica il circuito guida alimentato a 5 V con resistenza da 330 Ω.',
+          'Individua anodo e catodo nel componente e confronta il verso con lo schema.',
+          'Usa il voltmetro sui nodi del ramo e osserva la corrente calcolata dal simulatore.'
+        ],
+        question: 'Che cosa succede se inverti il LED?',
+        answer: 'In questo modello il LED conduce pochissimo nel verso inverso e resta spento; nella realtà una tensione inversa elevata può danneggiarlo.',
+        preset: 'arduino_led'
+      },
+      {
+        name: 'Partitore di tensione',
+        level: 'Circuiti · 3/6',
+        concept: 'Due resistenze in serie ripartiscono la tensione. Con due resistori uguali da 10 kΩ, il nodo centrale si trova circa a metà dell’alimentazione, se il carico collegato è trascurabile.',
+        steps: [
+          'Carica il partitore con alimentazione a 9 V e due resistenze da 10 kΩ.',
+          'Individua il nodo centrale tra R1 e R2 nello schema equivalente.',
+          'Seleziona il voltmetro e misura dal nodo centrale al rail negativo: il valore atteso è circa 4,5 V.'
+        ],
+        question: 'Come cambia l’uscita se R2 diventa più grande di R1?',
+        answer: 'Il nodo centrale si avvicina al potenziale positivo: Vout = Vin × R2 / (R1 + R2), assumendo un carico trascurabile.',
+        preset: 'divider'
+      },
+      {
+        name: 'Pulsante e resistenza pull-down',
+        level: 'Circuiti · 4/6',
+        concept: 'Un ingresso lasciato scollegato può assumere uno stato indefinito. La pull-down da 10 kΩ mantiene il nodo a 0 V quando il pulsante è aperto; premendolo, il nodo raggiunge i 5 V.',
+        steps: [
+          'Carica il circuito a 5 V: pulsante, pull-down da 10 kΩ e ramo LED di osservazione.',
+          'Premi il pulsante sulla basetta e osserva lo stato del LED e la corrente.',
+          'Rilascia il pulsante e verifica che la resistenza riporti il nodo verso massa.'
+        ],
+        question: 'Che cosa fa la pull-down quando il pulsante è aperto?',
+        answer: 'Fornisce un percorso a massa e definisce il livello LOW, evitando che il nodo resti flottante.',
+        preset: 'arduino_btn'
+      },
+      {
+        name: 'Pilotare un LED con un transistor NPN',
+        level: 'Transistor · 5/6',
+        concept: 'Un NPN può funzionare da interruttore: una piccola corrente di base controlla la corrente tra collettore ed emettitore. La resistenza in serie continua a limitare la corrente del LED.',
+        steps: [
+          'Carica il circuito NPN: alimentazione, interruttore di comando, resistori e LED.',
+          'Individua base, collettore ed emettitore nel modello e segui i collegamenti.',
+          'Apri e chiudi l’interruttore e confronta correnti e tensioni nel circuito.'
+        ],
+        question: 'Perché il transistor è utile in questo circuito?',
+        answer: 'Permette a un segnale di comando sulla base di controllare un carico nel ramo collettore-emettitore.',
+        preset: 'npn'
+      },
+      {
+        name: 'Logica XOR con transistor',
+        level: 'Approfondimento · 6/6',
+        concept: 'Una porta XOR dà uscita HIGH quando i due ingressi hanno valori diversi. In questo montaggio i pulsanti rappresentano gli ingressi e il LED rappresenta l’uscita.',
+        steps: [
+          'Carica il circuito XOR completo a transistor.',
+          'Commuta i due pulsanti d’ingresso uno alla volta e annota lo stato del LED.',
+          'Prova tutte le combinazioni 00, 01, 10 e 11 e confronta il risultato con la tabella di verità.'
+        ],
+        question: 'In quali combinazioni si accende l’uscita XOR?',
+        answer: 'L’uscita è HIGH solo per 01 e 10, cioè quando uno solo dei due ingressi è HIGH.',
+        preset: 'xor'
+      }
+    ];
+
     const $ = id => document.getElementById(id);
+    let currentLesson = 0;
     const names = { wire:'Cavo', resistor:'Resistenza', button:'Interruttore', led:'LED', transistor:'NPN' };
     const rows = ['TV','TG',...'abcdefghij','BV','BG'];
     const ys = [30,55,96,119,142,165,188,238,261,284,307,330,365,390];
@@ -1398,22 +1571,63 @@
       $('tools').append(b);
     }
 
-    $('preset').onchange = e => {
-      const key = e.target.value;
-      if (!key) return;
+    lessons.forEach((lesson, index) => {
+      $('lessonSelect').add(new Option(String(index + 1).padStart(2, '0') + ' · ' + lesson.name, String(index)));
+    });
+
+    function selectLesson(index, updateHash = true) {
+      currentLesson = Math.max(0, Math.min(lessons.length - 1, index));
+      const lesson = lessons[currentLesson];
+      $('lessonSelect').value = String(currentLesson);
+      $('lessonLevel').textContent = lesson.level;
+      $('lessonTitle').textContent = lesson.name;
+      $('lessonConcept').textContent = lesson.concept;
+      $('lessonSteps').replaceChildren(...lesson.steps.map(text => {
+        const step = document.createElement('li');
+        step.textContent = text;
+        return step;
+      }));
+      $('lessonQuestion').textContent = lesson.question;
+      $('lessonAnswer').textContent = lesson.answer;
+      $('lessonGuide').querySelector('details').open = false;
+      $('lessonCount').textContent = 'Esperienza ' + (currentLesson + 1) + ' di ' + lessons.length + ' · il circuito si carica solo su richiesta.';
+      $('prevLesson').disabled = currentLesson === 0;
+      $('nextLesson').disabled = currentLesson === lessons.length - 1;
+      if (updateHash) history.replaceState(null, '', location.pathname + location.search + '#guida-' + (currentLesson + 1));
+    }
+
+    function loadPreset(key) {
+      if (key !== 'empty' && !presets[key]) return;
       checkpoint();
       if (key === 'empty') {
         parts = [];
         leads = [null, null];
-      } else if (presets[key]) {
+      } else {
         const pre = presets[key];
         parts = JSON.parse(JSON.stringify(pre.parts));
         leads = [...pre.leads];
         $('supply').value = pre.supply;
         powered = true;
       }
-      e.target.value = '';
       setTool('select');
+    }
+
+    function loadLessonCircuit() {
+      const lesson = lessons[currentLesson];
+      if ((parts.length || leads.some(Boolean)) && !window.confirm('Caricare questo circuito guida? Il montaggio attuale verrà sostituito.')) return;
+      loadPreset(lesson.preset);
+    }
+
+    $('lessonSelect').onchange = e => selectLesson(Number(e.target.value));
+    $('prevLesson').onclick = () => selectLesson(currentLesson - 1);
+    $('nextLesson').onclick = () => selectLesson(currentLesson + 1);
+    $('loadLessonCircuit').onclick = loadLessonCircuit;
+
+    $('preset').onchange = e => {
+      const key = e.target.value;
+      if (!key) return;
+      loadPreset(key);
+      e.target.value = '';
     };
 
     $('undo').onclick = () => restore(hist, future);
@@ -1526,7 +1740,13 @@
       }
     };
 
-    if (!loadImportedCircuit()) loadImportedResistor();
+    const importedCircuit = loadImportedCircuit();
+    const importedResistor = importedCircuit ? false : loadImportedResistor();
+    const guideMatch = location.hash.match(/^#guida-(\d+)$/);
+    const initialLesson = guideMatch ? Number(guideMatch[1]) - 1 : 0;
+    currentLesson = 0;
+    selectLesson(initialLesson, false);
+    if (!importedCircuit && !importedResistor) loadPreset(lessons[currentLesson].preset);
     refresh();
   </script>
 </body>
