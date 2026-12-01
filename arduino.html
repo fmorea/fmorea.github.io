@@ -2211,9 +2211,11 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       updateGuideIndicators();
       const log = io.log.join('\n') + (io.serialBuf ? (io.log.length ? '\n' : '') + io.serialBuf : '');
       const serial = log || 'In attesa di dati…';
-      if ($('serial').textContent !== serial) {
-        $('serial').textContent = serial;
-        $('serial').scrollTop = $('serial').scrollHeight;
+      const serialEl = $('serial');
+      if (serialEl.textContent !== serial) {
+        const followOutput = serialEl.scrollHeight - serialEl.scrollTop - serialEl.clientHeight < 24;
+        serialEl.textContent = serial;
+        if (followOutput) serialEl.scrollTop = serialEl.scrollHeight;
       }
       updateElectricalIntegration();
     }
