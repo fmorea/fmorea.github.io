@@ -686,6 +686,10 @@
     .codehead h3 { margin: 0; font-size: 14px; font-weight: 800; color: #0f172a; }
     .code-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .code-actions button { font-size: 12.5px; min-height: 32px; padding: 4px 10px; }
+    .draft-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 5px; }
+    .draft-tools[hidden] { display: none; }
+    .draft-tools span { color: #475569; font-size: 11px; }
+    .draft-tools button { font-size: 12px; min-height: 30px; padding: 3px 9px; }
     textarea {
       display: block;
       width: 100%;
@@ -988,6 +992,10 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
               <button id="copyCode" type="button">Copia sketch</button>
               <button id="original" type="button">Ripristina esempio</button>
             </div>
+          </div>
+          <div class="draft-tools" id="draftTools" hidden>
+            <span id="draftStatus" role="status" aria-live="polite"></span>
+            <button id="restoreDraft" type="button" hidden>Riprendi bozza</button>
           </div>
           <textarea id="code" spellcheck="false" autocapitalize="off" style="height:265px;"></textarea>
 
@@ -2236,6 +2244,63 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         : lesson.code;
     }
 
+    function sketchDraftKey() {
+      return 'fmorea.arduino.sketch.v1.' + encodeURIComponent(lesson.name);
+    }
+
+    function showDraftStatus(message, canRestore = false) {
+      $('draftTools').hidden = !message;
+      $('draftStatus').textContent = message;
+      $('restoreDraft').hidden = !canRestore;
+    }
+
+    function inspectSketchDraft() {
+      try {
+        const draft = localStorage.getItem(sketchDraftKey());
+        const available = draft !== null && draft !== source();
+        showDraftStatus(available ? 'Bozza precedente salvata in questo browser.' : '', available);
+      } catch {
+        showDraftStatus('Salvataggio locale non disponibile in questo browser.');
+      }
+    }
+
+    function saveSketchDraft() {
+      try {
+        const key = sketchDraftKey();
+        const draft = $('code').value;
+        if (draft === source()) localStorage.removeItem(key);
+        else localStorage.setItem(key, draft);
+        showDraftStatus(draft === source() ? '' : 'Bozza salvata in questo browser.');
+      } catch {
+        showDraftStatus('Impossibile salvare la bozza localmente.');
+      }
+    }
+
+    function clearSketchDraft() {
+      try {
+        localStorage.removeItem(sketchDraftKey());
+        showDraftStatus('');
+      } catch {
+        showDraftStatus('Impossibile eliminare la bozza locale.');
+      }
+    }
+
+    function restoreSketchDraft() {
+      try {
+        const draft = localStorage.getItem(sketchDraftKey());
+        if (draft === null || draft === source()) {
+          inspectSketchDraft();
+          return;
+        }
+        $('code').value = draft;
+        showDraftStatus('Bozza ripristinata dal browser.');
+        reset();
+        $('status').textContent = 'Bozza ripristinata. Premi Avvia o Step per eseguirla.';
+      } catch {
+        showDraftStatus('Impossibile ripristinare la bozza locale.');
+      }
+    }
+
     function updateGuideHoles(){
       const container=$('guideHoles');container.replaceChildren();
       const pins=lesson.pins, display=lesson.kind==='display',ca=display&&$('pol').selectedIndex===1;
@@ -2279,6 +2344,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       $('schematic').innerHTML = schematic(lesson, seriesOhms);
       $('solution').open = false;
       $('code').value = source();
+      inspectSketchDraft();
       $('loads').replaceChildren();
       lesson.pins.forEach(p => {
         const el = document.createElement('span');
@@ -3553,6 +3619,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     $('reset').onclick = reset;
     $('boardReset').onclick = reset;
     function sketchChanged() {
+      saveSketchDraft();
       reset();
       $('status').textContent = 'Sketch modificato: simulazione azzerata. Premi Avvia o Step per applicare le uscite alla breadboard.';
     }
@@ -3566,7 +3633,8 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         sketchChanged();
       }
     });
-    $('original').onclick = () => { $('code').value = source(); reset(); };
+    $('original').onclick = () => { $('code').value = source(); clearSketchDraft(); reset(); };
+    $('restoreDraft').onclick = restoreSketchDraft;
     $('copyCode').onclick = async () => {
       try {
         await navigator.clipboard.writeText($('code').value);
@@ -3576,7 +3644,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       }
     };
     $('clearSerial').onclick = () => { io.log = []; io.serialBuf = ''; draw(); };
-    $('pol').onchange = () => { $('code').value = source(); $('schematic').innerHTML=schematic(lesson,seriesOhms); updateGuideHoles(); nativeBoard.invalidateGuide(); reset(); };
+    $('pol').onchange = () => { $('code').value = source(); inspectSketchDraft(); $('schematic').innerHTML=schematic(lesson,seriesOhms); updateGuideHoles(); nativeBoard.invalidateGuide(); reset(); };
     $('button').onchange = () => { io.button = $('button').checked; draw(); };
     $('adc').oninput = () => { io.adc = Number($('adc').value); draw(); };
     $('seriesR').onchange = () => {
