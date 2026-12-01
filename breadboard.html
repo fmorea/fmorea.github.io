@@ -207,15 +207,26 @@
     }
     #board.hidden3d, #focus3d[hidden] { display: none !important; }
     #board3dView[hidden] { display: none; }
-    #board3dCanvas {
-      display: block;
+    .board3d-stage {
+      position: relative;
       width: 100%;
       min-width: 760px;
       height: clamp(250px, 32vw, 380px);
       background: radial-gradient(ellipse at 50% 40%, #fff 0%, #e8eef5 78%, #dbe4ee 100%);
+    }
+    #board3dCanvas, #board3dMesh, #board3dLabels {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #board3dCanvas {
       touch-action: none;
       cursor: grab;
     }
+    #board3dMesh, #board3dLabels { pointer-events: none; }
+    #board3dMesh { background: transparent; }
     #board3dCanvas:active { cursor: grabbing; }
     .view3d-hint { margin: 0; padding: 7px 12px; color: #475569; font-size: 12px; }
     #board.move-touch { touch-action: none; }
@@ -612,8 +623,12 @@
             <g id="instrument" pointer-events="none"></g>
           </svg>
           <div id="board3dView" hidden>
-            <canvas id="board3dCanvas" role="img" aria-label="Vista tridimensionale ruotabile della breadboard e dei componenti"></canvas>
-            <p class="view3d-hint">Trascina per ruotare · rotella o pinch per zoom · la vista 3D segue il circuito montato.</p>
+            <div class="board3d-stage">
+              <canvas id="board3dCanvas" role="img" aria-label="Vista tridimensionale ruotabile della breadboard e dei componenti"></canvas>
+              <canvas id="board3dMesh" aria-hidden="true"></canvas>
+              <canvas id="board3dLabels" aria-hidden="true"></canvas>
+            </div>
+            <p class="view3d-hint">Trascina o scorri con due dita per ruotare · pinch o Shift+rotella per zoom · la vista segue il circuito montato.</p>
           </div>
         </div>
         <div class="status" id="status" role="status"></div>
@@ -667,6 +682,7 @@
     <small>Simulazione in continua con modelli semplificati per LED e transistor NPN (BC547/2N2222). I rail inferiori sono indipendenti dai superiori. CV = tensione costante.</small>
   </main>
 
+  <script src="assets/js/fmorea-sim.js"></script>
   <script>
     const presets = {
       led: {
@@ -889,67 +905,28 @@
       const lo = leads[1] ? root(node(leads[1])) : 'OPEN−';
       if (!Number.isFinite(v) || v < 0 || v > 24) throw Error('Inserisci una tensione fra 0 e 24 V.');
       if (hi === lo && v !== 0) throw Error('I due morsetti sono collegati allo stesso nodo: cortocircuito.');
-      const nodes = [...new Set(parts.flatMap(p => p.p.map(h => root(node(h)))))].filter(n => n !== hi && n !== lo);
-      const index = new Map(nodes.map((n, i) => [n, i])), x = nodes.map(() => 0);
-      const val = n => n === lo ? 0 : n === hi ? v : x[index.get(n)];
-      // Newton con passo limitato. Le giunzioni usano un prolungamento lineare ad alta corrente.
-      function junction(u, scale, vt) {
-        const z = Math.min(u / vt, 32), e = scale * Math.exp(z);
-        return [e - scale + Math.max(0, u - 32 * vt) * e / vt, e / vt];
+      const components = parts.flatMap(p => {
+        const [u, w, c] = p.p.map(h => root(node(h)));
+        if (p.t === 'resistor') return [{ type: 'resistor', id: p.id, from: u, to: w, resistance: resistance(p.bands) }];
+        if (p.t === 'led') return [{ type: 'diode', id: p.id, from: u, to: w, saturationCurrent: 1e-17, thermalVoltage: .055 }];
+        if (p.t === 'transistor') return [{ type: 'npn', emitter: u, base: w, collector: c }];
+        return [];
+      });
+      const nodes = [...new Set(components.flatMap(component => {
+        if (component.type === 'npn') return [component.emitter, component.base, component.collector];
+        return [component.from, component.to];
+      }))];
+      try {
+        const solution = FMOREASim.electrical.solveDC({ nodes, highNode: hi, lowNode: lo, voltage: v, components });
+        voltages = h => solution.voltage(root(node(h)));
+        currents = solution.currents;
+        actualI = solution.sourceCurrent;
+      } catch (error) {
+        if (error.message === 'DC operating point did not converge.') {
+          throw Error('Punto di lavoro non convergente. Controlla i collegamenti.');
+        }
+        throw error;
       }
-      for (let iter = 0; iter < 450; iter++) {
-        const a = x.map((_, i) => x.map((_, j) => i === j ? 1e-12 : 0)), f = x.map(n => n * 1e-12);
-        currents = new Map();
-        actualI = 0;
-        function stamp(out, ret, pos, neg, i, g) {
-          if (out === hi) actualI += i;
-          if (ret === hi) actualI -= i;
-          for (const [n, sign] of [[out, 1], [ret, -1]]) {
-            if (!index.has(n)) continue;
-            const k = index.get(n);
-            f[k] += sign * i;
-            if (index.has(pos)) a[k][index.get(pos)] += sign * g;
-            if (index.has(neg)) a[k][index.get(neg)] -= sign * g;
-          }
-        }
-        for (const p of parts) {
-          const [u, w, c] = p.p.map(h => root(node(h))), d = val(u) - val(w);
-          if (p.t === 'resistor' || p.t === 'led') {
-            const [i, g] = p.t === 'led' ? junction(d, 1e-17, .055) : [d / resistance(p.bands), 1 / resistance(p.bands)];
-            stamp(u, w, u, w, i, g);
-            currents.set(p.id, i);
-          }
-          if (p.t === 'transistor') {
-            const [ie, ge] = junction(-d, 1e-14, .026), [ic, gc] = junction(val(w) - val(c), 1e-14, .026);
-            stamp(w, u, w, u, ie, ge);
-            stamp(c, w, w, u, .99 * ie, .99 * ge);
-            stamp(w, c, w, c, ic, gc);
-            stamp(u, w, w, c, .5 * ic, .5 * gc);
-          }
-        }
-        if (f.every(i => Math.abs(i) < 1e-10)) {
-          voltages = h => val(root(node(h)));
-          return;
-        }
-        for (let k = 0; k < x.length; k++) {
-          let q = k;
-          for (let j = k + 1; j < x.length; j++) if (Math.abs(a[j][k]) > Math.abs(a[q][k])) q = j;
-          [a[k], a[q]] = [a[q], a[k]];
-          [f[k], f[q]] = [f[q], f[k]];
-          for (let j = k + 1; j < x.length; j++) {
-            const m = a[j][k] / a[k][k];
-            for (let l = k; l < x.length; l++) a[j][l] -= m * a[k][l];
-            f[j] -= m * f[k];
-          }
-        }
-        for (let k = x.length - 1; k >= 0; k--) {
-          for (let j = k + 1; j < x.length; j++) f[k] -= a[k][j] * f[j];
-          f[k] /= a[k][k];
-        }
-        const damp = Math.max(1, ...f.map(n => Math.abs(n) / .09));
-        x.forEach((_, i) => x[i] -= f[i] / damp);
-      }
-      throw Error('Punto di lavoro non convergente. Controlla i collegamenti.');
     }
 
     const svg = $('board'), panel = $('panel'), hist = [], future = [];
@@ -1141,11 +1118,18 @@
     }
 
     const canvas3d = $('board3dCanvas'), ctx3d = canvas3d.getContext('2d');
+    const renderer3d = FMOREASim.rendering.createBreadboardRenderer($('board3dMesh'), $('board3dLabels'));
     let view3d = false, yaw3d = -0.28, tilt3d = 0.82, zoom3d = 1, orbit3d = null, pinch3d = 0;
     const pointers3d = new Map();
     let target3d = [585, 215, 0], focused3d = false;
     function paint3D() {
       if (!view3d || !ctx3d) return;
+      if (renderer3d) {
+        renderer3d.render({
+          parts, coords, holes, rows, palette, ledColors, currents: currents || new Map(), wireArc, resolveWireColor
+        }, { yaw: yaw3d, pitch: tilt3d, target: target3d, zoom: zoom3d, focused: focused3d });
+        return;
+      }
       const rect = canvas3d.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       if (!rect.width || !rect.height) return;
       const width = Math.round(rect.width * dpr), height = Math.round(rect.height * dpr);
@@ -1156,14 +1140,13 @@
       ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx3d.clearRect(0, 0, rect.width, rect.height);
 
-      const cosY = Math.cos(yaw3d), sinY = Math.sin(yaw3d);
-      const cosT = Math.cos(tilt3d), sinT = Math.sin(tilt3d);
-      const project = ([x, y, z = 0]) => {
-        const dx = x - target3d[0], dy = y - target3d[1], dz = z - target3d[2];
+      const basis = FMOREASim.cameraBasis({ yaw: yaw3d, pitch: tilt3d, upAxis: 'z' });
+      const project = p => {
+        const offset = FMOREASim.vec3.subtract(p, target3d);
         return [
-          dx * cosY + dy * sinY,
-          -dx * sinY * cosT + dy * cosY * cosT - dz * sinT,
-          -dx * sinY * sinT + dy * cosY * sinT + dz * cosT
+          FMOREASim.vec3.dot(offset, basis.right),
+          FMOREASim.vec3.dot(offset, basis.down),
+          FMOREASim.vec3.dot(offset, basis.normal)
         ];
       };
       const bounds = [];
@@ -1978,7 +1961,16 @@
     };
     canvas3d.onwheel = e => {
       e.preventDefault();
-      zoom3d = Math.max(.65, Math.min(1.7, zoom3d * (e.deltaY < 0 ? 1.08 : .92)));
+      const unit = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+        : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? canvas3d.clientHeight : 1;
+      const deltaX = e.deltaX * unit, deltaY = e.deltaY * unit;
+      const zoomGesture = e.ctrlKey || e.metaKey || e.shiftKey || e.deltaMode !== WheelEvent.DOM_DELTA_PIXEL;
+      if (zoomGesture) {
+        zoom3d = Math.max(.65, Math.min(1.7, zoom3d * Math.exp(-deltaY * .001)));
+      } else {
+        yaw3d -= deltaX * .003;
+        tilt3d = Math.max(.22, Math.min(1.42, tilt3d - deltaY * .0025));
+      }
       paint3D();
     };
     window.addEventListener('resize', paint3D);

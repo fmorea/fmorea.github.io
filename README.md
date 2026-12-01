@@ -19,6 +19,16 @@ Piattaforma telematica d'esame eseguibile direttamente da **GitHub Pages** (`fmo
 - **Revisione Interattiva**: Schermata dedicata con filtri per visualizzare tutte le domande, solo gli errori commessi o le risposte corrette, con la motivazione di ciascuna soluzione.
 - **Esportazione Scheda Risultati in PDF & Stampa Universale**: Generazione client-side del riepilogo con tabella esiti e QR Code (jsPDF su browser moderni + foglio stile `@media print` compatibile al 100% con Internet Explorer 9/10/11 per la stampa nativa in PDF).
 
+## Libreria di simulazione condivisa
+`assets/js/fmorea-sim.js` espone l'API globale `FMOREASim`, caricabile direttamente dalle pagine statiche senza build o dipendenze:
+- `vec3` e `cameraBasis` condividono operazioni 3D e basi camera con asse verticale Y o Z.
+- `mesh.tubeRings` e `mesh.latheRings` generano le geometrie usate dai renderer Arduino, Fibra e Breadboard.
+- `rendering.createBreadboardRenderer(meshCanvas, labelCanvas)` crea il renderer WebGL della breadboard MB-30; restituisce `null` quando WebGL non è disponibile, così la pagina può mantenere il fallback 2D.
+- `electrical.solveDC` risolve reti didattiche con resistori, diodi e transistor NPN; accetta anche nodi a tensione imposta tramite `fixedVoltages`.
+- `optics.opticalLinkBudget` calcola il bilancio in dB a partire da lunghezze in km, attenuazioni in dB/km e perdite esplicite di connettori, giunti e splitter.
+
+I modelli elettrici e ottici sono semplificati a scopo didattico; il bilancio ottico non assegna parametri impliciti alla rete FTTH.
+
 ## Convenzione Nomi File Quiz (`quiz/`)
 I file nella cartella `quiz/` seguono la sintassi:
 ```

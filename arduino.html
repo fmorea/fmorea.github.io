@@ -1090,6 +1090,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     </footer>
   </main>
 
+  <script src="assets/js/fmorea-sim.js"></script>
   <script>
     const lessons = [
   {
@@ -2378,77 +2379,32 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         if (a !== b) parent.set(a, b);
       }
       net = h => root(node(h));
-      const fixed=new Map([['VCC',5],['GND',0]]); const hi='VCC',lo='GND';
+      const fixedVoltages=new Map([['VCC',5],['GND',0]]); const hi='VCC',lo='GND';
       for(const j of jumpers){
         const v=getVoltage(j.pin),n=net(j.h);
         if(v===null)continue;
-        if(fixed.has(n)&&Math.abs(fixed.get(n)-v)>.001)throw Error('Collegamento in conflitto su '+j.pin+'.');
-        fixed.set(n,v);
+        if(fixedVoltages.has(n)&&Math.abs(fixedVoltages.get(n)-v)>.001)throw Error('Collegamento in conflitto su '+j.pin+'.');
+        if(!fixedVoltages.has(n))fixedVoltages.set(n,v);
       }
-      const nodes=[...new Set([...parts.flatMap(p=>p.p.map(net)),...jumpers.map(j=>net(j.h))])].filter(n=>!fixed.has(n));
-      const index=new Map(nodes.map((n,i)=>[n,i])),x=nodes.map(()=>0);
-      const val=n=>fixed.get(n)??x[index.get(n)]??0;
-      // Newton con passo limitato. Le giunzioni usano un prolungamento lineare ad alta corrente.
-      function junction(u, scale, vt) {
-        const z = Math.min(u / vt, 32), e = scale * Math.exp(z);
-        return [e - scale + Math.max(0, u - 32 * vt) * e / vt, e / vt];
+      const components=jumpers.flatMap(j=>j.pin.startsWith('D')&&io.modes[+j.pin.slice(1)]===2
+        ? [{type:'resistor',from:net(j.h),to:hi,resistance:30000}]
+        : []);
+      for(const p of parts){
+        const [u,w,c]=p.p.map(net);
+        if(p.t==='resistor')components.push({type:'resistor',id:p.id,from:u,to:w,resistance:p.ohms??resistance(p.bands)});
+        else if(p.t==='led')components.push({type:'diode',id:p.id,from:u,to:w,saturationCurrent:1e-12,thermalVoltage:(ledColors[p.color]?.vf??2.1)/Math.log(1e10+1)});
+        else if(p.t==='transistor')components.push({type:'npn',emitter:u,base:w,collector:c});
       }
-      for (let iter = 0; iter < 450; iter++) {
-        const a = x.map((_, i) => x.map((_, j) => i === j ? 1e-12 : 0)), f = x.map(n => n * 1e-12);
-        currents = new Map();
-        actualI = 0;
-        function stamp(out, ret, pos, neg, i, g) {
-          if (out === hi) actualI += i;
-          if (ret === hi) actualI -= i;
-          for (const [n, sign] of [[out, 1], [ret, -1]]) {
-            if (!index.has(n)) continue;
-            const k = index.get(n);
-            f[k] += sign * i;
-            if (index.has(pos)) a[k][index.get(pos)] += sign * g;
-            if (index.has(neg)) a[k][index.get(neg)] -= sign * g;
-          }
-        }
-        for(const j of jumpers){if(j.pin.startsWith('D')&&io.modes[+j.pin.slice(1)]===2){
-          const n=net(j.h);stamp(n,hi,n,hi,(val(n)-5)/30000,1/30000);
-        }}
-        for (const p of parts) {
-          const [u, w, c] = p.p.map(h => root(node(h))), d = val(u) - val(w);
-          if (p.t === 'resistor' || p.t === 'led') {
-            const [i, g] = p.t === 'led' ? junction(d, 1e-12, (ledColors[p.color]?.vf??2.1)/Math.log(1e10+1)) : [d / (p.ohms??resistance(p.bands)), 1 / (p.ohms??resistance(p.bands))];
-            stamp(u, w, u, w, i, g);
-            currents.set(p.id, i);
-          }
-          if (p.t === 'transistor') {
-            const [ie, ge] = junction(-d, 1e-14, .026), [ic, gc] = junction(val(w) - val(c), 1e-14, .026);
-            stamp(w, u, w, u, ie, ge);
-            stamp(c, w, w, u, .99 * ie, .99 * ge);
-            stamp(w, c, w, c, ic, gc);
-            stamp(u, w, w, c, .5 * ic, .5 * gc);
-          }
-        }
-        if (f.every(i => Math.abs(i) < 1e-10)) {
-          voltages = h => val(root(node(h)));
-          return;
-        }
-        for (let k = 0; k < x.length; k++) {
-          let q = k;
-          for (let j = k + 1; j < x.length; j++) if (Math.abs(a[j][k]) > Math.abs(a[q][k])) q = j;
-          [a[k], a[q]] = [a[q], a[k]];
-          [f[k], f[q]] = [f[q], f[k]];
-          for (let j = k + 1; j < x.length; j++) {
-            const m = a[j][k] / a[k][k];
-            for (let l = k; l < x.length; l++) a[j][l] -= m * a[k][l];
-            f[j] -= m * f[k];
-          }
-        }
-        for (let k = x.length - 1; k >= 0; k--) {
-          for (let j = k + 1; j < x.length; j++) f[k] -= a[k][j] * f[j];
-          f[k] /= a[k][k];
-        }
-        const damp = Math.max(1, ...f.map(n => Math.abs(n) / .09));
-        x.forEach((_, i) => x[i] -= f[i] / damp);
+      const nodes=[...new Set([...parts.flatMap(p=>p.p.map(net)),...jumpers.map(j=>net(j.h)),...components.flatMap(component=>component.type==='npn'?[component.emitter,component.base,component.collector]:[component.from,component.to])])];
+      try{
+        const solution=FMOREASim.electrical.solveDC({nodes,highNode:hi,lowNode:lo,voltage:5,components,fixedVoltages});
+        voltages=h=>solution.voltage(net(h));
+        currents=solution.currents;
+        actualI=solution.sourceCurrent;
+      }catch(error){
+        if(error.message==='DC operating point did not converge.')throw Error('Punto di lavoro non convergente. Controlla i collegamenti.');
+        throw error;
       }
-      throw Error('Punto di lavoro non convergente. Controlla i collegamenti.');
     }
 
     const svg = $('board'), panel = $('panel'), hist = [], future = [];
@@ -3289,15 +3245,15 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       U=Object.fromEntries(['right','down','normal','origin','scale','picking','alpha'].map(s=>[s,gl.getUniformLocation(prog,s)]));gl.enable(gl.DEPTH_TEST);gl.disable(gl.DITHER);}
       let mesh=null,softwareIds=null,pinPos={},navPivot=[1170,-35,85],ledLights=[];
       let verts=[],resinVerts=[],opaqueCount=0,ids=[],idMap=new Map(),labels=[],count=0,visible=false,queued=false,dirty=true,lastKey='',yaw=-.24,tilt=.60,zoom=1,pan=[0,0],frame3=null,movePart=false,ledTarget='',ledCut=false,ledDetail=false;
-      const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>mul(a,1/(Math.hypot(...a)||1));
+      const {add,subtract:sub,scale:mul,cross,dot,normalize:unit}=FMOREASim.vec3;
       const light=unit([-.45,-.55,1]);
       function rgb(c){const n=parseInt(c.slice(1),16);return [n>>16&255,n>>8&255,n&255].map(v=>v/255)}
       function id(obj){if(!obj)return [0,0,0];let k=JSON.stringify(obj),n=idMap.get(k);if(!n){n=ids.length;ids.push(obj);idMap.set(k,n)}return [(n&255)/255,((n>>8)&255)/255,((n>>16)&255)/255]}
       function tri(a,b,c,col,ref,em=0){const n=unit(cross(sub(b,a),sub(c,a))),l=Math.min(1.16,.52+.48*Math.max(0,dot(n,light))+em),color=rgb(col).map(x=>Math.min(1,x*l)),i=id(ref);if(ref?.detail&&!ref.resin&&['Anodo (+)','Catodo (−)','Coppa riflettente'].includes(ref.detail[0])){const shade=.68+.32*Math.max(0,dot(n,light));for(let j=0;j<3;j++)color[j]=Math.min(1,rgb(col)[j]*shade+.10*Math.pow(Math.max(0,dot(n,unit([-.38,.63,.75]))),14));}if(ref?.resin){const spec=.48*Math.pow(Math.max(0,dot(n,unit([-.38,.63,.75]))),22);const fill=.72+.28*Math.max(0,dot(n,unit([-.45,.65,.7])));for(let j=0;j<3;j++)color[j]=Math.min(1,rgb(col)[j]*fill+spec+em*.45);}for(const p of [a,b,c])(ref?.resin?resinVerts:verts).push(...p,...color,...i)}
       function quad(a,b,c,d,col,ref,em){tri(a,b,c,col,ref,em);tri(a,c,d,col,ref,em)}
       function box(x,y,z,w,h,d,c,ref){const a=[x,y,z],b=[x+w,y,z],e=[x+w,y+h,z],f=[x,y+h,z],A=add(a,[0,0,d]),B=add(b,[0,0,d]),E=add(e,[0,0,d]),F=add(f,[0,0,d]);quad(A,B,E,F,c,ref);quad(b,a,f,e,c,ref);quad(a,b,B,A,c,ref);quad(b,e,E,B,c,ref);quad(e,f,F,E,c,ref);quad(f,a,A,F,c,ref)}
-      function tube(points,r,c,ref,n=9,em=0){let rings=points.map((p,i)=>{const axis=unit(sub(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]));let u=unit(cross(axis,Math.abs(axis[2])>.94?[1,0,0]:[0,0,1])),v=cross(axis,u);return Array.from({length:n},(_,j)=>add(p,add(mul(u,r*Math.cos(j*2*Math.PI/n)),mul(v,r*Math.sin(j*2*Math.PI/n)))))});for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){let k=(j+1)%n;quad(rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j],c,ref,em)}for(let j=0;j<n;j++){let k=(j+1)%n;tri(points[0],rings[0][k],rings[0][j],c,ref,em);tri(points.at(-1),rings.at(-1)[j],rings.at(-1)[k],c,ref,em)}}
-      function lathe(a,b,profile,c,ref,n=16,em=0){const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[2])>.95?[1,0,0]:[0,0,1])),v=cross(axis,u);let rings=profile.map(([t,r])=>Array.from({length:n},(_,j)=>add(add(a,mul(sub(b,a),t)),add(mul(u,r*Math.cos(j*2*Math.PI/n)),mul(v,r*Math.sin(j*2*Math.PI/n))))));for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){let k=(j+1)%n;quad(rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j],c,ref,em)}}
+      function tube(points,r,c,ref,n=9,em=0){const rings=FMOREASim.mesh.tubeRings(points,r,n);for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){let k=(j+1)%n;quad(rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j],c,ref,em)}for(let j=0;j<n;j++){let k=(j+1)%n;tri(points[0],rings[0][k],rings[0][j],c,ref,em);tri(points.at(-1),rings.at(-1)[j],rings.at(-1)[k],c,ref,em)}}
+      function lathe(a,b,profile,c,ref,n=16,em=0){const rings=FMOREASim.mesh.latheRings(a,b,profile,n);for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){let k=(j+1)%n;quad(rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j],c,ref,em)}}
       function tag(p,t,c='#334155',size=11){labels.push({p,t,c,size})}
       const hp=h=>[...coords[h],BBZ];
       function lead(a,b,ref){tube([a,b],2.65,'#aab5bc',ref,10)}
@@ -3401,7 +3357,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
 
         opaqueCount=verts.length/9;count=opaqueCount+resinVerts.length/9;mesh=new Float32Array(count*9);mesh.set(verts);mesh.set(resinVerts,verts.length);resinVerts=[];if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW)}verts=[];dirty=false;
       }
-      function camera(){const r=[Math.cos(yaw),Math.sin(yaw),0],d=[-Math.sin(yaw)*Math.cos(tilt),Math.cos(yaw)*Math.cos(tilt),-Math.sin(tilt)],n=cross(r,d);let w=canvas.width,h=canvas.height,scale=Math.min(w/2480,h/1850)*zoom,origin=add(navPivot,add(mul(r,pan[0]),mul(d,pan[1])));return {r,d,n,origin,scale,w,h}}
+      function camera(){const {right:r,down:d,normal:n}=FMOREASim.cameraBasis({yaw,pitch:tilt,upAxis:'z'});let w=canvas.width,h=canvas.height,scale=Math.min(w/2480,h/1850)*zoom,origin=add(navPivot,add(mul(r,pan[0]),mul(d,pan[1])));return {r,d,n,origin,scale,w,h}}
       function resize(){const rect=canvas.getBoundingClientRect(),dpr=gl?Math.min(2,window.devicePixelRatio||1):Math.min(1.35,Math.max(1,window.devicePixelRatio||1),1100/Math.max(1,rect.width));let w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;labelCanvas.width=w;labelCanvas.height=h}}
       // CPU fallback uses the same triangle mesh, a per-pixel z-buffer and object IDs.
       function raster(v){let {w,h,scale,origin,r,d,n}=v;let image=cpu.createImageData(w,h),pixels=new Uint32Array(image.data.buffer),depth=new Float32Array(w*h);depth.fill(-Infinity);pixels.fill(0xfff0ebe3);softwareIds=new Uint32Array(w*h);let projected=new Float32Array(count*3);for(let i=0,j=0;i<mesh.length;i+=9,j+=3){let x=mesh[i]-origin[0],y=mesh[i+1]-origin[1],z=mesh[i+2]-origin[2];projected[j]=w/2+(x*r[0]+y*r[1]+z*r[2])*scale;projected[j+1]=h/2+(x*d[0]+y*d[1]+z*d[2])*scale;projected[j+2]=x*n[0]+y*n[1]+z*n[2]}
