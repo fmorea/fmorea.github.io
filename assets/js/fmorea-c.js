@@ -84,12 +84,170 @@
     return `${unixUser}@${unixHost}:${visiblePath}#`;
   }
 
+  function createKernel() {
+    const directories = new Set([
+      '/', '/bin', '/dev', '/etc', '/home', '/proc', '/root',
+      '/tmp', '/usr', '/usr/bin', '/var', '/var/log'
+    ]);
+    const files = new Map([
+      ['/etc/hostname', unixHost],
+      ['/etc/os-release', 'NAME="FMOREA Unix"\nID=fmorea\nVERSION_ID="0.1-js"']
+    ]);
+    const processes = new Map([
+      [1, { pid: 1, ppid: 0, uid: 0, command: '/sbin/init', args: [], cwd: '/', state: 'sleeping', exitCode: null }],
+      [2, { pid: 2, ppid: 1, uid: 0, command: 'bash', args: [], cwd: unixHome, state: 'running', exitCode: null }]
+    ]);
+    let nextPid = 3;
+
+    function processFor(pid) {
+      const process = processes.get(pid);
+      if (!process) {
+        const error = new Error('No such process: ' + pid);
+        error.code = 'ESRCH';
+        throw error;
+      }
+      return process;
+    }
+
+    function resolvePath(path, cwd) {
+      if (typeof path !== 'string' || !path) throw new TypeError('Path must be a non-empty string.');
+      const expanded = path === '~' ? unixHome : path.startsWith('~/') ? unixHome + path.slice(1) : path;
+      const absolute = expanded.startsWith('/') ? expanded : cwd + '/' + expanded;
+      const segments = [];
+      for (const segment of absolute.split('/')) {
+        if (!segment || segment === '.') continue;
+        if (segment === '..') segments.pop();
+        else segments.push(segment);
+      }
+      return '/' + segments.join('/');
+    }
+
+    function fail(code, path, description) {
+      const error = new Error(path + ': ' + description);
+      error.code = code;
+      throw error;
+    }
+
+    function parentPath(path) {
+      const separator = path.lastIndexOf('/');
+      return separator <= 0 ? '/' : path.slice(0, separator);
+    }
+
+    function listDirectory(path, pid) {
+      const process = processFor(pid);
+      const directory = resolvePath(path, process.cwd);
+      if (!directories.has(directory)) {
+        fail(files.has(directory) ? 'ENOTDIR' : 'ENOENT', path, 'No such directory');
+      }
+      const children = new Set();
+      for (const candidate of directories) {
+        if (candidate !== directory && parentPath(candidate) === directory) {
+          children.add(candidate.slice(candidate.lastIndexOf('/') + 1));
+        }
+      }
+      for (const candidate of files.keys()) {
+        if (parentPath(candidate) === directory) {
+          children.add(candidate.slice(candidate.lastIndexOf('/') + 1));
+        }
+      }
+      return [...children].sort();
+    }
+
+    function spawn(command, args = [], ppid = 2) {
+      if (typeof command !== 'string' || !command) throw new TypeError('Process command must be a non-empty string.');
+      if (!Array.isArray(args)) throw new TypeError('Process arguments must be an array.');
+      const parent = processFor(ppid);
+      const pid = nextPid++;
+      processes.set(pid, {
+        pid, ppid, uid: parent.uid, command, args: [...args], cwd: parent.cwd,
+        state: 'running', exitCode: null
+      });
+      return pid;
+    }
+
+    function exit(pid, exitCode = 0) {
+      const process = processFor(pid);
+      if (process.state !== 'running') {
+        const error = new Error('Process is not running: ' + pid);
+        error.code = 'ESRCH';
+        throw error;
+      }
+      process.state = 'exited';
+      process.exitCode = Number.isInteger(exitCode) ? exitCode : 1;
+    }
+
+    function processList() {
+      return [...processes.values()].map(process => ({ ...process, args: [...process.args] }));
+    }
+
+    const syscalls = Object.freeze({
+      getuid: (pid = 2) => processFor(pid).uid,
+      getpid: () => 2,
+      getcwd: (pid = 2) => processFor(pid).cwd,
+      resolvePath: (path, pid = 2) => resolvePath(path, processFor(pid).cwd),
+      chdir: (path, pid = 2) => {
+        const process = processFor(pid);
+        const directory = resolvePath(path, process.cwd);
+        if (!directories.has(directory)) {
+          fail(files.has(directory) ? 'ENOTDIR' : 'ENOENT', path, 'No such directory');
+        }
+        process.cwd = directory;
+        return directory;
+      },
+      readdir: (path = '.', pid = 2) => listDirectory(path, pid),
+      readFile: (path, pid = 2) => {
+        const process = processFor(pid);
+        const absolute = resolvePath(path, process.cwd);
+        if (!files.has(absolute)) {
+          fail(directories.has(absolute) ? 'EISDIR' : 'ENOENT', path, 'No such file');
+        }
+        return files.get(absolute);
+      },
+      writeFile: (path, contents, pid = 2) => {
+        if (typeof contents !== 'string') throw new TypeError('File contents must be a string.');
+        const process = processFor(pid);
+        const absolute = resolvePath(path, process.cwd);
+        if (directories.has(absolute)) fail('EISDIR', path, 'Is a directory');
+        if (!directories.has(parentPath(absolute))) fail('ENOENT', path, 'Parent directory does not exist');
+        files.set(absolute, contents);
+        return absolute;
+      },
+      mkdir: (path, pid = 2) => {
+        const process = processFor(pid);
+        const absolute = resolvePath(path, process.cwd);
+        if (directories.has(absolute) || files.has(absolute)) fail('EEXIST', path, 'File exists');
+        if (!directories.has(parentPath(absolute))) fail('ENOENT', path, 'Parent directory does not exist');
+        directories.add(absolute);
+        return absolute;
+      },
+      unlink: (path, pid = 2) => {
+        const process = processFor(pid);
+        const absolute = resolvePath(path, process.cwd);
+        if (directories.has(absolute)) fail('EISDIR', path, 'Is a directory');
+        if (!files.delete(absolute)) fail('ENOENT', path, 'No such file');
+      },
+      spawn,
+      exit,
+      processes: processList
+    });
+
+    return Object.freeze({
+      user: unixUser,
+      host: unixHost,
+      home: unixHome,
+      platform: 'Linux',
+      release: '6.6.0-js',
+      syscalls
+    });
+  }
+
   const unix = Object.freeze({
     user: unixUser,
     host: unixHost,
     home: unixHome,
-    prompt
+    prompt,
+    createKernel
   });
 
-  global.FMOREAC = Object.freeze({ version: '0.2.0', check, unix });
+  global.FMOREAC = Object.freeze({ version: '0.3.0', check, unix });
 })(globalThis);
