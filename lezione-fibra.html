@@ -345,28 +345,64 @@
           </div>
           <div class="card">
             <div class="card-title"><span class="icon">⏱</span>Proposta didattica</div>
-            <p><b>Durata:</b> 60 minuti, con spiegazione, tre simulazioni guidate, attività FTTH e verifica.</p>
+            <p><b>Durata:</b> 60 minuti, con spiegazioni, tre simulazioni guidate e attività FTTH.</p>
             <p class="small-note">Materiale: questa presentazione e la pagina “Laboratorio FTTH”.</p>
           </div>
         </div>
       </div>
       <div class="grid-3">
-        <div class="card"><div class="metric">05′</div><div class="metric-caption">Domanda guida e obiettivi</div></div>
-        <div class="card"><div class="metric">08′</div><div class="metric-caption">Anatomia della fibra</div></div>
-        <div class="card"><div class="metric">12′</div><div class="metric-caption">Riflessione totale · slider</div></div>
-        <div class="card"><div class="metric">08′</div><div class="metric-caption">SM / MM · impulsi</div></div>
-        <div class="card"><div class="metric">12′</div><div class="metric-caption">Budget ottico · slider</div></div>
-        <div class="card"><div class="metric">12′</div><div class="metric-caption">Laboratorio simulatore FTTH</div></div>
-        <div class="card"><div class="metric">03′</div><div class="metric-caption">Exit ticket</div></div>
+        <div class="card"><div class="metric">03′</div><div class="metric-caption">Avvio</div></div>
+        <div class="card"><div class="metric">02′</div><div class="metric-caption">Obiettivi</div></div>
+        <div class="card"><div class="metric">05′</div><div class="metric-caption">Struttura</div></div>
+        <div class="card"><div class="metric">04′</div><div class="metric-caption">Fisica</div></div>
+        <div class="card"><div class="metric">07′</div><div class="metric-caption">Slider · riflessione</div></div>
+        <div class="card"><div class="metric">03′</div><div class="metric-caption">Monomodale</div></div>
+        <div class="card"><div class="metric">05′</div><div class="metric-caption">Multimodale · slider</div></div>
+        <div class="card"><div class="metric">04′</div><div class="metric-caption">Sorgenti e finestre</div></div>
+        <div class="card"><div class="metric">10′</div><div class="metric-caption">Budget · slider</div></div>
+        <div class="card"><div class="metric">04′</div><div class="metric-caption">Rete FTTH</div></div>
+        <div class="card"><div class="metric">10′</div><div class="metric-caption">Laboratorio FTTH</div></div>
+        <div class="card"><div class="metric">03′</div><div class="metric-caption">Riepilogo</div></div>
       </div>
     </section>
 
-    <section class="slide" id="slide-2" data-title="Anatomia della fibra">
+    <section class="slide" id="slide-2" data-title="Obiettivi della lezione">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">01 · Struttura · 8 min</span></div>
+          <div class="eyebrow"><span class="chip">01 · Obiettivi · 2 min</span></div>
+          <h1>Che cosa saprai fare</h1>
+          <p class="subtitle">Alla fine della lezione, usa il lessico corretto e collega il principio fisico al funzionamento di una rete.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="icon">A</span>Descrivere</div>
+            <ul>
+              <li>Distinguere core, cladding e strati protettivi.</li>
+              <li>Spiegare l’angolo critico e la riflessione totale interna.</li>
+              <li>Confrontare fibre monomodali e multimodali.</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <div class="card-title"><span class="icon">B</span>Applicare</div>
+            <ul>
+              <li>Stimare le perdite di una tratta con un semplice budget ottico.</li>
+              <li>Seguire il percorso FTTH nel simulatore e riferire cosa hai verificato.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">→</span>Parole chiave</div>
+        <p>Indice di rifrazione · modo · attenuazione · dispersione · splitter · giunzione · connettore · ONT.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-3" data-title="Anatomia della fibra">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">02 · Struttura · 5 min</span></div>
           <h1>Anatomia: core, cladding e protezioni</h1>
-          <p class="subtitle">La fibra nuda è un sottile elemento di vetro. I rivestimenti la proteggono, ma non sono ciò che confina la luce.</p>
+          <p class="subtitle">La fibra ottica è una guida d’onda cilindrica. Per capire come trasporta il segnale bisogna distinguere il confine ottico dagli strati che proteggono il vetro.</p>
         </div>
         <div class="grid-2">
           <div class="visual">
@@ -399,25 +435,66 @@
           <div class="card">
             <div class="card-title"><span class="icon">◎</span>Strati e funzioni</div>
             <ul>
-              <li><b>Core (nucleo):</b> vetro attraversato principalmente dal campo ottico.</li>
-              <li><b>Cladding (mantello ottico):</b> vetro con indice di rifrazione leggermente inferiore; con il core forma la guida d’onda.</li>
-              <li><b>Coating primario:</b> polimero aderente al vetro, protegge da microcurvature e umidità.</li>
-              <li><b>Buffer, rinforzi e guaina:</b> protezione e resistenza meccanica del cavo; materiali e struttura variano con l’impiego.</li>
+              <li><b>Core (nucleo):</b> regione centrale di vetro, nella quale si propaga il campo ottico guidato.</li>
+              <li><b>Cladding (mantello ottico):</b> vetro che circonda il core. Il suo indice è leggermente più basso e la sua interfaccia con il core contribuisce al confinamento della luce.</li>
+              <li><b>Coating primario:</b> strato polimerico aderente al vetro; lo protegge da umidità, contaminazione e microcurvature. Non è il cladding.</li>
+              <li><b>Buffer, rinforzi e guaina:</b> strati meccanici che rendono il cavo installabile e resistente a trazione, schiacciamento e ambiente.</li>
             </ul>
-            <p class="small-note">Non confondere il cladding ottico con la guaina esterna del cavo.</p>
+            <p>Core e cladding sono spesso a base di silice; una piccola differenza di composizione determina la differenza di indice. Le fibre commerciali sono poi ricoperte e inserite nel cavo.</p>
+            <p class="small-note">Valori indicativi: vetro core+cladding Ø 125 µm, coating primario fino a circa 250 µm; buffer e guaina dipendono dalla costruzione.</p>
           </div>
         </div>
       </div>
       <div class="card blue">
         <div class="card-title"><span class="icon">→</span>Idea da ricordare</div>
-        <p><b>Core + cladding guidano la luce.</b> I rivestimenti esterni proteggono la fibra da danni fisici e ambientali.</p>
+        <p><b>Core + cladding guidano la luce.</b> Il coating e la guaina, invece, proteggono il vetro: togliere o danneggiare questi strati non migliora la trasmissione, ma può causare guasti.</p>
       </div>
     </section>
 
-    <section class="slide" id="slide-3" data-title="Riflessione totale interna">
+    <section class="slide" id="slide-4" data-title="La luce nella fibra">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">02 · Principio fisico · 12 min</span><span class="chip green">Simulazione 1</span></div>
+          <div class="eyebrow"><span class="chip">03 · Principio fisico · 4 min</span></div>
+          <h1>Come viene guidata la luce</h1>
+          <p class="subtitle">La luce rallenta quando entra in un materiale. La rifrazione e la riflessione all’interfaccia dipendono dall’indice dei due mezzi e dall’angolo con cui arriva il raggio.</p>
+        </div>
+        <div class="grid-2">
+          <div class="visual">
+            <svg viewBox="0 0 620 230" role="img" aria-label="Raggio riflesso nel core e normale all'interfaccia">
+              <rect x="18" y="18" width="584" height="194" rx="12" fill="#eff6ff"/>
+              <rect x="18" y="82" width="584" height="82" fill="#1e3a8a"/>
+              <text x="32" y="55" fill="#475569" font-size="14">cladding · n₂</text>
+              <text x="32" y="128" fill="white" font-size="14">core · n₁ &gt; n₂</text>
+              <text x="32" y="198" fill="#475569" font-size="14">cladding · n₂</text>
+              <path d="M75 145L270 129L465 145" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+              <path d="M270 129V190" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>
+              <path d="M270 164A35 35 0 0 1 235 126" fill="none" stroke="#fff" stroke-width="2"/>
+              <text x="226" y="170" fill="white" font-family="JetBrains Mono" font-size="14">θᵢ</text>
+              <text x="280" y="150" fill="white" font-family="Inter" font-size="12">normale</text>
+            </svg>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">∠</span>Legge di Snell</div>
+            <p>L’indice di rifrazione misura quanto la fase dell’onda rallenta nel mezzo rispetto al vuoto:</p>
+            <div class="formula">n = c₀ / v</div>
+            <p>Quando un raggio passa tra due mezzi, la legge di Snell lega gli angoli d’incidenza e rifrazione:</p>
+            <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
+            <p>Gli angoli θ si misurano dalla <b>normale</b> alla superficie. Se la luce passa dal mezzo più denso otticamente a quello meno denso, esiste un angolo critico:</p>
+            <div class="formula">θ<sub>c</sub> = arcsin(n₂ / n₁), &nbsp; n₁ &gt; n₂</div>
+            <p>Oltre tale angolo non si propaga un raggio rifratto nel cladding ideale: la luce è riflessa nel core. In fibra la teoria completa descrive modi elettromagnetici, non raggi isolati.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">?</span>Controllo rapido</div>
+        <p>Se il raggio viaggia dal cladding verso il core, si può avere riflessione totale all’interfaccia? Motiva con gli indici.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-5" data-title="Riflessione totale interna">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">04 · Esperimento · 7 min</span><span class="chip green">Simulazione 1</span></div>
           <h1>Quando resta confinata la luce?</h1>
           <p class="subtitle">Varia gli indici e l’angolo d’incidenza: osserva il passaggio dalla rifrazione alla riflessione totale interna.</p>
         </div>
@@ -427,8 +504,8 @@
             <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
             <p>Angoli rispetto alla normale. Dalla luce che passa dal core al cladding, con n₁ &gt; n₂:</p>
             <div class="formula">θ<sub>c</sub> = arcsin(n₂ / n₁)</div>
-            <p>Se θ<sub>i</sub> &gt; θ<sub>c</sub>, si ha riflessione totale interna. Prova a trovare la soglia spostando lo slider dell’angolo.</p>
-            <p class="small-note">Il diagramma è un modello geometrico semplificato, non in scala.</p>
+            <p>Le due condizioni sono: propagazione dal mezzo a indice maggiore al minore e incidenza oltre θ<sub>c</sub>. Appena l’angolo lo supera, il raggio resta confinato nel modello ideale.</p>
+            <p class="small-note">Prova 82° e 87°: per i valori iniziali la soglia è circa 84,8°. Angoli misurati dalla normale.</p>
           </div>
           <div class="sim-widget" aria-label="Simulazione della riflessione totale interna">
             <h2>Simulazione 1 · guida della luce</h2>
@@ -444,9 +521,9 @@
               <path id="rayNormal" d="" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
             </svg>
             <div class="slider-list">
-              <label class="slider-row" for="coreIndex"><span>Indice core n₁</span><input id="coreIndex" type="range" min="1.45" max="1.60" step="0.01" value="1.48"><output id="coreIndexValue">1,48</output></label>
-              <label class="slider-row" for="cladIndex"><span>Indice cladding n₂</span><input id="cladIndex" type="range" min="1.40" max="1.47" step="0.01" value="1.42"><output id="cladIndexValue">1,42</output></label>
-              <label class="slider-row" for="incidenceAngle"><span>Incidenza θᵢ</span><input id="incidenceAngle" type="range" min="50" max="89" step="1" value="80"><output id="incidenceAngleValue">80°</output></label>
+              <label class="slider-row" for="coreIndex"><span>Indice core n₁</span><input id="coreIndex" type="range" min="1.450" max="1.500" step="0.001" value="1.468"><output id="coreIndexValue">1,468</output></label>
+              <label class="slider-row" for="cladIndex"><span>Indice cladding n₂</span><input id="cladIndex" type="range" min="1.420" max="1.499" step="0.001" value="1.462"><output id="cladIndexValue">1,462</output></label>
+              <label class="slider-row" for="incidenceAngle"><span>Incidenza θᵢ</span><input id="incidenceAngle" type="range" min="50" max="89" step="1" value="87"><output id="incidenceAngleValue">87°</output></label>
             </div>
             <div class="sim-result" id="tirResult" aria-live="polite"></div>
           </div>
@@ -454,41 +531,70 @@
       </div>
       <div class="card gold">
         <div class="card-title"><span class="icon">!</span>Domanda per la classe</div>
-        <p>Con n₁ = 1,48 e n₂ = 1,42, l’angolo critico è circa 73,6°. Che cosa cambia nel raggio quando θᵢ scende sotto questa soglia?</p>
+        <p>Con n₁ = 1,468 e n₂ = 1,462, θ<sub>c</sub> ≈ 84,8°. A 82° il raggio si rifrange nel cladding; a 87° si ha riflessione totale nel modello.</p>
       </div>
     </section>
 
-    <section class="slide" id="slide-4" data-title="Monomodale e multimodale">
+    <section class="slide" id="slide-6" data-title="Fibra monomodale">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">03 · Tipi di fibra · 8 min</span><span class="chip green">Simulazione 2</span></div>
-          <h1>Monomodale e multimodale</h1>
-          <p class="subtitle">Il diametro del core determina quanti modi di propagazione possono essere guidati nelle condizioni di esercizio.</p>
+          <div class="eyebrow"><span class="chip">05 · Tipi di fibra · 3 min</span></div>
+          <h1>La fibra monomodale · SM</h1>
+          <p class="subtitle">Un core sufficientemente piccolo consente la propagazione del solo modo spaziale fondamentale, alle lunghezze d’onda previste per quella fibra.</p>
         </div>
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="card blue">
-            <div class="card-title"><span class="icon">1</span>Monomodale · SM</div>
-            <div class="formula">core ≈ 8–10 µm · cladding ≈ 125 µm</div>
-            <ul>
-              <li>Un solo modo spaziale fondamentale nella banda di utilizzo.</li>
-              <li>Adatta a collegamenti di lunga distanza e reti di accesso.</li>
-              <li>Tipiche fibre di accesso: famiglia ITU-T G.652; versioni ottimizzate per accesso/bending secondo specifica.</li>
-            </ul>
+            <div class="card-title"><span class="icon">Ø</span>Dimensioni tipiche</div>
+            <div class="formula">core ≈ 8–10 µm<br>cladding ≈ 125 µm</div>
+            <p>Il diametro del core è piccolo rispetto alla guaina ottica, che è tipicamente 125 µm.</p>
           </div>
           <div class="card">
+            <div class="card-title"><span class="icon">1</span>Un modo</div>
+            <p>Si propaga un solo modo spaziale fondamentale. Non si sommano molti percorsi con tempi di arrivo differenti, quindi la dispersione modale è assente.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">↔</span>Impiego</div>
+            <p>È la scelta comune per reti di accesso e lunghe distanze. Le fibre ITU-T G.652 sono molto diffuse; le varianti differiscono per dispersione e comportamento alle curve.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">≠</span>Attenzione</div>
+        <p>“Monomodale” non significa “senza dispersione”. Restano, per esempio, la dispersione cromatica (diverse componenti spettrali viaggiano con velocità di gruppo diverse) e la dispersione di polarizzazione: diventano importanti su collegamenti lunghi o ad alta velocità.</p>
+        <div class="formula">V = (2πa / λ) · NA &nbsp; ; &nbsp; V &lt; 2,405 → monomodale (fibra step-index)</div>
+        <p class="small-note">a è il raggio del core, λ la lunghezza d’onda e NA l’apertura numerica. Il limite vale per il modello step-index: non basta guardare il solo diametro.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-7" data-title="Fibra multimodale e dispersione">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">06 · Tipi di fibra · 5 min</span><span class="chip green">Simulazione 2</span></div>
+          <h1>Multimodale e allargamento dell’impulso</h1>
+          <p class="subtitle">Nel core multimodale possono propagarsi più modi. Poiché seguono percorsi differenti, una parte della potenza arriva prima e una parte dopo: l’impulso si allarga.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
             <div class="card-title"><span class="icon">≋</span>Multimodale · MM</div>
-            <div class="formula">core 50 µm o 62,5 µm · cladding ≈ 125 µm</div>
+            <div class="formula">core 50 µm o 62,5 µm<br>cladding ≈ 125 µm</div>
             <ul>
-              <li>Propaga più modi: i percorsi possono avere tempi di arrivo differenti.</li>
-              <li>La dispersione modale limita il prodotto distanza-banda.</li>
-              <li>Comune in collegamenti più brevi, per esempio all’interno di edifici e data center.</li>
+              <li>Modi diversi percorrono distanze ottiche differenti e arrivano in tempi diversi.</li>
+              <li>La dispersione modale limita il prodotto distanza-banda e può causare sovrapposizione degli impulsi.</li>
+              <li>La fibra graded-index riduce i ritardi rispetto alla step-index, ma non elimina ogni dispersione.</li>
             </ul>
+          </div>
+          <div class="card blue">
+            <div class="card-title"><span class="icon">1</span>Confronto con SM</div>
+            <p>SM: core ≈ 8–10 µm, un modo e minore dispersione modale.</p>
+            <p>MM: core più grande e accoppiamento generalmente più semplice con sorgenti adatte, ma maggiore allargamento dell’impulso al crescere della distanza.</p>
+            <div class="formula">Δt<sub>mod</sub> = t<sub>max</sub> − t<sub>min</sub></div>
+            <p>La dispersione modale è la differenza tra il tempo di arrivo dei modi più lenti e di quelli più veloci.</p>
           </div>
         </div>
       </div>
       <div class="sim-widget">
         <h2>Simulazione 2 · allargamento dell’impulso</h2>
-        <p>Varia la distanza: confronta qualitativamente l’uscita monomodale e multimodale. La larghezza disegnata è un modello didattico, non un dato in nanosecondi di una fibra commerciale.</p>
+        <p>Varia la distanza: confronta qualitativamente l’uscita monomodale e multimodale. La larghezza disegnata illustra l’allargamento relativo; non è un dato in nanosecondi di una fibra commerciale.</p>
         <svg class="sim-svg" viewBox="0 0 640 150" role="img" aria-label="Confronto qualitativo fra impulso in fibra monomodale e multimodale">
           <text x="20" y="46" class="pulse-label">SM</text>
           <text x="20" y="101" class="pulse-label">MM</text>
@@ -504,14 +610,52 @@
           <label class="slider-row" for="modalDistance"><span>Distanza illustrativa</span><input id="modalDistance" type="range" min="0.1" max="5" step="0.1" value="2"><output id="modalDistanceValue">2,0 km</output></label>
         </div>
         <div class="sim-result" id="modalResult" aria-live="polite"></div>
-        <p class="small-note">La multimodale guida più modi; i diversi tempi di propagazione producono dispersione modale. La monomodale elimina la dispersione modale, ma non ogni forma di dispersione.</p>
+        <p class="small-note">In una fibra step-index multimodale, la dispersione modale cresce approssimativamente con la lunghezza L; un profilo graded-index la riduce. La monomodale elimina la dispersione modale, non quella cromatica.</p>
       </div>
     </section>
 
-    <section class="slide" id="slide-5" data-title="Attenuazione e budget ottico">
+    <section class="slide" id="slide-8" data-title="Sorgenti e lunghezze d'onda">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">04 · Prestazioni · 12 min</span><span class="chip green">Simulazione 3</span></div>
+          <div class="eyebrow"><span class="chip">07 · Trasmissione · 4 min</span></div>
+          <h1>Dal dato elettrico alla luce (e ritorno)</h1>
+          <p class="subtitle">Una tratta ottica richiede un trasmettitore, la fibra e un ricevitore sensibile alla lunghezza d’onda usata.</p>
+        </div>
+        <div class="visual">
+          <svg viewBox="0 0 920 180" role="img" aria-label="Trasmettitore ottico, fibra e fotorivelatore">
+            <defs>
+              <marker id="signalArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1e40af"/></marker>
+            </defs>
+            <g font-family="Inter, sans-serif" text-anchor="middle">
+              <g transform="translate(95 34)"><rect width="190" height="88" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/><text x="95" y="35" fill="#1e40af" font-size="16" font-weight="800">Trasmettitore</text><text x="95" y="61" fill="#475569" font-size="13">laser / VCSEL</text></g>
+              <g transform="translate(365 34)"><rect width="190" height="88" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="95" y="35" fill="#1e293b" font-size="16" font-weight="800">Fibra ottica</text><text x="95" y="61" fill="#475569" font-size="13">impulsi luminosi</text></g>
+              <g transform="translate(635 34)"><rect width="190" height="88" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/><text x="95" y="35" fill="#047857" font-size="16" font-weight="800">Ricevitore</text><text x="95" y="61" fill="#475569" font-size="13">fotodiodo PIN / APD</text></g>
+            </g>
+            <path d="M285 78H355M555 78H625" stroke="#1e40af" stroke-width="4" marker-end="url(#signalArrow)"/>
+            <text x="460" y="155" text-anchor="middle" fill="#64748b" font-family="Inter" font-size="12">driver → modulazione ottica → rilevazione e conversione elettrica</text>
+          </svg>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title"><span class="icon">λ</span>Finestre d’uso</div>
+          <p>850 nm è comune nei collegamenti multimodali; 1310 e 1550 nm sono finestre importanti nelle reti monomodali.</p>
+        </div>
+        <div class="card blue">
+          <div class="card-title"><span class="icon">↗</span>Un esempio FTTH</div>
+          <p>Nelle reti GPON sono tipiche lunghezze d’onda diverse per upstream e downstream (circa 1310 e 1490 nm).</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">✓</span>Compatibilità</div>
+          <p>Trasmettitore, fibra, splitter e ricevitore devono essere compatibili con le lunghezze d’onda e i livelli di potenza previsti.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-9" data-title="Attenuazione e budget ottico">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">08 · Prestazioni · 10 min</span><span class="chip green">Simulazione 3</span></div>
           <h1>Costruisci un budget ottico</h1>
           <p class="subtitle">Modifica i parametri della tratta e osserva come cambiano le perdite e la potenza stimata in ricezione.</p>
         </div>
@@ -541,10 +685,10 @@
       </div>
     </section>
 
-    <section class="slide compact-slide" id="slide-6" data-title="Percorso FTTH e attività">
+    <section class="slide compact-slide" id="slide-10" data-title="Architettura FTTH">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">05 · Rete e laboratorio · 12 min</span><span class="chip green">Simulatore FTTH</span></div>
+          <div class="eyebrow"><span class="chip">09 · Applicazione · 4 min</span><span class="chip green">FTTH</span></div>
           <h1>Dalla centrale fino all’abitazione</h1>
           <p class="subtitle">FTTH (Fiber To The Home): la fibra arriva fino alla sede dell’utente. Nell’abitazione, l’ONT converte il segnale ottico in interfacce utilizzabili dal router.</p>
         </div>
@@ -570,32 +714,89 @@
       </div>
       <div class="grid-2">
         <div class="card">
-          <div class="card-title"><span class="icon">⇢</span>Traccia la rete · 6 min</div>
-          <p>Nel simulatore Fibra osserva PFS → muffola/giunzione → PTE → drop → abitazione. Identifica una fibra dal codice e dal colore, poi segui l’ordine di lavoro e usa <b>Collauda</b>.</p>
-          <p class="small-note">La topologia e le sigle del modello sono didattiche: possono variare tra reti e operatori.</p>
+          <div class="card-title"><span class="icon">⇢</span>Funzioni</div>
+          <p>L’OLT trasmette e riceve i segnali. Lo splitter è passivo: divide il segnale verso più utenti e introduce perdita. Il drop collega il punto di terminazione dell’edificio all’abitazione e all’ONT.</p>
         </div>
         <div class="card blue">
-          <div class="card-title"><span class="icon">↗</span>Osserva e spiega · 6 min</div>
-          <p>Indica un elemento monofibra e uno multifibra. Dove possono comparire perdite? Come distingueresti la continuità logica del modello da una misura reale?</p>
-          <p style="margin-top:11px"><a class="sim-callout" href="fibra.html" target="_blank" rel="noopener">Avvia Laboratorio FTTH ↗</a></p>
+          <div class="card-title"><span class="icon">→</span>Tratta semplificata</div>
+          <p>OLT → distribuzione ottica → splitter → PTE → drop → ONT. Le architetture e i nomi dei nodi cambiano secondo la rete; il disegno è funzionale, non un progetto esecutivo.</p>
         </div>
       </div>
-      <div class="grid-2">
-        <div class="card gold">
-          <div class="card-title"><span class="icon">!</span>Sicurezza e collaudo</div>
-          <p>Non guardare in fibra/porta ottica. Nella realtà la potenza si misura con strumenti; il colore non prova la continuità.</p>
+    </section>
+
+    <section class="slide" id="slide-11" data-title="Attività nel simulatore Fibra">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">10 · Laboratorio a coppie · 10 min</span><span class="chip green">Simulatore FTTH</span></div>
+          <h1>Missione: segui una tratta ottica</h1>
+          <p class="subtitle">Usa la pagina Fibra come modello di rete: esplora i nodi, identifica una fibra e verifica il percorso richiesto.</p>
         </div>
-        <div class="card green">
-          <div class="card-title"><span class="icon">✓</span>Exit ticket · 3 min</div>
-          <p>1. Core vs cladding? · 2. Condizioni per la riflessione totale? · 3. Che perdita introduce uno splitter?</p>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="icon">1→</span>Procedura</div>
+            <ol class="step-list">
+              <li>Apri il simulatore e parti da <b>Vista completa</b>.</li>
+              <li>Visita PFS, muffola/PTA, PTE e abitazione; osserva il percorso dei collegamenti.</li>
+              <li>Seleziona una fibra nell’ispettore: annota codice, colore e tipo.</li>
+              <li>Segui l’ordine di lavoro, completa i collegamenti richiesti e premi <b>Collauda</b>.</li>
+            </ol>
+          </div>
+          <div class="card blue">
+            <div class="card-title"><span class="icon">✎</span>Consegna della coppia</div>
+            <ul>
+              <li>Scrivi la sequenza dei nodi attraversati.</li>
+              <li>Indica un elemento monofibra e uno multifibra.</li>
+              <li>Nomina due possibili cause reali di perdita ottica.</li>
+              <li>Proponi uno strumento per controllare la tratta e che cosa misura.</li>
+            </ul>
+            <p class="small-note">Il segnale del simulatore è dimostrativo: non è una misura dB né una rete reale.</p>
+            <p style="margin-top:11px"><a class="sim-callout" href="fibra.html" target="_blank" rel="noopener">Apri il simulatore Fibra ↗</a></p>
+          </div>
         </div>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">⏱</span>Gestione dei 10 minuti</div>
+        <p>6 minuti per esplorare e collaudare · 4 minuti per completare la consegna e confrontare il percorso con un’altra coppia.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-12" data-title="Riepilogo e verifica">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">11 · Verifica finale · 3 min</span></div>
+          <h1>Exit ticket: tre domande</h1>
+          <p class="subtitle">Rispondi a voce o in un foglio; poi controlla che il tuo riepilogo includa questi concetti.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="icon">?</span>Prova a rispondere</div>
+            <ol>
+              <li>Che cosa distinguono core e cladding?</li>
+              <li>Quando si verifica la riflessione totale interna?</li>
+              <li>Perché lo splitter deve essere incluso nel budget ottico?</li>
+            </ol>
+            <details style="margin-top:12px">
+              <summary style="cursor:pointer;font-weight:700;color:#1e40af">Mostra i punti chiave</summary>
+              <p>Il core conduce la luce e il cladding ha indice minore. La riflessione totale richiede incidenza dal mezzo con indice maggiore oltre l’angolo critico. Lo splitter divide la potenza e aggiunge perdita.</p>
+            </details>
+          </div>
+          <div class="card blue">
+            <div class="card-title"><span class="icon">✓</span>In una frase</div>
+            <p>Core e cladding formano la guida ottica; il link budget stima le perdite; in FTTH la fibra porta il segnale fino all’ONT.</p>
+            <div class="formula">P<sub>RX</sub> = P<sub>TX</sub> − L<sub>totale</sub></div>
+          </div>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">!</span>Sicurezza</div>
+        <p>Non guardare mai dentro una fibra o una porta ottica: il fascio può essere invisibile. La continuità e la potenza ottica si verificano con strumenti e procedure adeguati.</p>
       </div>
     </section>
   </main>
 
   <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
   <footer class="deck-footer">
-    <div class="counter">Scheda <b id="currentNumber">1</b> di <span id="totalNumber">6</span></div>
+    <div class="counter">Scheda <b id="currentNumber">1</b> di <span id="totalNumber">12</span></div>
     <div class="slide-name" id="slideName">La fibra ottica: dal vetro alla rete</div>
     <div class="nav-buttons">
       <button type="button" id="previousButton" aria-label="Scheda precedente">← Indietro</button>
