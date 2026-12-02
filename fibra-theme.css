@@ -222,6 +222,14 @@ button:focus-visible, select:focus-visible, input:focus-visible, .mast a:focus-v
   }
 }
 
-.scroll {
-  background-image: radial-gradient(ellipse 38% 12% at 0% 78%, #b0c1ba 0%, #b6c4be 50%, transparent 100%), radial-gradient(ellipse 42% 14% at 100% 76%, #b7c5be 0%, #c1ccc6 54%, transparent 100%), linear-gradient(180deg, #9fbfd2 0%, #dce7eb 58%, #e9ece8 70%, #d4d9d4 100%);
+.scroll::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 22%;
+  height: 12%;
+  background: linear-gradient(rgba(157, 174, 167, .48), transparent);
+  clip-path: polygon(0 73%, 8% 73%, 8% 54%, 16% 54%, 16% 66%, 24% 66%, 24% 43%, 32% 43%, 32% 62%, 41% 62%, 41% 52%, 49% 52%, 49% 70%, 59% 70%, 59% 46%, 67% 46%, 67% 64%, 76% 64%, 76% 38%, 85% 38%, 85% 63%, 92% 63%, 92% 50%, 100% 50%, 100% 100%, 0 100%);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 0;
 }
