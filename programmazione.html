@@ -1944,6 +1944,10 @@ int main() {
   // ── Terminal ────────────────────────────────────────────────────────────
   const termOutput = document.getElementById('termOutput');
   const linuxTerminal = document.getElementById('linuxTerminal');
+  let serialTextNode = document.createTextNode('');
+  linuxTerminal.appendChild(serialTextNode);
+  let serialOutputBuffer = '';
+  let serialFlushQueued = false;
   let linuxEmulator = null;
   let linuxShellReady = false;
   let shellPromptTail = '';
@@ -1962,8 +1966,7 @@ int main() {
 
   function termLine(text, cls) {
     if (linuxTerminal) {
-      linuxTerminal.textContent += text + '\n';
-      linuxTerminal.scrollTop = linuxTerminal.scrollHeight;
+      appendLinuxOutput(text + '\n');
       return;
     }
     const div = document.createElement('div');
@@ -1977,8 +1980,26 @@ int main() {
     termLine(shellPrompt() + ' ', 'prompt');
   }
 
+  function appendLinuxOutput(text) {
+    serialOutputBuffer += text;
+    if (serialFlushQueued) return;
+    serialFlushQueued = true;
+    requestAnimationFrame(() => {
+      if (!serialTextNode.parentNode) linuxTerminal.appendChild(serialTextNode);
+      serialTextNode.appendData(serialOutputBuffer);
+      serialOutputBuffer = '';
+      serialFlushQueued = false;
+      linuxTerminal.scrollTop = linuxTerminal.scrollHeight;
+    });
+  }
+
   function termClear() {
-    if (linuxTerminal) linuxTerminal.textContent = '';
+    if (linuxTerminal) {
+      linuxTerminal.replaceChildren();
+      serialTextNode = document.createTextNode('');
+      linuxTerminal.appendChild(serialTextNode);
+      serialOutputBuffer = '';
+    }
     else termOutput.innerHTML = '';
   }
 
@@ -1987,11 +2008,15 @@ int main() {
   }
 
   function reportLinuxVmError(error) {
-    const message = error && error.message ? error.message : String(error);
+    const message = error && error.message
+      ? error.message
+      : error && error.file_name
+        ? error.file_name + ': download non riuscito'
+        : String(error);
     console.error('Linux VM failed to start:', error);
     document.getElementById('termStatus').textContent = 'Errore avvio Linux';
     document.getElementById('termStatus').style.color = '#ef4444';
-    linuxTerminal.textContent += '\n[Errore avvio Linux: ' + message + ']\n';
+    appendLinuxOutput('\n[Errore avvio Linux: ' + message + ']\n');
   }
 
   function showLinuxSerialByte(byte) {
@@ -2009,8 +2034,7 @@ int main() {
         visibleText += character;
       }
     }
-    linuxTerminal.textContent += visibleText;
-    linuxTerminal.scrollTop = linuxTerminal.scrollHeight;
+    appendLinuxOutput(visibleText);
 
     shellPromptTail = (shellPromptTail + text).slice(-16);
     if (!shellPromptConfigured && shellPromptTail.endsWith('~% ')) {
@@ -2233,7 +2257,7 @@ int main() {
       termLine('Linux non è ancora pronto: attendi il prompt della shell.', 'warn');
       return;
     }
-    if (cmd === 'clear') linuxTerminal.textContent = '';
+    if (cmd === 'clear') termClear();
     linuxEmulator.serial0_send(cmd + '\n');
   });
 
