@@ -1983,6 +1983,13 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     }
 
     let io, program, due, running = false, lesson, frame, previous, fraction = 0, failed = false;
+    let liveEditTimer = 0, resumeAfterLiveEdit = false;
+
+    function cancelLiveEdit() {
+      clearTimeout(liveEditTimer);
+      liveEditTimer = 0;
+      resumeAfterLiveEdit = false;
+    }
     let seriesOhms = 330;
 
     function usesExternalResistor(l) {
@@ -1996,6 +2003,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     }
 
     function reset() {
+      cancelLiveEdit();
       pause();
       failed = false;
       program = null;
@@ -3606,6 +3614,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     $('nextLesson').onclick = () => { const i = Number($('lesson').value); if (i < lessons.length - 1) { $('lesson').value = i + 1; selectLesson(); } };
 
     $('go').onclick = () => {
+      cancelLiveEdit();
       if (running) {
         pause();
         $('status').textContent = 'In pausa.';
@@ -3622,6 +3631,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     };
     for (const [id, ms] of [['step10', 10], ['step', 100], ['sec', 1000]]) {
       $(id).onclick = () => {
+        cancelLiveEdit();
         if (failed) return;
         pause();
         $('status').textContent = 'Avanzato di ' + (ms >= 1000 ? '1 s.' : ms + ' ms.');
@@ -3631,9 +3641,26 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     $('reset').onclick = reset;
     $('boardReset').onclick = reset;
     function sketchChanged() {
+      const shouldResume = running || liveEditTimer || resumeAfterLiveEdit;
       saveSketchDraft();
       reset();
-      $('status').textContent = 'Sketch modificato: simulazione azzerata. Premi Avvia o Step per applicare le uscite alla breadboard.';
+      if (!shouldResume) {
+        $('status').textContent = 'Sketch modificato: simulazione azzerata. Premi Avvia o Step per applicare le uscite alla breadboard.';
+        return;
+      }
+      resumeAfterLiveEdit = true;
+      $('status').textContent = 'Modifica rilevata: aggiornamento del motore…';
+      liveEditTimer = setTimeout(() => {
+        liveEditTimer = 0;
+        advance(0);
+        if (failed) return;
+        resumeAfterLiveEdit = false;
+        running = true;
+        previous = performance.now();
+        $('go').textContent = 'Ⅱ Pausa';
+        $('status').textContent = 'Sketch aggiornato: simulazione riavviata automaticamente.';
+        frame = requestAnimationFrame(tick);
+      }, 350);
     }
     $('code').oninput = sketchChanged;
     $('code').addEventListener('keydown', e => {

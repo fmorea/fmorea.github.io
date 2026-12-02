@@ -59,8 +59,19 @@
     .subtitle { margin:2px 0 0; font-size:13.5px; color:var(--muted); }
 
     /* Layout grid */
-    .lab-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .lab-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; padding:0; }
     @media (max-width:900px) { .lab-grid { grid-template-columns:1fr; } }
+    .lab-grid > .card { aspect-ratio:1; min-height:0; background:#000; border:0; border-radius:0; box-shadow:none; }
+    .lab-grid > .card > .card-head, .lab-grid .file-tabs, .lab-grid .file-sidebar,
+    .lab-grid .nano-statusbar, .lab-grid .nano-shortcutbar, .lab-grid .term-titlebar,
+    .template-row, .info-banner, #btnCompile, #btnClear { display:none !important; }
+    .lab-grid .nano-wrap, .lab-grid .term-wrap, .lab-grid .nano-titlebar,
+    .lab-grid .nano-editor-area, .lab-grid .nano-editor, .lab-grid .term-output,
+    .lab-grid .term-input-row { background:#000; }
+    .lab-grid .nano-titlebar { color:#aaa; border-bottom:1px solid #222; }
+    .lab-grid .nano-titlebar-center { color:#ddd; }
+    .lab-grid .nano-gutter { display:none; }
+    .lab-grid .nano-editor { color:#ddd; padding:8px; }
 
     /* Cards */
     .card { background:#fff; border:1px solid var(--rule); border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); overflow:hidden; display:flex; flex-direction:column; }
@@ -140,6 +151,10 @@
       min-height:22px;
     }
     .nano-statusbar-msg { color:var(--nano-cursor); font-weight:700; }
+    #nanoLiveCheck { flex:0 1 45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #nanoLiveCheck[data-state="ok"] { color:#86efac; }
+    #nanoLiveCheck[data-state="warning"] { color:#fcd34d; }
+    #nanoLiveCheck[data-state="error"] { color:#fca5a5; }
     .nano-shortcutbar {
       background:#111827;
       display:flex;
@@ -259,7 +274,7 @@
     <div class="page-head">
       <div>
         <h1>Laboratorio C con GNU Nano e GCC</h1>
-        <p class="subtitle">Scrivi codice C nel simulatore Nano, compila con GCC simulato e osserva output ed errori — tutto statico, tutto nel browser.</p>
+        <p class="subtitle">A sinistra: <code>nano main.c</code>. A destra: <code>gcc main.c -o main</code>, poi <code>./main</code>.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnCompile" title="Ctrl+Shift+B">▶ Compila &amp; Esegui</button>
@@ -294,11 +309,11 @@
     <div class="lab-grid" style="margin-top:0;">
 
       <!-- LEFT: GNU NANO editor -->
-      <div class="card" style="min-height:520px;">
+      <div class="card">
         <div class="card-head">
           <h2>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#6366f1;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-            GNU Nano 7.2 · Editor C
+            TTY 1 · GNU Nano 7.2
             <span class="badge badge-nano">nano</span>
           </h2>
           <div style="display:flex;gap:6px;align-items:center;">
@@ -340,6 +355,7 @@
           <div class="nano-statusbar">
             <span id="nanoPos">Ln 1, Col 1</span>
             <span class="nano-statusbar-msg" id="nanoMsg"></span>
+            <span id="nanoLiveCheck" aria-live="polite"></span>
             <span id="nanoInfo">UTF-8 · C</span>
           </div>
           <div class="nano-shortcutbar">
@@ -356,11 +372,11 @@
       </div>
 
       <!-- RIGHT: GCC terminal -->
-      <div class="card" style="min-height:520px;">
+      <div class="card">
         <div class="card-head">
           <h2>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#22c55e;"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            Terminale GCC
+            TTY 2 · Bash / GCC
             <span class="badge badge-gcc">gcc</span>
           </h2>
           <div style="display:flex;gap:6px;align-items:center;">
@@ -376,7 +392,7 @@
               <span class="term-dot" style="background:#febc2e;"></span>
               <span class="term-dot" style="background:#28c840;"></span>
             </div>
-            <span style="margin-left:8px;flex:1;text-align:center;font-size:11px;">lab@fmorea:~/C$</span>
+            <span style="margin-left:8px;flex:1;text-align:center;font-size:11px;">TTY 2 · lab@fmorea:~$</span>
           </div>
           <div class="term-output" id="termOutput"></div>
           <div class="term-input-row" id="termInputRow" style="display:none;">
@@ -384,7 +400,7 @@
             <input class="term-input" id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="digita e premi Invio…">
           </div>
           <div class="term-input-row">
-            <span class="term-prompt-label">lab@fmorea:~/C$ </span>
+            <span class="term-prompt-label">lab@fmorea:~$ </span>
             <input class="term-input" id="cmdInput" type="text" autocomplete="off" spellcheck="false" placeholder="gcc main.c -o main -Wall  oppure  ./main">
           </div>
         </div>
@@ -551,6 +567,7 @@ s.voto = <span class="num">8</span>;</pre>
 
   </main>
 
+  <script src="assets/js/fmorea-c.js"></script>
   <script>
   'use strict';
   /* =====================================================================
@@ -863,9 +880,11 @@ int main() {
 
   // ── File system (virtual) ──────────────────────────────────────────────
   const files = {};   // name → { code, modified }
+  const executables = Object.create(null);
   let activeFile = '';
   let compiledSuccessfully = false;
   let lastCompiledCode = '';
+  let liveCheckTimer = null;
 
   function newFile(name, code) {
     files[name] = { code: code || `#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n`, modified: false };
@@ -895,6 +914,7 @@ int main() {
     renderFileUI();
     updateGutter();
     updatePos();
+    scheduleLiveCheck();
   }
 
   function deleteFile(name) {
@@ -978,6 +998,7 @@ int main() {
     updatePos();
     renderFileUI();
     compiledSuccessfully = false;
+    scheduleLiveCheck();
   });
   editor.addEventListener('keyup', updatePos);
   editor.addEventListener('click', updatePos);
@@ -1036,98 +1057,28 @@ int main() {
   // ── C Compiler & Runtime simulator ────────────────────────────────────
   /* Tokenizer & basic C interpreter */
 
-  function simpleTypecheck(code) {
-    const errors = [];
-    const lines = code.split('\n');
-
-    // Check for missing #include <stdio.h> when printf/scanf used
-    const usesStdio = /\b(printf|scanf|puts|gets|fgets)\b/.test(code);
-    const hasStdioH = /#include\s*[<"]stdio\.h[>"]/.test(code);
-    if (usesStdio && !hasStdioH) errors.push({ ln: 1, msg: 'implicit declaration of function: stdio.h non incluso (aggiungi #include <stdio.h>)' });
-
-    // Check for missing #include <string.h> when strlen/strcpy/strcmp used
-    const usesString = /\b(strlen|strcpy|strcmp|strcat|strstr|strchr)\b/.test(code);
-    const hasStringH = /#include\s*[<"]string\.h[>"]/.test(code);
-    if (usesString && !hasStringH) errors.push({ ln: 1, msg: 'implicit declaration: aggiungi #include <string.h> per strlen/strcpy/strcmp' });
-
-    // Check for missing #include <math.h>
-    const usesMath = /\b(sqrt|pow|fabs|floor|ceil|round|sin|cos|tan|log|exp)\b/.test(code);
-    const hasMathH = /#include\s*[<"]math\.h[>"]/.test(code);
-    if (usesMath && !hasMathH) errors.push({ ln: 1, msg: 'implicit declaration: aggiungi #include <math.h> e compila con -lm' });
-
-    // Check for missing main
-    if (!/\bint\s+main\s*\(/.test(code)) errors.push({ ln: 1, msg: 'undefined reference to `main\': funzione main() mancante' });
-
-    // Check unbalanced braces
-    let depth = 0, firstOpen = -1;
-    for (let i = 0; i < lines.length; i++) {
-      const l = stripCommentsFromLine(lines[i]);
-      for (const ch of l) {
-        if (ch === '{') { if (depth === 0) firstOpen = i + 1; depth++; }
-        if (ch === '}') { depth--; if (depth < 0) { errors.push({ ln: i + 1, msg: 'errore di sintassi: \'}\' inatteso (parentesi graffa di chiusura in eccesso)' }); depth = 0; } }
+  function scheduleLiveCheck() {
+    clearTimeout(liveCheckTimer);
+    const status = document.getElementById('nanoLiveCheck');
+    status.dataset.state = 'pending';
+    status.textContent = 'Bozza: controllo…';
+    status.title = 'Controllo statico rapido: non sostituisce la compilazione GCC simulata.';
+    liveCheckTimer = setTimeout(() => {
+      const issues = FMOREAC.check(editor.value);
+      const errors = issues.filter(issue => !issue.msg.startsWith('warning'));
+      const warnings = issues.length - errors.length;
+      if (errors.length) {
+        status.dataset.state = 'error';
+        status.textContent = 'Bozza: ' + errors.length + (errors.length === 1 ? ' errore potenziale' : ' errori potenziali') + ' · riga ' + errors[0].ln;
+      } else if (warnings) {
+        status.dataset.state = 'warning';
+        status.textContent = 'Bozza: ' + warnings + (warnings === 1 ? ' avviso' : ' avvisi');
+      } else {
+        status.dataset.state = 'ok';
+        status.textContent = 'Bozza: nessun errore evidente';
       }
-    }
-    if (depth > 0) errors.push({ ln: firstOpen, msg: 'errore di sintassi: \'}\' mancante — le parentesi graffe non sono bilanciate' });
-
-    // Check unbalanced parens per line (heuristic)
-    for (let i = 0; i < lines.length; i++) {
-      const l = stripCommentsFromLine(lines[i]);
-      let p = 0;
-      let inStr = false, inChar = false;
-      for (let j = 0; j < l.length; j++) {
-        if (l[j] === '"' && !inChar) inStr = !inStr;
-        if (l[j] === "'" && !inStr) inChar = !inChar;
-        if (!inStr && !inChar) {
-          if (l[j] === '(') p++;
-          if (l[j] === ')') p--;
-        }
-      }
-      if (p !== 0 && l.trim() && !l.trim().endsWith(',') && !l.trim().endsWith('{') && !l.trim().endsWith(';') === false) {
-        // only warn on lines that look like statements
-      }
-    }
-
-    // Missing semicolons heuristic (simple statements without ;)
-    for (let i = 0; i < lines.length; i++) {
-      const l = lines[i].trim();
-      if (!l || l.startsWith('//') || l.startsWith('#') || l.startsWith('*') || l.startsWith('/*') || l.endsWith('*/')) continue;
-      if (l.endsWith('{') || l.endsWith('}') || l.endsWith(',') || l.endsWith(';') || l.endsWith('\\')) continue;
-      if (/^(if|else|for|while|do|switch|case|default|struct|enum|typedef)\b/.test(l)) continue;
-      if (/^(int|void|float|double|char|long|short|unsigned|signed)\s+\w+\s*\(/.test(l)) continue; // function decl
-      if (l === '' || l === '{' || l === '}') continue;
-      // Statements that should end in ; but don't (very heuristic)
-      const looksLikeStatement = /^(printf|scanf|return|strcpy|strcat|strlen|strcmp|printf|puts|free|malloc)\s*\(/.test(l) ||
-                                  /^\*?\w+(\[.*?\])?\s*(=|\+=|-=|\*=|\/=|%=|\+\+|--)/.test(l) ||
-                                  /^(int|float|double|char|long)\s+\w+\s*=/.test(l);
-      if (looksLikeStatement && !l.endsWith(';')) {
-        errors.push({ ln: i + 1, msg: 'errore di sintassi: \';\' mancante alla fine dell\'istruzione' });
-      }
-    }
-
-    // return 0 missing at end of main (heuristic)
-    const mainBody = code.match(/int\s+main\s*\([^)]*\)\s*\{([\s\S]*)/);
-    if (mainBody) {
-      const body = mainBody[1];
-      if (!/\breturn\s+\d+\s*;/.test(body) && !/\breturn\s+\w+\s*;/.test(body)) {
-        errors.push({ ln: lines.length, msg: 'warning: controllo: main() dovrebbe terminare con return 0;' });
-      }
-    }
-
-    return errors;
-  }
-
-  function stripCommentsFromLine(line) {
-    // Remove // comments and string literals (very simplified)
-    let result = '';
-    let inStr = false, inChar = false;
-    for (let i = 0; i < line.length; i++) {
-      if (line[i] === '"' && !inChar) { inStr = !inStr; result += ' '; continue; }
-      if (line[i] === "'" && !inStr) { inChar = !inChar; result += ' '; continue; }
-      if (inStr || inChar) { result += ' '; continue; }
-      if (line[i] === '/' && line[i+1] === '/') break;
-      result += line[i];
-    }
-    return result;
+      status.title = status.textContent + ' — controllo rapido, non sostituisce la compilazione GCC simulata.';
+    }, 350);
   }
 
   // Mini C interpreter (executes simple C programs)
@@ -1945,6 +1896,7 @@ int main() {
 
   // ── Terminal ────────────────────────────────────────────────────────────
   const termOutput = document.getElementById('termOutput');
+  const shellPrompt = 'lab@fmorea:~$';
   let termHistory = [], histIdx = -1;
 
   function termLine(text, cls) {
@@ -1956,7 +1908,7 @@ int main() {
   }
 
   function termPrompt() {
-    termLine('lab@fmorea:~/C$ ', 'prompt');
+    termLine(shellPrompt + ' ', 'prompt');
   }
 
   function termClear() {
@@ -1965,13 +1917,6 @@ int main() {
 
   function initTerm() {
     termClear();
-    termLine('GNU Nano Lab · Simulatore GCC per Linux C99', 'info bold');
-    termLine('gcc versione 13.2.0 (simulata) · linux/x86_64', 'gray');
-    termLine('', '');
-    termLine('  gcc main.c -o main -Wall     ← compila', 'gray');
-    termLine('  ./main                        ← esegui', 'gray');
-    termLine('  Oppure usa il tasto ▶ Compila & Esegui', 'gray');
-    termLine('', '');
   }
 
   // stdin queue for interactive scanf programs
@@ -2011,15 +1956,15 @@ int main() {
     return (clean.match(/\bscanf\s*\(/g) || []).length;
   }
 
-  async function compileAndRun(inputLines) {
+  async function compileAndRun(inputLines, { run = true, outputName = 'out', showCompileCommand = true } = {}) {
     const code = getActiveCode();
     const fname = activeFile || 'main.c';
 
     termLine('', '');
-    termLine('lab@fmorea:~/C$ gcc ' + fname + ' -o out -Wall -std=c99', 'prompt');
+    if (showCompileCommand) termLine(shellPrompt + ' gcc ' + fname + ' -o ' + outputName + ' -Wall -std=c99', 'prompt');
 
     // Type-check / lint
-    const errors = simpleTypecheck(code);
+    const errors = FMOREAC.check(code);
     const realErrors = errors.filter(e => !e.msg.startsWith('warning'));
     const warnings = errors.filter(e => e.msg.startsWith('warning'));
 
@@ -2038,19 +1983,25 @@ int main() {
       return;
     }
 
-    termLine('Compilazione completata — out: formato ELF x86_64 (simulato)', 'ok');
+    termLine('Compilazione completata — ' + outputName + ': eseguibile x86_64 simulato', 'ok');
     compiledSuccessfully = true;
     lastCompiledCode = code;
+    executables[outputName] = { code, fileName: fname };
     document.getElementById('termStatus').textContent = '✓ Compilato';
     document.getElementById('termStatus').style.color = '#22c55e';
 
+    if (!run) return;
+    await runProgram(code, fname, inputLines, outputName);
+  }
+
+  async function runProgram(code, fname, inputLines = [], outputName = 'out', showCommand = true) {
     // Gather stdin
     const needsInput = countScanfCalls(code) > 0;
-    let stdinLines = inputLines || [];
+    const stdinLines = inputLines || [];
 
     if (needsInput && stdinLines.length === 0) {
       termLine('', '');
-      termLine('lab@fmorea:~/C$ ./out', 'prompt');
+      if (showCommand) termLine(shellPrompt + ' ./' + outputName, 'prompt');
       termLine('[Programma in esecuzione — fornisci input nel campo sotto]', 'info');
 
       // Run with async input gathering
@@ -2059,7 +2010,7 @@ int main() {
     }
 
     // Run immediately
-    termLine('lab@fmorea:~/C$ ./out', 'prompt');
+    if (showCommand) termLine(shellPrompt + ' ./' + outputName, 'prompt');
     const t0 = performance.now();
     const result = interpret(code, stdinLines);
     const dt = (performance.now() - t0).toFixed(1);
@@ -2137,7 +2088,7 @@ int main() {
     cmdHistIdx = -1;
     cmdHistory.push(cmd);
 
-    termLine('lab@fmorea:~/C$ ' + cmd, 'prompt');
+    termLine(shellPrompt + ' ' + cmd, 'prompt');
     await execCmd(cmd);
   });
 
@@ -2182,14 +2133,14 @@ int main() {
       termLine('Aperto in Nano: ' + name, 'info');
       return;
     }
-    if (prog === 'pwd') { termLine('/home/lab/C', ''); return; }
+    if (prog === 'pwd') { termLine('/home/lab', ''); return; }
     if (prog === 'whoami') { termLine('lab', ''); return; }
     if (prog === 'uname') { termLine('Linux fmorea 6.6.0 #1 SMP x86_64 GNU/Linux', ''); return; }
     if (prog === 'gcc' || prog === 'cc') {
       // Parse: gcc file.c -o outname -Wall -std=c99 -lm
-      let srcFile = null, outName = 'out';
+      let srcFile = null, outName = 'a.out';
       for (let i = 1; i < parts.length; i++) {
-        if (parts[i] === '-o') { outName = parts[++i] || 'out'; }
+        if (parts[i] === '-o') { outName = parts[++i] || 'a.out'; }
         else if (!parts[i].startsWith('-')) srcFile = parts[i];
       }
       if (!srcFile) { termLine('gcc: nessun file sorgente specificato', 'err'); return; }
@@ -2197,15 +2148,17 @@ int main() {
       if (!f) { termLine('gcc: ' + srcFile + ': No such file or directory', 'err'); return; }
       // Switch to that file and compile
       if (srcFile !== activeFile) switchFile(Object.keys(files).find(k => k === srcFile || k === srcFile + '.c') || activeFile);
-      await compileAndRun();
+      await compileAndRun(undefined, { run: false, outputName: outName, showCompileCommand: false });
       return;
     }
     if (prog.startsWith('./') || prog === 'out' || prog === 'main' || prog === 'a.out') {
-      if (!compiledSuccessfully) {
-        termLine('bash: ' + prog + ': Eseguibile non trovato o compilazione fallita — esegui prima: gcc ' + activeFile + ' -o out', 'err');
+      const outputName = prog.startsWith('./') ? prog.slice(2) : prog;
+      const executable = executables[outputName];
+      if (!executable) {
+        termLine('bash: ' + prog + ': Eseguibile non trovato — compila prima il sorgente con gcc', 'err');
         return;
       }
-      await compileAndRun();
+      await runProgram(executable.code, executable.fileName, [], outputName, false);
       return;
     }
     termLine('bash: ' + prog + ': command not found', 'err');

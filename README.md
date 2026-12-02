@@ -32,6 +32,8 @@ Piattaforma telematica d'esame eseguibile direttamente da **GitHub Pages** (`fmo
 
 I modelli elettrici e ottici sono semplificati a scopo didattico; il bilancio ottico non assegna parametri impliciti alla rete FTTH.
 
+`assets/js/fmorea-c.js` avvia la libreria C proprietaria `FMOREAC`, senza dipendenze esterne. `FMOREAC.check(source)` fornisce controlli statici rapidi al laboratorio C; l'interprete resta per ora in `programmazione.html` e verrà migrato in incrementi separati.
+
 ## Convenzione Nomi File Quiz (`quiz/`)
 I file nella cartella `quiz/` seguono la sintassi:
 ```
