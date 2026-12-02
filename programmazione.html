@@ -2157,6 +2157,14 @@ int main() {
   const linuxTerminalHost = document.getElementById('linuxTerminal');
   const termStatusEl = document.getElementById('termStatus');
   const termDimensionsEl = document.getElementById('termDimensions');
+  const biosOverlay = document.getElementById('biosOverlay');
+  const biosModeBadge = document.getElementById('biosModeBadge');
+  const biosRamCount = document.getElementById('biosRamCount');
+  const biosStage = document.getElementById('biosStage');
+  const biosPercent = document.getElementById('biosPercent');
+  const biosProgressTrack = document.getElementById('biosProgressTrack');
+  const biosProgressFill = document.getElementById('biosProgressFill');
+  const biosProgressFile = document.getElementById('biosProgressFile');
 
   let linuxEmulator = null;
   let linuxTerm = null;
@@ -2165,6 +2173,93 @@ int main() {
   let shellPromptTail = '';
   let shellPromptConfigured = false;
   let isRestartingVm = false;
+  let biosTimers = [];
+  let biosRamRafId = 0;
+  let biosPostDone = false;
+  let biosBootFinished = false;
+  let biosProgressPct = 0;
+
+  function clearBiosTimers() {
+    while (biosTimers.length) clearTimeout(biosTimers.pop());
+    if (biosRamRafId) {
+      cancelAnimationFrame(biosRamRafId);
+      biosRamRafId = 0;
+    }
+  }
+
+  function setBiosProgress(pct, stageText, fileText) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (clamped >= biosProgressPct) biosProgressPct = clamped;
+    biosProgressFill.style.width = biosProgressPct + '%';
+    biosPercent.textContent = biosProgressPct + '%';
+    if (biosProgressTrack && typeof biosProgressTrack.setAttribute === 'function') {
+      biosProgressTrack.setAttribute('aria-valuenow', String(biosProgressPct));
+    }
+    if (stageText) biosStage.textContent = stageText;
+    if (fileText) biosProgressFile.textContent = fileText;
+  }
+
+  function formatMb(bytes) {
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function maybeHideBiosOverlay() {
+    if (!biosPostDone || !biosBootFinished) return;
+    setBiosProgress(100, 'Avvio kernel Linux 6.8 completato', 'Console ttyS0 pronta — passaggio a xterm…');
+    biosModeBadge.textContent = 'BOOT OK';
+    const t = setTimeout(() => {
+      biosOverlay.classList.add('is-hidden');
+      const t2 = setTimeout(() => {
+        biosOverlay.hidden = true;
+      }, 360);
+      biosTimers.push(t2);
+    }, 240);
+    biosTimers.push(t);
+  }
+
+  function startBiosBootAnimation() {
+    clearBiosTimers();
+    biosPostDone = false;
+    biosBootFinished = false;
+    biosProgressPct = 0;
+    biosOverlay.hidden = false;
+    biosOverlay.classList.remove('is-hidden', 'is-error');
+    biosModeBadge.textContent = 'POST';
+    biosRamCount.textContent = '0 KB';
+    setBiosProgress(4, 'POST · verifica memoria e periferiche…', 'Inizializzazione WebAssembly…');
+
+    const stepEls = document.querySelectorAll('.bios-line');
+    stepEls.forEach(el => el.classList.remove('is-visible'));
+    stepEls.forEach((el, idx) => {
+      const t = setTimeout(() => {
+        el.classList.add('is-visible');
+      }, idx * 140);
+      biosTimers.push(t);
+    });
+
+    const ramStart = performance.now();
+    const ramDuration = 540;
+    const stepRam = now => {
+      const ratio = Math.min(1, (now - ramStart) / ramDuration);
+      const kb = Math.round(65536 * ratio);
+      biosRamCount.textContent = ratio >= 1 ? '65536 KB OK' : kb + ' KB';
+      if (ratio < 1) {
+        biosRamRafId = requestAnimationFrame(stepRam);
+      } else {
+        biosRamRafId = 0;
+      }
+    };
+    biosRamRafId = requestAnimationFrame(stepRam);
+
+    const postTimer = setTimeout(() => {
+      biosPostDone = true;
+      if (!biosBootFinished && biosProgressPct < 15) {
+        setBiosProgress(15, 'Bootloader · attesa immagine Linux…', 'Caricamento v86.wasm e kernel…');
+      }
+      maybeHideBiosOverlay();
+    }, 860);
+    biosTimers.push(postTimer);
+  }
 
   function setVmStatus(text, color) {
     termStatusEl.textContent = text;
