@@ -407,10 +407,6 @@
             <span class="term-prompt-label" id="termPromptLabel">Inserisci: </span>
             <input class="term-input" id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="digita e premi Invio…">
           </div>
-          <div class="term-input-row" style="display:none;">
-            <span class="term-prompt-label" id="cmdPromptLabel">root@unix:~# </span>
-            <input class="term-input" id="cmdInput" type="text" autocomplete="off" spellcheck="false" placeholder="comando Linux, es. uname -a o touch file">
-          </div>
         </div>
       </div>
     </div><!-- /lab-grid -->
@@ -1945,32 +1941,18 @@ int main() {
 
   // ── Terminal ────────────────────────────────────────────────────────────
   const termOutput = document.getElementById('termOutput');
-  const linuxTerminal = document.getElementById('linuxTerminal');
-  let serialTextNode = document.createTextNode('');
-  linuxTerminal.appendChild(serialTextNode);
-  let serialOutputBuffer = '';
-  let serialFlushQueued = false;
+  const linuxTerminalHost = document.getElementById('linuxTerminal');
   let linuxEmulator = null;
-  let linuxShellReady = false;
   let shellPromptTail = '';
   let shellPromptConfigured = false;
-  let serialEscapeState = 0;
-  const serialDecoder = new TextDecoder();
   function shellPrompt() {
     return FMOREAC.unix.prompt(kernel.syscalls.getcwd());
   }
   function updateShellPrompt() {
     document.getElementById('termStaticPrompt').textContent = 'TTY 2 · console Linux / v86';
-    document.getElementById('cmdPromptLabel').textContent = '';
   }
   updateShellPrompt();
-  let termHistory = [], histIdx = -1;
-
   function termLine(text, cls) {
-    if (linuxTerminal) {
-      appendLinuxOutput(text + '\n');
-      return;
-    }
     const div = document.createElement('div');
     div.className = 'term-line ' + (cls || '');
     div.textContent = text;
@@ -1982,27 +1964,8 @@ int main() {
     termLine(shellPrompt() + ' ', 'prompt');
   }
 
-  function appendLinuxOutput(text) {
-    serialOutputBuffer += text;
-    if (serialFlushQueued) return;
-    serialFlushQueued = true;
-    requestAnimationFrame(() => {
-      if (!serialTextNode.parentNode) linuxTerminal.appendChild(serialTextNode);
-      serialTextNode.appendData(serialOutputBuffer);
-      serialOutputBuffer = '';
-      serialFlushQueued = false;
-      linuxTerminal.scrollTop = linuxTerminal.scrollHeight;
-    });
-  }
-
   function termClear() {
-    if (linuxTerminal) {
-      linuxTerminal.replaceChildren();
-      serialTextNode = document.createTextNode('');
-      linuxTerminal.appendChild(serialTextNode);
-      serialOutputBuffer = '';
-    }
-    else termOutput.innerHTML = '';
+    termOutput.replaceChildren(linuxTerminalHost);
   }
 
   function initTerm() {
@@ -2018,32 +1981,17 @@ int main() {
     console.error('Linux VM failed to start:', error);
     document.getElementById('termStatus').textContent = 'Errore avvio Linux';
     document.getElementById('termStatus').style.color = '#ef4444';
-    appendLinuxOutput('\n[Errore avvio Linux: ' + message + ']\n');
+    const notice = document.createElement('div');
+    notice.className = 'term-line err';
+    notice.textContent = 'Errore avvio Linux: ' + message;
+    termOutput.appendChild(notice);
   }
 
   function showLinuxSerialByte(byte) {
-    const text = serialDecoder.decode(Uint8Array.of(byte), { stream: true });
-    if (!text) return;
-    let visibleText = '';
-    for (const character of text) {
-      if (serialEscapeState === 1) {
-        serialEscapeState = character === '[' ? 2 : 0;
-      } else if (serialEscapeState === 2) {
-        if (character >= '@' && character <= '~') serialEscapeState = 0;
-      } else if (character === '\u001b') {
-        serialEscapeState = 1;
-      } else if (character !== '\r') {
-        visibleText += character;
-      }
-    }
-    appendLinuxOutput(visibleText);
-
-    shellPromptTail = (shellPromptTail + text).slice(-16);
+    shellPromptTail = (shellPromptTail + String.fromCharCode(byte)).slice(-16);
     if (!shellPromptConfigured && shellPromptTail.endsWith('~% ')) {
       shellPromptConfigured = true;
-      linuxShellReady = true;
       linuxEmulator.serial0_send("export PS1='root@unix:\\w# '\n");
-      document.getElementById('cmdPromptLabel').textContent = '#';
       document.getElementById('termStatus').textContent = 'Shell Linux pronta';
       document.getElementById('termStatus').style.color = '#22c55e';
     }
@@ -2055,6 +2003,19 @@ int main() {
         throw new Error('Apri la pagina tramite HTTP o HTTPS: i browser bloccano il caricamento WASM da file://');
       }
       if (typeof V86 !== 'function') throw new Error('Runtime v86 non caricato');
+      if (typeof Terminal !== 'function') throw new Error('Runtime xterm non caricato');
+      const LinuxTerminal = class extends Terminal {
+        constructor(options) {
+          super({
+            ...options,
+            cursorBlink: true,
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+            fontSize: 13,
+            scrollback: 1000,
+            theme: { background: '#000000', foreground: '#e2e8f0', cursor: '#39ff14' }
+          });
+        }
+      };
       linuxEmulator = new V86({
         wasm_path: 'assets/vendor/v86/v86.wasm',
         memory_size: 64 * 1024 * 1024,
@@ -2064,6 +2025,11 @@ int main() {
         bzimage: { url: 'assets/vendor/v86/buildroot-bzimage68.bin' },
         filesystem: {},
         cmdline: 'tsc=reliable mitigations=off random.trust_cpu=on',
+        serial_console: {
+          type: 'xtermjs',
+          container: linuxTerminalHost,
+          xterm_lib: LinuxTerminal
+        },
         disable_keyboard: true,
         autostart: true
       });
@@ -2239,29 +2205,6 @@ int main() {
     nanoMsg('Eseguito · exit ' + result.exitCode, 2500);
     return result.exitCode;
   }
-
-  // ── Command line parser ─────────────────────────────────────────────────
-  const cmdInput = document.getElementById('cmdInput');
-  const cmdHistory = [];
-  let cmdHistIdx = -1;
-
-  cmdInput.addEventListener('keydown', async e => {
-    if (e.key === 'ArrowUp') { e.preventDefault(); if (cmdHistIdx < cmdHistory.length-1) { cmdHistIdx++; cmdInput.value = cmdHistory[cmdHistory.length-1-cmdHistIdx] || ''; } return; }
-    if (e.key === 'ArrowDown') { e.preventDefault(); if (cmdHistIdx > 0) { cmdHistIdx--; cmdInput.value = cmdHistory[cmdHistory.length-1-cmdHistIdx] || ''; } else { cmdHistIdx = -1; cmdInput.value = ''; } return; }
-    if (e.key !== 'Enter') return;
-
-    const cmd = cmdInput.value.trim();
-    if (!cmd) return;
-    cmdInput.value = '';
-    cmdHistIdx = -1;
-    cmdHistory.push(cmd);
-    if (!linuxShellReady || !linuxEmulator) {
-      termLine('Linux non è ancora pronto: attendi il prompt della shell.', 'warn');
-      return;
-    }
-    if (cmd === 'clear') termClear();
-    linuxEmulator.serial0_send(cmd + '\n');
-  });
 
   async function runKernelProcess(command, args, action) {
     const pid = kernel.syscalls.spawn(command, args);
