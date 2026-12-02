@@ -61,20 +61,10 @@
     .subtitle { margin:2px 0 0; font-size:13.5px; color:var(--muted); }
 
     /* Layout grid */
-    .lab-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; padding:0; }
-    @media (max-width:900px) { .lab-grid { grid-template-columns:1fr; } }
-    .lab-grid > .card { aspect-ratio:1; min-height:0; background:#000; border:0; border-radius:0; box-shadow:none; }
-    .lab-grid > .card > .card-head, .lab-grid .file-tabs, .lab-grid .file-sidebar,
-    .lab-grid .nano-statusbar, .lab-grid .nano-shortcutbar, .lab-grid .term-titlebar,
-    .template-row, .info-banner, #btnCompile, #btnClear { display:none !important; }
-    .lab-grid .nano-wrap, .lab-grid .term-wrap, .lab-grid .nano-titlebar,
-    .lab-grid .nano-editor-area, .lab-grid .nano-editor, .lab-grid .term-output,
-    .lab-grid .term-input-row { background:#000; }
-    .lab-grid .term-input-row { border-top:0; }
-    .lab-grid .nano-titlebar { color:#aaa; border-bottom:1px solid #222; }
-    .lab-grid .nano-titlebar-center { color:#ddd; }
-    .lab-grid .nano-gutter { display:none; }
-    .lab-grid .nano-editor { color:#ddd; padding:8px; }
+    .lab-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:0; }
+    @media (max-width:960px) { .lab-grid { grid-template-columns:1fr; } }
+    .lab-grid > .card { height:clamp(500px, 68vh, 720px); min-height:480px; }
+    @media (max-width:960px) { .lab-grid > .card { height:520px; } }
 
     /* Cards */
     .card { background:#fff; border:1px solid var(--rule); border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); overflow:hidden; display:flex; flex-direction:column; }
@@ -85,10 +75,12 @@
     .badge-gcc  { background:#14532d; color:#bbf7d0; }
 
     /* File tabs */
-    .file-tabs { display:flex; align-items:center; gap:0; background:var(--nano-bar); padding:4px 8px 0; overflow-x:auto; }
-    .file-tab { font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12px; color:#94a3b8; padding:5px 12px; border-radius:6px 6px 0 0; cursor:pointer; border:1px solid transparent; border-bottom:none; white-space:nowrap; transition:background .15s,color .15s; user-select:none; }
+    .file-tabs { display:flex; align-items:center; gap:2px; background:var(--nano-bar); padding:4px 8px 0; overflow-x:auto; flex-shrink:0; }
+    .file-tab { font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12px; color:#94a3b8; padding:5px 10px; border-radius:6px 6px 0 0; cursor:pointer; border:1px solid transparent; border-bottom:none; white-space:nowrap; transition:background .15s,color .15s; user-select:none; display:inline-flex; align-items:center; gap:6px; }
     .file-tab.active { background:var(--nano-bg); color:#e2e8f0; border-color:#334155; }
     .file-tab:hover:not(.active) { background:rgba(255,255,255,.07); color:#cbd5e1; }
+    .file-tab-close { font-size:13px; line-height:1; color:#64748b; border:none; background:none; padding:0 2px; cursor:pointer; border-radius:3px; }
+    .file-tab-close:hover { color:#f87171; background:rgba(248,113,113,.14); }
     .file-tab-add { font-size:16px; color:#64748b; padding:3px 8px; cursor:pointer; border-radius:4px; transition:color .15s; margin-left:4px; }
     .file-tab-add:hover { color:#94a3b8; }
 
@@ -182,11 +174,13 @@
     .file-entry-icon { font-size:13px; flex-shrink:0; }
 
     /* Terminal */
-    .term-wrap { background:var(--term-bg); flex:1; display:flex; flex-direction:column; min-height:0; }
-    .term-titlebar { background:#161b22; color:#6b7280; font-family:var(--terminal-font); font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; gap:8px; user-select:none; }
+    .term-wrap { background:#000; flex:1; display:flex; flex-direction:column; min-height:0; }
+    .term-titlebar { background:#161b22; color:#94a3b8; font-family:var(--terminal-font); font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; gap:8px; user-select:none; flex-shrink:0; }
     .term-dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
-    .term-output { flex:1 1 0; min-height:0; overflow:hidden; padding:10px 12px; font-family:var(--terminal-font); font-size:13px; line-height:1.6; font-variant-ligatures:none; color:var(--term-white); white-space:pre-wrap; }
-    .linux-terminal { width:100%; height:100%; min-height:0; overflow:hidden; padding:6px; background:#000; }
+    .term-output { flex:1 1 0; min-height:0; overflow:hidden; padding:0; font-family:var(--terminal-font); font-size:13px; line-height:1.4; font-variant-ligatures:none; color:var(--term-white); display:flex; flex-direction:column; background:#000; }
+    .linux-terminal { flex:1 1 0; width:100%; height:100%; min-height:0; overflow:hidden; padding:6px 8px; background:#000; }
+    .linux-terminal .xterm { height:100%; }
+    .linux-vm-error { padding:12px 14px; color:#fca5a5; font-family:var(--terminal-font); font-size:13px; line-height:1.5; white-space:pre-wrap; }
     .term-output::-webkit-scrollbar { width:6px; }
     .term-output::-webkit-scrollbar-track { background:#1a1a2e; }
     .term-output::-webkit-scrollbar-thumb { background:#334155; border-radius:3px; }
@@ -243,9 +237,9 @@
     .fn  { color:#82aaff; }
 
     /* Run/output section */
-    .run-panel { background:var(--term-bg); border-top:2px solid #21262d; }
-    .run-panel-head { background:#161b22; color:#6b7280; font-family:ui-monospace,Consolas,monospace; font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; justify-content:space-between; }
-    .run-output { font-family:ui-monospace,Consolas,monospace; font-size:13px; color:#e2e8f0; padding:8px 12px; min-height:52px; max-height:140px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; }
+    .run-panel { background:var(--term-bg); border-top:2px solid #21262d; display:flex; flex-direction:column; flex:0 0 auto; max-height:210px; min-height:110px; }
+    .run-panel-head { background:#161b22; color:#94a3b8; font-family:var(--terminal-font); font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; }
+    .run-output { flex:1 1 0; min-height:0; font-family:var(--terminal-font); font-size:12.5px; line-height:1.5; color:#e2e8f0; padding:8px 12px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; }
 
     /* Warnings / info banners */
     .info-banner { background:#eff6ff; border:1px solid #bfdbfe; border-radius:9px; padding:9px 14px; font-size:13px; color:#1e3a8a; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px; }
@@ -280,21 +274,21 @@
     <div class="page-head">
       <div>
         <h1>Laboratorio C · kernel Linux nel browser</h1>
-        <p class="subtitle">TTY 1: editor C. TTY 2: kernel Linux reale e shell BusyBox via WebAssembly.</p>
+        <p class="subtitle">TTY 1: editor C sincronizzato con <code>/mnt</code>. TTY 2: kernel Linux 6.8 reale e shell BusyBox <code>ash</code> via WebAssembly (v86).</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnCompile" title="Ctrl+Shift+B">▶ Compila &amp; Esegui</button>
-        <button class="btn btn-danger btn-sm" id="btnClear">🗑 Pulisci terminale</button>
+        <button class="btn btn-danger btn-sm" id="btnClear">🗑 Pulisci output</button>
       </div>
     </div>
 
     <div class="info-banner">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Il TTY 2 avvia un kernel Linux reale in v86. In questo primo passo, editor Nano e compilazione C restano simulati e non sono ancora collegati al filesystem Linux.</span>
+      <span>Il TTY 2 avvia un <strong>kernel Linux x86 reale in WebAssembly (v86)</strong> con shell BusyBox <code>ash</code>. I file di TTY 1 sono condivisi in tempo reale in <code>/mnt/</code> tramite filesystem 9p (puoi leggerli e modificarli anche da Linux con <code>ls</code>, <code>cat</code>, <code>vi</code> o <code>joe</code>). Il kernel Buildroot minimale non include <code>gcc</code>: <strong>▶ Compila &amp; Esegui</strong> usa l’interprete C didattico integrato e mostra l’output sotto l’editor.</span>
     </div>
 
     <!-- Template / file controls -->
-    <div class="template-row">
+    <div class="template-row" style="border-radius:10px;border:1px solid #bfdbfe;margin-bottom:14px;">
       <strong>Template:</strong>
       <button class="tpl-btn active" data-tpl="hello">Hello World</button>
       <button class="tpl-btn" data-tpl="variabili">Variabili &amp; tipi</button>
@@ -320,7 +314,7 @@
           <h2>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#6366f1;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
             TTY 1 · Editor C
-            <span class="badge badge-nano">simulato</span>
+            <span class="badge badge-nano">/mnt</span>
           </h2>
           <div style="display:flex;gap:6px;align-items:center;">
             <select class="ctl" id="fontSizeSel" title="Dimensione font">
@@ -338,7 +332,7 @@
         <!-- Nano UI -->
         <div class="nano-wrap">
           <div class="nano-titlebar">
-            <span id="nanoVersion">Editor C · simulato</span>
+            <span id="nanoVersion">Editor C · /mnt</span>
             <span class="nano-titlebar-center" id="nanoFilename">main.c</span>
             <span class="nano-titlebar-modified" id="nanoModified"></span>
           </div>
@@ -346,7 +340,7 @@
             <!-- File sidebar -->
             <div class="file-sidebar" id="fileSidebar">
               <div class="file-sidebar-head">
-                <span>Progetto</span>
+                <span>/mnt</span>
               </div>
               <div class="file-list" id="fileList"></div>
             </div>
@@ -365,29 +359,42 @@
             <span id="nanoInfo">UTF-8 · C</span>
           </div>
           <div class="nano-shortcutbar">
-            <span class="nano-shortcut"><span>^G</span> Aiuto</span>
-            <span class="nano-shortcut"><span>^O</span> Salva</span>
-            <span class="nano-shortcut"><span>^X</span> Chiudi</span>
-            <span class="nano-shortcut"><span>^K</span> Taglia riga</span>
-            <span class="nano-shortcut"><span>^U</span> Incolla</span>
-            <span class="nano-shortcut"><span>^\\</span> Sostituisci</span>
-            <span class="nano-shortcut"><span>^W</span> Cerca</span>
-            <span class="nano-shortcut"><span>^C</span> Posizione</span>
+            <span class="nano-shortcut"><span>^O</span> Salva in /mnt</span>
+            <span class="nano-shortcut"><span>^Shift+B</span> Compila &amp; Esegui</span>
+            <span class="nano-shortcut"><span>Tab</span> Indenta (4 spazi)</span>
+          </div>
+          <div class="run-panel" id="runPanel" hidden>
+            <div class="run-panel-head">
+              <span>Output C · interprete didattico</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span id="runStatus" style="font-size:11px;color:#94a3b8;"></span>
+                <button class="btn btn-sm" id="btnClearRun" style="padding:2px 8px;min-height:22px;font-size:11px;background:#1f2937;color:#cbd5e1;border-color:#334155;">Pulisci</button>
+                <button class="btn btn-sm" id="btnHideRun" style="padding:2px 8px;min-height:22px;font-size:11px;background:#1f2937;color:#cbd5e1;border-color:#334155;" title="Chiudi pannello output">✕</button>
+              </div>
+            </div>
+            <div class="run-output" id="runOutput"></div>
+            <div class="term-input-row" id="termInputRow" style="display:none;">
+              <span class="term-prompt-label" id="termPromptLabel">Inserisci: </span>
+              <input class="term-input" id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="digita e premi Invio…">
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT: GCC terminal -->
+      <!-- RIGHT: Linux WebAssembly VM -->
       <div class="card">
         <div class="card-head">
           <h2>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#22c55e;"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            TTY 2 · Linux / ash
-            <span class="badge badge-gcc">Linux / ash</span>
+            TTY 2 · Linux WebAssembly
+            <span class="badge badge-gcc">v86 · ash</span>
           </h2>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <span id="termStatus" style="font-size:12px;color:#64748b;"></span>
-            <button class="btn btn-sm btn-green" id="btnRun">▶ Esegui</button>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span id="termStatus" style="font-size:12px;color:#64748b;font-weight:600;">Inizializzazione…</span>
+            <button class="btn btn-sm" id="btnSyncVm" title="Sincronizza file tra editor e /mnt">⇄ Sync /mnt</button>
+            <button class="btn btn-sm" id="btnRestartVm" title="Riavvia macchina virtuale Linux">↻ Riavvia</button>
+            <button class="btn btn-sm" id="btnClearTerm" title="Pulisci schermo terminale">Pulisci</button>
+            <button class="btn btn-sm btn-green" id="btnRun">▶ Esegui C</button>
           </div>
         </div>
         <!-- Terminal -->
@@ -399,13 +406,10 @@
               <span class="term-dot" style="background:#28c840;"></span>
             </div>
             <span id="termStaticPrompt" style="margin-left:8px;flex:1;text-align:center;font-size:11px;">TTY 2 · Linux in avvio</span>
+            <span id="termDimensions" style="font-size:11px;color:#6b7280;">80×24</span>
           </div>
           <div class="term-output" id="termOutput">
             <div class="linux-terminal" id="linuxTerminal" aria-label="TTY 2 · console Linux"></div>
-          </div>
-          <div class="term-input-row" id="termInputRow" style="display:none;">
-            <span class="term-prompt-label" id="termPromptLabel">Inserisci: </span>
-            <input class="term-input" id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="digita e premi Invio…">
           </div>
         </div>
       </div>
@@ -884,49 +888,178 @@ int main() {
     }
   };
 
-  // ── File system (virtual) ──────────────────────────────────────────────
-  const kernel = FMOREAC.unix.createKernel();
+  // ── File system (condiviso con /mnt della VM Linux via 9p) ───────────────
   const files = {};   // name → { code, modified }
-  const filePaths = Object.create(null);
-  const executables = Object.create(null);
   let activeFile = '';
   let compiledSuccessfully = false;
   let lastCompiledCode = '';
   let liveCheckTimer = null;
+  let vmSyncTimers = Object.create(null);
+  let vmReadSyncTimer = null;
+  let vmFsQueue = Promise.resolve();
+  let isSyncingToVm = false;
+  let vmReady = false;
+  const textEncoder = new TextEncoder();
+  const textDecoder = new TextDecoder();
+
+  function normalizeVmFileName(name) {
+    return String(name || '').trim().replace(/^\/+/, '').replace(/\/+/g, '_');
+  }
+
+  function updateNanoSyncBadge() {
+    const infoEl = document.getElementById('nanoInfo');
+    if (infoEl) {
+      infoEl.textContent = vmReady ? 'UTF-8 · C · /mnt ✓' : 'UTF-8 · C · in attesa VM';
+    }
+  }
+
+  function enqueueVmFsTask(task) {
+    vmFsQueue = vmFsQueue.then(task).catch(err => {
+      console.warn('VM 9p sync warning:', err);
+    });
+    return vmFsQueue;
+  }
+
+  function syncFileToVm(name) {
+    const cleanName = normalizeVmFileName(name);
+    const entry = files[name];
+    if (!cleanName || !entry || !linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
+    const content = entry.code;
+    return enqueueVmFsTask(async () => {
+      const fs9p = linuxEmulator && linuxEmulator.fs9p;
+      if (!fs9p) return;
+      isSyncingToVm = true;
+      try {
+        const path = '/' + cleanName;
+        const bytes = textEncoder.encode(content);
+        const found = fs9p.SearchPath(path);
+        if (found && found.id !== -1) {
+          const inode = fs9p.GetInode(found.id);
+          await fs9p.ChangeSize(found.id, bytes.length);
+          await fs9p.set_data(found.id, bytes);
+          inode.size = bytes.length;
+          inode.mtime = Math.floor(Date.now() / 1000);
+        } else {
+          await linuxEmulator.create_file(path, bytes);
+        }
+      } finally {
+        isSyncingToVm = false;
+      }
+    });
+  }
+
+  function deleteFileFromVm(name) {
+    const cleanName = normalizeVmFileName(name);
+    if (!cleanName || !linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
+    return enqueueVmFsTask(async () => {
+      const fs9p = linuxEmulator && linuxEmulator.fs9p;
+      if (!fs9p) return;
+      isSyncingToVm = true;
+      try {
+        const found = fs9p.SearchPath('/' + cleanName);
+        if (found && found.id !== -1 && found.parentid !== -1) {
+          fs9p.Unlink(found.parentid, found.name);
+        }
+      } finally {
+        isSyncingToVm = false;
+      }
+    });
+  }
+
+  function scheduleSyncToVm(name, delayMs = 250) {
+    clearTimeout(vmSyncTimers[name]);
+    vmSyncTimers[name] = setTimeout(() => {
+      syncFileToVm(name);
+    }, delayMs);
+  }
+
+  function syncAllFilesToVm() {
+    if (!linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
+    const names = Object.keys(files);
+    return Promise.all(names.map(name => syncFileToVm(name)));
+  }
+
+  function isLikelyTextBytes(bytes) {
+    const limit = Math.min(bytes.length, 512);
+    for (let i = 0; i < limit; i++) {
+      if (bytes[i] === 0) return false;
+    }
+    return true;
+  }
+
+  function syncFilesFromVm({ notify = false } = {}) {
+    if (!linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
+    return enqueueVmFsTask(async () => {
+      const fs9p = linuxEmulator && linuxEmulator.fs9p;
+      if (!fs9p) return;
+      const entries = fs9p.read_dir('/') || [];
+      const vmFileSet = new Set();
+      let changed = false;
+      let activeUpdated = false;
+
+      for (const entryName of entries) {
+        if (!entryName || entryName.startsWith('.')) continue;
+        const found = fs9p.SearchPath('/' + entryName);
+        if (!found || found.id === -1) continue;
+        const inode = fs9p.GetInode(found.id);
+        if (!inode || (inode.mode & 61440) === 16384 || inode.size > 262144) continue;
+        vmFileSet.add(entryName);
+
+        const bytes = await linuxEmulator.read_file('/' + entryName);
+        if (!bytes || !isLikelyTextBytes(bytes)) continue;
+        const text = textDecoder.decode(bytes);
+
+        if (!files[entryName]) {
+          files[entryName] = { code: text, modified: false };
+          changed = true;
+        } else if (!files[entryName].modified && files[entryName].code !== text) {
+          files[entryName].code = text;
+          changed = true;
+          if (entryName === activeFile) {
+            document.getElementById('nanoEditor').value = text;
+            activeUpdated = true;
+          }
+        }
+      }
+
+      for (const name of Object.keys(files)) {
+        if (!vmFileSet.has(name) && !files[name].modified && Object.keys(files).length > 1) {
+          delete files[name];
+          changed = true;
+          if (activeFile === name) {
+            activeFile = Object.keys(files)[0];
+            document.getElementById('nanoEditor').value = files[activeFile].code;
+            document.getElementById('nanoFilename').textContent = activeFile;
+            activeUpdated = true;
+          }
+        }
+      }
+
+      if (changed) {
+        renderFileUI();
+        if (activeUpdated) {
+          updateGutter();
+          updatePos();
+          scheduleLiveCheck();
+        }
+        if (notify) nanoMsg('Sincronizzato da /mnt', 2000);
+      }
+    });
+  }
+
+  function scheduleSyncFromVm() {
+    clearTimeout(vmReadSyncTimer);
+    vmReadSyncTimer = setTimeout(() => {
+      syncFilesFromVm({ notify: true });
+    }, 300);
+  }
 
   function newFile(name, code) {
+    const cleanName = normalizeVmFileName(name) || 'main.c';
     const source = code || `#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n`;
-    const path = kernel.syscalls.resolvePath(name);
-    kernel.syscalls.writeFile(path, source);
-    files[name] = { code: source, modified: false };
-    filePaths[name] = path;
-  }
-
-  function syncKernelFile(name) {
-    kernel.syscalls.writeFile(filePaths[name], files[name].code);
-  }
-
-  function registerKernelFile(name, path, source) {
-    const existing = Object.keys(filePaths).find(key => filePaths[key] === path);
-    if (existing) return existing;
-    const key = files[name] ? path : name;
-    files[key] = { code: source, modified: false };
-    filePaths[key] = path;
-    return key;
-  }
-
-  function remapKernelPaths(sourcePath, destinationPath) {
-    for (const name of Object.keys(filePaths)) {
-      if (filePaths[name] === sourcePath || filePaths[name].startsWith(sourcePath + '/')) {
-        filePaths[name] = destinationPath + filePaths[name].slice(sourcePath.length);
-      }
-    }
-    for (const path of Object.keys(executables)) {
-      if (path === sourcePath || path.startsWith(sourcePath + '/')) {
-        executables[destinationPath + path.slice(sourcePath.length)] = executables[path];
-        delete executables[path];
-      }
-    }
+    files[cleanName] = { code: source, modified: false };
+    syncFileToVm(cleanName);
+    return cleanName;
   }
 
   function getActiveCode() {
@@ -936,21 +1069,20 @@ int main() {
   function saveActive() {
     if (!activeFile) return;
     files[activeFile].code = getActiveCode();
-    syncKernelFile(activeFile);
     files[activeFile].modified = false;
+    syncFileToVm(activeFile);
     renderFileUI();
-    nanoMsg('Scritto: ' + activeFile + '  [ ^O ]', 2000);
+    nanoMsg('Scritto in /mnt/' + activeFile + '  [ ^O ]', 2000);
   }
 
   function switchFile(name) {
     if (activeFile && files[activeFile]) {
       files[activeFile].code = getActiveCode();
-      syncKernelFile(activeFile);
+      syncFileToVm(activeFile);
     }
     activeFile = name;
     const ed = document.getElementById('nanoEditor');
     ed.value = files[name].code;
-    syncKernelFile(name);
     files[name].modified = false;
     document.getElementById('nanoFilename').textContent = name;
     renderFileUI();
@@ -961,29 +1093,52 @@ int main() {
 
   function deleteFile(name) {
     if (Object.keys(files).length <= 1) { nanoMsg('Impossibile eliminare l\'unico file.', 2000); return; }
-    kernel.syscalls.unlink(filePaths[name]);
-    delete filePaths[name];
     delete files[name];
+    deleteFileFromVm(name);
     if (activeFile === name) switchFile(Object.keys(files)[0]);
-    renderFileUI();
+    else renderFileUI();
+    nanoMsg('Eliminato: /mnt/' + name, 2000);
   }
 
   function renderFileUI() {
     const tabs = document.getElementById('fileTabs');
     const list = document.getElementById('fileList');
+    const fileNames = Object.keys(files);
     tabs.innerHTML = '';
     list.innerHTML = '';
-    for (const name of Object.keys(files)) {
+    for (const name of fileNames) {
       // Tab
       const tab = document.createElement('div');
       tab.className = 'file-tab' + (name === activeFile ? ' active' : '') + (files[name].modified ? ' modified' : '');
-      tab.textContent = name + (files[name].modified ? ' ●' : '');
+      const label = document.createElement('span');
+      label.textContent = name + (files[name].modified ? ' ●' : '');
+      tab.appendChild(label);
+      if (fileNames.length > 1) {
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'file-tab-close';
+        closeBtn.title = 'Elimina ' + name;
+        closeBtn.textContent = '×';
+        closeBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          deleteFile(name);
+        });
+        tab.appendChild(closeBtn);
+      }
       tab.onclick = () => switchFile(name);
       tabs.appendChild(tab);
       // Sidebar entry
       const entry = document.createElement('div');
       entry.className = 'file-entry' + (name === activeFile ? ' active' : '') + (files[name].modified ? ' modified' : '');
-      entry.innerHTML = '<span class="file-entry-icon">📄</span>' + name;
+      const icon = document.createElement('span');
+      icon.className = 'file-entry-icon';
+      icon.textContent = '📄';
+      const entryName = document.createElement('span');
+      entryName.textContent = name;
+      entryName.style.overflow = 'hidden';
+      entryName.style.textOverflow = 'ellipsis';
+      entry.appendChild(icon);
+      entry.appendChild(entryName);
       entry.onclick = () => switchFile(name);
       list.appendChild(entry);
     }
@@ -994,14 +1149,13 @@ int main() {
     addBtn.title = 'Nuovo file';
     addBtn.onclick = addNewFile;
     tabs.appendChild(addBtn);
-    document.getElementById('nanoModified') .textContent = files[activeFile]?.modified ? '(modificato)' : '';
+    document.getElementById('nanoModified').textContent = files[activeFile]?.modified ? '(modificato)' : '';
   }
 
   function addNewFile() {
     let n = 1;
     while (files['file' + n + '.c']) n++;
-    const name = 'file' + n + '.c';
-    newFile(name);
+    const name = newFile('file' + n + '.c');
     switchFile(name);
   }
 
@@ -1037,13 +1191,16 @@ int main() {
     if (activeFile) {
       files[activeFile].modified = true;
       files[activeFile].code = editor.value;
-      syncKernelFile(activeFile);
+      scheduleSyncToVm(activeFile);
     }
     updateGutter();
     updatePos();
     renderFileUI();
     compiledSuccessfully = false;
     scheduleLiveCheck();
+  });
+  editor.addEventListener('focus', () => {
+    syncFilesFromVm();
   });
   editor.addEventListener('keyup', updatePos);
   editor.addEventListener('click', updatePos);
@@ -1062,9 +1219,7 @@ int main() {
       editor.dispatchEvent(new Event('input'));
     }
     // Ctrl+O → save
-    if (e.ctrlKey && e.key === 'o') { e.preventDefault(); saveActive(); }
-    // Ctrl+Shift+B → compile
-    if (e.ctrlKey && e.shiftKey && e.key === 'B') { e.preventDefault(); compileAndRun(); }
+    if (e.ctrlKey && !e.shiftKey && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); saveActive(); }
     // Auto-close brackets/quotes
     const pairs = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
     if (pairs[e.key] && !e.ctrlKey && !e.metaKey) {
@@ -1939,37 +2094,89 @@ int main() {
     }
   }
 
-  // ── Terminal ────────────────────────────────────────────────────────────
-  const termOutput = document.getElementById('termOutput');
+  // ── C Run Panel + Linux WebAssembly VM (v86 + xterm.js) ──────────────────
+  const runPanel = document.getElementById('runPanel');
+  const runOutput = document.getElementById('runOutput');
+  const runStatus = document.getElementById('runStatus');
   const linuxTerminalHost = document.getElementById('linuxTerminal');
+  const termStatusEl = document.getElementById('termStatus');
+  const termDimensionsEl = document.getElementById('termDimensions');
+
   let linuxEmulator = null;
+  let linuxTerm = null;
+  let linuxResizeObserver = null;
+  let fitRafId = 0;
   let shellPromptTail = '';
   let shellPromptConfigured = false;
-  function shellPrompt() {
-    return FMOREAC.unix.prompt(kernel.syscalls.getcwd());
+  let isRestartingVm = false;
+
+  function setVmStatus(text, color) {
+    termStatusEl.textContent = text;
+    termStatusEl.style.color = color || '#64748b';
   }
-  function updateShellPrompt() {
-    document.getElementById('termStaticPrompt').textContent = 'TTY 2 · console Linux / v86';
+
+  function setRunStatus(text, color) {
+    runStatus.textContent = text;
+    runStatus.style.color = color || '#94a3b8';
   }
-  updateShellPrompt();
-  function termLine(text, cls) {
+
+  function runLine(text, cls) {
+    runPanel.hidden = false;
     const div = document.createElement('div');
     div.className = 'term-line ' + (cls || '');
     div.textContent = text;
-    termOutput.appendChild(div);
-    termOutput.scrollTop = termOutput.scrollHeight;
+    runOutput.appendChild(div);
+    runOutput.scrollTop = runOutput.scrollHeight;
   }
 
-  function termPrompt() {
-    termLine(shellPrompt() + ' ', 'prompt');
+  function clearRunOutput() {
+    runOutput.textContent = '';
+    setRunStatus('', '#94a3b8');
   }
 
-  function termClear() {
-    termOutput.replaceChildren(linuxTerminalHost);
+  function measureCellSize() {
+    const dims = linuxTerm && linuxTerm._core && linuxTerm._core._renderService &&
+      linuxTerm._core._renderService.dimensions && linuxTerm._core._renderService.dimensions.css &&
+      linuxTerm._core._renderService.dimensions.css.cell;
+    if (dims && dims.width > 0 && dims.height > 0) {
+      return { width: dims.width, height: dims.height };
+    }
+    const probe = document.createElement('span');
+    probe.textContent = 'WWWWWWWWWW';
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px;line-height:1.2;';
+    document.body.appendChild(probe);
+    const rect = probe.getBoundingClientRect();
+    probe.remove();
+    return {
+      width: rect.width ? rect.width / 10 : 7.8,
+      height: rect.height || 16
+    };
   }
 
-  function initTerm() {
-    termClear();
+  function fitLinuxTerminal() {
+    if (!linuxTerm || !linuxTerminalHost) return;
+    const style = getComputedStyle(linuxTerminalHost);
+    const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+    const availW = linuxTerminalHost.clientWidth - padX - 14;
+    const availH = linuxTerminalHost.clientHeight - padY;
+    if (availW <= 0 || availH <= 0) return;
+
+    const cell = measureCellSize();
+    const cols = Math.max(24, Math.floor(availW / cell.width));
+    const rows = Math.max(8, Math.floor(availH / cell.height));
+    if (cols !== linuxTerm.cols || rows !== linuxTerm.rows) {
+      linuxTerm.resize(cols, rows);
+    }
+    termDimensionsEl.textContent = linuxTerm.cols + '×' + linuxTerm.rows;
+  }
+
+  function scheduleFitLinuxTerminal() {
+    if (fitRafId) cancelAnimationFrame(fitRafId);
+    fitRafId = requestAnimationFrame(() => {
+      fitRafId = 0;
+      fitLinuxTerminal();
+    });
   }
 
   function reportLinuxVmError(error) {
@@ -1979,43 +2186,79 @@ int main() {
         ? error.file_name + ': download non riuscito'
         : String(error);
     console.error('Linux VM failed to start:', error);
-    document.getElementById('termStatus').textContent = 'Errore avvio Linux';
-    document.getElementById('termStatus').style.color = '#ef4444';
-    const notice = document.createElement('div');
-    notice.className = 'term-line err';
-    notice.textContent = 'Errore avvio Linux: ' + message;
-    termOutput.appendChild(notice);
+    vmReady = false;
+    updateNanoSyncBadge();
+    setVmStatus('Errore avvio Linux', '#ef4444');
+    document.getElementById('termStaticPrompt').textContent = 'TTY 2 · Errore avvio VM';
+    if (linuxTerm) {
+      linuxTerm.write('\r\n\x1b[31m[Errore avvio Linux: ' + message + ']\x1b[0m\r\n');
+    } else {
+      const box = document.createElement('div');
+      box.className = 'linux-vm-error';
+      box.textContent = 'Errore avvio Linux WebAssembly:\n' + message;
+      linuxTerminalHost.replaceChildren(box);
+    }
   }
 
   function showLinuxSerialByte(byte) {
     shellPromptTail = (shellPromptTail + String.fromCharCode(byte)).slice(-16);
     if (!shellPromptConfigured && shellPromptTail.endsWith('~% ')) {
       shellPromptConfigured = true;
-      linuxEmulator.serial0_send("export PS1='root@unix:\\w# '\n");
-      document.getElementById('termStatus').textContent = 'Shell Linux pronta';
-      document.getElementById('termStatus').style.color = '#22c55e';
+      fitLinuxTerminal();
+      const cols = linuxTerm ? linuxTerm.cols : 80;
+      const rows = linuxTerm ? linuxTerm.rows : 24;
+      syncAllFilesToVm().finally(() => {
+        if (!linuxEmulator) return;
+        linuxEmulator.serial0_send(
+          "stty cols " + cols + " rows " + rows + " && cd /mnt && export PS1='root@linux:\\w# '\n"
+        );
+      });
+      setVmStatus('Shell Linux pronta (/mnt)', '#16a34a');
+      document.getElementById('termStaticPrompt').textContent = 'TTY 2 · serial0 (ttyS0) · /mnt';
     }
   }
 
   function startLinuxVm() {
+    vmReady = false;
+    shellPromptTail = '';
+    shellPromptConfigured = false;
+    updateNanoSyncBadge();
+    linuxTerminalHost.replaceChildren();
+    document.getElementById('termStaticPrompt').textContent = 'TTY 2 · Linux in avvio';
+    setVmStatus('Caricamento Linux…', '#2563eb');
+
     try {
       if (location.protocol === 'file:') {
-        throw new Error('Apri la pagina tramite HTTP o HTTPS: i browser bloccano il caricamento WASM da file://');
+        throw new Error('Apri la pagina tramite HTTP o HTTPS: i browser bloccano il caricamento WebAssembly da file://');
       }
       if (typeof V86 !== 'function') throw new Error('Runtime v86 non caricato');
       if (typeof Terminal !== 'function') throw new Error('Runtime xterm non caricato');
+
       const LinuxTerminal = class extends Terminal {
         constructor(options) {
           super({
             ...options,
+            convertEol: true,
             cursorBlink: true,
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
             fontSize: 13,
-            scrollback: 1000,
+            scrollback: 1500,
             theme: { background: '#000000', foreground: '#e2e8f0', cursor: '#39ff14' }
           });
+          linuxTerm = this;
+          this.attachCustomKeyEventHandler(ev => {
+            if (ev.type === 'keydown' && ev.ctrlKey && ev.shiftKey && (ev.key === 'C' || ev.key === 'c') && this.hasSelection()) {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(this.getSelection()).catch(() => {});
+              }
+              return false;
+            }
+            return true;
+          });
+          requestAnimationFrame(scheduleFitLinuxTerminal);
         }
       };
+
       linuxEmulator = new V86({
         wasm_path: 'assets/vendor/v86/v86.wasm',
         memory_size: 64 * 1024 * 1024,
@@ -2033,15 +2276,25 @@ int main() {
         disable_keyboard: true,
         autostart: true
       });
+
       linuxEmulator.add_listener('serial0-output-byte', showLinuxSerialByte);
       linuxEmulator.add_listener('emulator-ready', () => {
-        document.getElementById('termStatus').textContent = 'Kernel Linux avviato';
-        document.getElementById('termStatus').style.color = '#22c55e';
+        vmReady = true;
+        updateNanoSyncBadge();
+        if (linuxEmulator && linuxEmulator.fs9p) {
+          linuxEmulator.fs9p.NotifyListeners = () => {
+            if (!isSyncingToVm) scheduleSyncFromVm();
+          };
+        }
+        syncAllFilesToVm();
+        setVmStatus('Avvio kernel Linux…', '#2563eb');
+        document.getElementById('termStaticPrompt').textContent = 'TTY 2 · serial0 (ttyS0)';
+        scheduleFitLinuxTerminal();
       });
       linuxEmulator.add_listener('download-progress', event => {
         if (event.total) {
           const progress = Math.round(event.loaded / event.total * 100);
-          document.getElementById('termStatus').textContent = 'Caricamento Linux ' + progress + '%';
+          setVmStatus('Caricamento Linux ' + progress + '%', '#2563eb');
         }
       });
       linuxEmulator.add_listener('download-error', reportLinuxVmError);
@@ -2050,14 +2303,48 @@ int main() {
     }
   }
 
+  async function restartLinuxVm() {
+    if (isRestartingVm) return;
+    isRestartingVm = true;
+    const btn = document.getElementById('btnRestartVm');
+    if (btn) btn.disabled = true;
+    try {
+      vmReady = false;
+      updateNanoSyncBadge();
+      if (linuxEmulator) {
+        try {
+          await linuxEmulator.destroy();
+        } catch (err) {
+          console.warn('Error destroying Linux VM:', err);
+        }
+      }
+      linuxEmulator = null;
+      linuxTerm = null;
+      startLinuxVm();
+    } finally {
+      isRestartingVm = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  if (typeof ResizeObserver === 'function') {
+    linuxResizeObserver = new ResizeObserver(scheduleFitLinuxTerminal);
+    linuxResizeObserver.observe(linuxTerminalHost);
+  } else {
+    window.addEventListener('resize', scheduleFitLinuxTerminal);
+  }
+  linuxTerminalHost.addEventListener('click', () => {
+    if (linuxTerm) linuxTerm.focus();
+  });
+
   // stdin queue for interactive scanf programs
-  let stdinQueue = [];
   let waitingForInput = false;
   let pendingResolve = null;
   let pendingInputLabel = '';
 
   function askInput(prompt) {
     return new Promise(resolve => {
+      runPanel.hidden = false;
       waitingForInput = true;
       pendingResolve = resolve;
       pendingInputLabel = prompt;
@@ -2071,7 +2358,7 @@ int main() {
   document.getElementById('termInput').addEventListener('keydown', e => {
     if (e.key === 'Enter' && waitingForInput && pendingResolve) {
       const val = document.getElementById('termInput').value;
-      termLine(pendingInputLabel + ' ' + val, 'gray');
+      runLine(pendingInputLabel + ' ' + val, 'gray');
       document.getElementById('termInput').value = '';
       document.getElementById('termInputRow').style.display = 'none';
       waitingForInput = false;
@@ -2090,9 +2377,16 @@ int main() {
   async function compileAndRun(inputLines, { run = true, outputName = 'out', showCompileCommand = true } = {}) {
     const code = getActiveCode();
     const fname = activeFile || 'main.c';
+    if (activeFile && files[activeFile]) {
+      files[activeFile].code = code;
+      files[activeFile].modified = false;
+      renderFileUI();
+      await syncFileToVm(activeFile);
+    }
 
-    termLine('', '');
-    if (showCompileCommand) termLine(shellPrompt() + ' gcc ' + fname + ' -o ' + outputName + ' -Wall -std=c99', 'prompt');
+    clearRunOutput();
+    runPanel.hidden = false;
+    if (showCompileCommand) runLine('$ check & run /mnt/' + fname + ' (-Wall -std=c99)', 'prompt');
 
     // Type-check / lint
     const errors = FMOREAC.check(code);
@@ -2100,420 +2394,95 @@ int main() {
     const warnings = errors.filter(e => e.msg.startsWith('warning'));
 
     for (const w of warnings) {
-      termLine(fname + ':' + w.ln + ': warning: ' + w.msg.replace(/^warning:\s*/,''), 'warn');
+      runLine(fname + ':' + w.ln + ': warning: ' + w.msg.replace(/^warning:\s*/,''), 'warn');
     }
 
     if (realErrors.length > 0) {
       for (const err of realErrors) {
-        termLine(fname + ':' + err.ln + ': error: ' + err.msg, 'err');
+        runLine(fname + ':' + err.ln + ': error: ' + err.msg, 'err');
       }
-      termLine('Compilazione fallita: ' + realErrors.length + ' error(i).', 'err');
+      runLine('Controllo fallito: ' + realErrors.length + ' error(i).', 'err');
       compiledSuccessfully = false;
-      document.getElementById('termStatus').textContent = '✗ Errore compilazione';
-      document.getElementById('termStatus').style.color = '#ef4444';
+      setRunStatus('✗ Errore sintassi', '#ef4444');
       return 1;
     }
 
-    termLine('Compilazione completata — ' + outputName + ': eseguibile x86_64 simulato', 'ok');
+    runLine('Controllo superato (' + outputName + ', interprete C didattico · file salvato in /mnt/' + fname + ')', 'ok');
     compiledSuccessfully = true;
     lastCompiledCode = code;
-    const outputPath = kernel.syscalls.resolvePath(outputName);
-    kernel.syscalls.writeFile(outputPath, '[eseguibile ELF x86_64 simulato]');
-    executables[outputPath] = { code, fileName: fname };
-    document.getElementById('termStatus').textContent = '✓ Compilato';
-    document.getElementById('termStatus').style.color = '#22c55e';
+    setRunStatus('✓ Pronto', '#22c55e');
 
     if (!run) return 0;
-    return await runProgram(code, fname, inputLines, outputName);
+    return await runProgram(code, fname, Array.isArray(inputLines) ? inputLines : [], outputName);
   }
 
   async function runProgram(code, fname, inputLines = [], outputName = 'out', showCommand = true) {
-    // Gather stdin
     const needsInput = countScanfCalls(code) > 0;
-    const stdinLines = inputLines || [];
+    const stdinLines = Array.isArray(inputLines) ? inputLines : [];
 
     if (needsInput && stdinLines.length === 0) {
-      termLine('', '');
-      if (showCommand) termLine(shellPrompt() + ' ./' + outputName, 'prompt');
-      termLine('[Programma in esecuzione — fornisci input nel campo sotto]', 'info');
-
-      // Run with async input gathering
+      if (showCommand) runLine('$ ./' + outputName + ' (input interattivo)', 'prompt');
+      runLine('[Programma in esecuzione — inserisci i valori nel campo sotto]', 'info');
       return await runInteractive(code, fname);
     }
 
-    // Run immediately
-    if (showCommand) termLine(shellPrompt() + ' ./' + outputName, 'prompt');
+    if (showCommand) runLine('$ ./' + outputName, 'prompt');
     const t0 = performance.now();
     const result = interpret(code, stdinLines);
     const dt = (performance.now() - t0).toFixed(1);
 
-    for (const w of result.warnings) termLine(w, 'warn');
+    for (const w of result.warnings) runLine(w, 'warn');
     for (const line of result.output) {
-      if (line !== undefined) termLine(line, '');
+      if (line !== undefined) runLine(line, '');
     }
-    termLine('', '');
     const exitMsg = result.exitCode === 0 ? 'ok' : 'err';
-    termLine('[Processo terminato con codice ' + result.exitCode + ' in ' + dt + ' ms]', exitMsg);
-    document.getElementById('termStatus').textContent = result.exitCode === 0 ? '✓ Eseguito (exit 0)' : '✗ Exit ' + result.exitCode;
-    document.getElementById('termStatus').style.color = result.exitCode === 0 ? '#22c55e' : '#ef4444';
+    runLine('[Terminato con codice ' + result.exitCode + ' in ' + dt + ' ms]', exitMsg);
+    setRunStatus(result.exitCode === 0 ? '✓ Exit 0 (' + dt + ' ms)' : '✗ Exit ' + result.exitCode, result.exitCode === 0 ? '#22c55e' : '#ef4444');
     nanoMsg('Eseguito · exit ' + result.exitCode, 2500);
     return result.exitCode;
   }
 
   async function runInteractive(code, fname) {
-    // Collect all needed inputs first by doing a dry run to count scanf calls
     const scanfCount = countScanfCalls(code);
     const inputs = [];
 
-    // Determine what to ask by scanning for printf before each scanf
-    // Simple strategy: ask for each scanf in order
     const lines = code.split('\n');
     const prompts = [];
     for (let i = 0; i < lines.length; i++) {
       if (/\bscanf\s*\(/.test(lines[i])) {
-        // Look backwards for a printf prompt
+        let foundPrompt = '';
         for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
           const pM = lines[j].match(/printf\s*\([^"]*"([^"]+)"\s*\)/);
-          if (pM) { prompts.push(pM[1].replace(/\\n/g,'').replace(/%[a-z]/g,'').trim()); break; }
+          if (pM) {
+            foundPrompt = pM[1].replace(/\\n/g, '').replace(/%[a-z]/g, '').trim();
+            break;
+          }
         }
-        if (prompts.length < inputs.length + 1) prompts.push('Input scanf n.' + (inputs.length + 1) + ':');
+        prompts.push(foundPrompt || ('Input scanf n.' + (prompts.length + 1) + ':'));
       }
     }
 
     for (let i = 0; i < scanfCount; i++) {
-      const prompt = prompts[i] || ('Input ' + (i+1) + ':');
+      const prompt = prompts[i] || ('Input scanf n.' + (i + 1) + ':');
       const val = await askInput(prompt);
       inputs.push(val);
     }
 
-    termLine('', '');
-    termLine('--- Output del programma ---', 'gray');
+    runLine('--- Output del programma ---', 'gray');
 
     const t0 = performance.now();
     const result = interpret(code, inputs);
     const dt = (performance.now() - t0).toFixed(1);
 
-    for (const w of result.warnings) termLine(w, 'warn');
+    for (const w of result.warnings) runLine(w, 'warn');
     for (const line of result.output) {
-      if (line !== undefined) termLine(line, '');
+      if (line !== undefined) runLine(line, '');
     }
-    termLine('', '');
     const exitMsg = result.exitCode === 0 ? 'ok' : 'err';
-    termLine('[Processo terminato con codice ' + result.exitCode + ' in ' + dt + ' ms]', exitMsg);
-    document.getElementById('termStatus').textContent = result.exitCode === 0 ? '✓ Eseguito' : '✗ Exit ' + result.exitCode;
-    document.getElementById('termStatus').style.color = result.exitCode === 0 ? '#22c55e' : '#ef4444';
+    runLine('[Terminato con codice ' + result.exitCode + ' in ' + dt + ' ms]', exitMsg);
+    setRunStatus(result.exitCode === 0 ? '✓ Exit 0 (' + dt + ' ms)' : '✗ Exit ' + result.exitCode, result.exitCode === 0 ? '#22c55e' : '#ef4444');
     nanoMsg('Eseguito · exit ' + result.exitCode, 2500);
     return result.exitCode;
-  }
-
-  async function runKernelProcess(command, args, action) {
-    const pid = kernel.syscalls.spawn(command, args);
-    let exitCode = 1;
-    try {
-      exitCode = await action(pid);
-      return exitCode;
-    } finally {
-      kernel.syscalls.exit(pid, exitCode);
-      kernel.syscalls.wait(pid);
-    }
-  }
-
-  async function execCmd(cmd) {
-    const parts = cmd.trim().split(/\s+/);
-    const prog = parts[0];
-
-    if (prog === 'clear' || prog === 'cls') { termClear(); return; }
-    if (prog === 'help') {
-      termLine('Comandi disponibili:', 'info');
-      termLine('  gcc <file.c> -o <out> [-Wall] [-std=c99] [-lm]   compila', '');
-      termLine('  ./out                                               esegui', '');
-      termLine('  ./main                                              esegui', '');
-      termLine('  ls [-la] [directory]                               lista file', '');
-      termLine('  cat <file...>                                      mostra file', '');
-      termLine('  cd [directory]                                     cambia directory', '');
-      termLine('  mkdir [-p] <directory>                             crea directory', '');
-      termLine('  touch <file...>                                   crea file vuoti', '');
-      termLine('  cp [-r] <sorgente> <destinazione>                 copia file o directory', '');
-      termLine('  mv <sorgente> <destinazione>                      sposta file o directory', '');
-      termLine('  rm [-r] <percorso...>                             rimuove file o directory', '');
-      termLine('  rmdir <directory>                                 rimuove directory vuota', '');
-      termLine('  head/tail [-n righe] <file>                       mostra righe', '');
-      termLine('  wc <file>                                         conta righe/parole/caratteri', '');
-      termLine('  ps                                                  processi attivi', '');
-      termLine('  nano <file>                                         apri file', '');
-      termLine('  clear                                               pulisci', '');
-      termLine('  echo <testo>                                        stampa', '');
-      return;
-    }
-    if (prog === 'ls') {
-      try {
-        const options = parts.slice(1).filter(part => part.startsWith('-'));
-        const target = parts.slice(1).find(part => !part.startsWith('-')) || '.';
-        const directory = kernel.syscalls.resolvePath(target);
-        const names = kernel.syscalls.readdir(directory);
-        for (const name of names.filter(entry => options.some(option => option.includes('a')) || !entry.startsWith('.'))) {
-          const path = directory === '/' ? '/' + name : directory + '/' + name;
-          const fileName = Object.keys(filePaths).find(key => filePaths[key] === path);
-          if (options.some(option => option.includes('l'))) {
-            const info = kernel.syscalls.stat(path);
-            const mode = info.type === 'directory' ? 'drwxr-xr-x' : '-rw-r--r--';
-            const modified = new Date(info.modifiedAt).toISOString().slice(0, 16).replace('T', ' ');
-            termLine(mode + ' 1 root root ' + String(info.size).padStart(6) + ' ' + modified + ' ' + name, '');
-          } else {
-            termLine('  ' + name + (files[fileName]?.modified ? ' *' : ''), '');
-          }
-        }
-      } catch (error) {
-        if (!error.code) throw error;
-        termLine('ls: ' + error.message, 'err');
-      }
-      return;
-    }
-    if (prog === 'cat') {
-      const names = parts.slice(1);
-      if (!names.length) { termLine('Uso: cat <nomefile...>', 'warn'); return; }
-      for (const name of names) {
-        try {
-          const contents = kernel.syscalls.readFile(name);
-          contents.split('\n').forEach(line => termLine(line, ''));
-        } catch (error) {
-          if (!error.code) throw error;
-          termLine('cat: ' + error.message, 'err');
-        }
-      }
-      return;
-    }
-    if (prog === 'echo') { termLine(parts.slice(1).join(' '), ''); return; }
-    if (prog === 'nano') {
-      const name = parts[1];
-      if (!name) { termLine('Uso: nano <nomefile>', 'warn'); return; }
-      const path = kernel.syscalls.resolvePath(name);
-      let fileName = Object.keys(filePaths).find(key => filePaths[key] === path);
-      if (!fileName) {
-        let source;
-        try {
-          source = kernel.syscalls.readFile(path);
-        } catch (error) {
-          if (!error.code) throw error;
-          if (error.code !== 'ENOENT') {
-            termLine('nano: ' + error.message, 'err');
-            return;
-          }
-        }
-        try {
-          if (source === undefined) {
-            newFile(name);
-            fileName = name;
-          } else {
-            fileName = registerKernelFile(name, path, source);
-          }
-        } catch (error) {
-          if (!error.code) throw error;
-          termLine('nano: ' + error.message, 'err');
-          return;
-        }
-      }
-      switchFile(fileName);
-      termLine('Aperto in Nano: ' + path, 'info');
-      return;
-    }
-    if (prog === 'pwd') { termLine(kernel.syscalls.getcwd(), ''); return; }
-    if (prog === 'cd') {
-      try {
-        kernel.syscalls.chdir(parts[1] || '~');
-        updateShellPrompt();
-      } catch (error) {
-        if (!error.code) throw error;
-        termLine('bash: cd: ' + error.message, 'err');
-      }
-      return;
-    }
-    if (prog === 'mkdir') {
-      const recursive = parts[1] === '-p';
-      const name = recursive ? parts[2] : parts[1];
-      if (!name) { termLine('Uso: mkdir [-p] <directory>', 'warn'); return; }
-      try {
-        kernel.syscalls.mkdir(name, 2, recursive);
-      } catch (error) {
-        if (!error.code) throw error;
-        termLine('mkdir: ' + error.message, 'err');
-      }
-      return;
-    }
-    if (prog === 'touch') {
-      const names = parts.slice(1).filter(name => name !== '--');
-      if (!names.length) { termLine('Uso: touch <file...>', 'warn'); return; }
-      for (const name of names) {
-        try {
-          kernel.syscalls.touch(name);
-        } catch (error) {
-          if (!error.code) throw error;
-          termLine('touch: ' + error.message, 'err');
-        }
-      }
-      return;
-    }
-    if (prog === 'cp' || prog === 'mv') {
-      const recursive = prog === 'cp' && (parts[1] === '-r' || parts[1] === '-R');
-      const operands = parts.slice(1).filter(part => part !== '-r' && part !== '-R');
-      if (operands.length !== 2 || operands[0].startsWith('-')) {
-        termLine('Uso: ' + prog + (prog === 'cp' ? ' [-r]' : '') + ' <sorgente> <destinazione>', 'warn');
-        return;
-      }
-      try {
-        const sourcePath = kernel.syscalls.resolvePath(operands[0]);
-        const destinationPath = prog === 'cp'
-          ? kernel.syscalls.copy(operands[0], operands[1], recursive)
-          : kernel.syscalls.move(operands[0], operands[1]);
-        if (prog === 'mv') remapKernelPaths(sourcePath, destinationPath);
-        else {
-          for (const path of Object.keys(executables)) {
-            if (path === sourcePath || path.startsWith(sourcePath + '/')) {
-              executables[destinationPath + path.slice(sourcePath.length)] = executables[path];
-            }
-          }
-        }
-      } catch (error) {
-        if (!error.code) throw error;
-        termLine(prog + ': ' + error.message, 'err');
-      }
-      return;
-    }
-    if (prog === 'rm') {
-      const args = parts.slice(1);
-      const recursive = args.some(arg => arg === '-r' || arg === '-R' || arg === '-rf' || arg === '-fr');
-      const force = args.some(arg => arg === '-f' || arg === '-rf' || arg === '-fr');
-      const names = args.filter(arg => !arg.startsWith('-'));
-      if (!names.length) { termLine('Uso: rm [-r] <percorso...>', 'warn'); return; }
-      for (const name of names) {
-        try {
-          kernel.syscalls.remove(name, recursive);
-        } catch (error) {
-          if (!error.code) throw error;
-          if (!(force && error.code === 'ENOENT')) termLine('rm: ' + error.message, 'err');
-        }
-      }
-      return;
-    }
-    if (prog === 'rmdir') {
-      const names = parts.slice(1);
-      if (!names.length) { termLine('Uso: rmdir <directory...>', 'warn'); return; }
-      for (const name of names) {
-        try {
-          kernel.syscalls.rmdir(name);
-        } catch (error) {
-          if (!error.code) throw error;
-          termLine('rmdir: ' + error.message, 'err');
-        }
-      }
-      return;
-    }
-    if (prog === 'head' || prog === 'tail') {
-      const args = parts.slice(1);
-      let count = 10;
-      if (args[0] === '-n') {
-        count = Number(args[1]);
-        args.splice(0, 2);
-      }
-      if (args.length !== 1 || !Number.isInteger(count) || count < 0) {
-        termLine('Uso: ' + prog + ' [-n righe] <file>', 'warn');
-        return;
-      }
-      try {
-        const lines = kernel.syscalls.readFile(args[0]).split(/\r?\n/);
-        if (lines[lines.length - 1] === '') lines.pop();
-        const shown = prog === 'head' ? lines.slice(0, count) : lines.slice(-count || lines.length);
-        shown.forEach(line => termLine(line, ''));
-      } catch (error) {
-        if (!error.code) throw error;
-        termLine(prog + ': ' + error.message, 'err');
-      }
-      return;
-    }
-    if (prog === 'wc') {
-      const name = parts[1];
-      if (!name || parts.length !== 2) { termLine('Uso: wc <file>', 'warn'); return; }
-      try {
-        const contents = kernel.syscalls.readFile(name);
-        const lines = (contents.match(/\n/g) || []).length;
-        const words = (contents.match(/\S+/g) || []).length;
-        const characters = Array.from(contents).length;
-        termLine(String(lines).padStart(6) + String(words).padStart(7) + String(characters).padStart(7) + ' ' + name, '');
-      } catch (error) {
-        if (!error.code) throw error;
-        termLine('wc: ' + error.message, 'err');
-      }
-      return;
-    }
-    if (prog === 'whoami') { termLine(kernel.syscalls.getuid() === 0 ? kernel.user : String(kernel.syscalls.getuid()), ''); return; }
-    if (prog === 'uname') { termLine(kernel.platform + ' ' + kernel.host + ' ' + kernel.release + ' x86_64 JavaScript', ''); return; }
-    if (prog === 'ps') {
-      await runKernelProcess('ps', parts.slice(1), () => {
-        termLine(' PID  PPID USER  STATE   COMMAND', 'info');
-        for (const process of kernel.syscalls.processes()) {
-          const state = process.state === 'running' ? 'R' : process.state === 'sleeping' ? 'S' : 'Z';
-          termLine(String(process.pid).padStart(4) + ' ' + String(process.ppid).padStart(5) + ' root  ' + state + '       ' + [process.command, ...process.args].join(' '), '');
-        }
-        return 0;
-      });
-      return;
-    }
-    if (prog === 'gcc' || prog === 'cc') {
-      // Parse: gcc file.c -o outname -Wall -std=c99 -lm
-      let srcFile = null, outName = 'a.out';
-      for (let i = 1; i < parts.length; i++) {
-        if (parts[i] === '-o') { outName = parts[++i] || 'a.out'; }
-        else if (!parts[i].startsWith('-')) srcFile = parts[i];
-      }
-      if (!srcFile) { termLine('gcc: nessun file sorgente specificato', 'err'); return; }
-      let sourcePath = kernel.syscalls.resolvePath(srcFile);
-      let source;
-      try {
-        source = kernel.syscalls.readFile(sourcePath);
-      } catch (error) {
-        if (!error.code) throw error;
-        if (error.code === 'ENOENT' && !srcFile.endsWith('.c')) {
-          sourcePath = kernel.syscalls.resolvePath(srcFile + '.c');
-          try {
-            source = kernel.syscalls.readFile(sourcePath);
-          } catch (fallbackError) {
-            if (!fallbackError.code) throw fallbackError;
-            termLine('gcc: ' + srcFile + ': No such file or directory', 'err');
-            return;
-          }
-        } else {
-          termLine('gcc: ' + srcFile + ': No such file or directory', 'err');
-          return;
-        }
-      }
-      let sourceName = Object.keys(filePaths).find(name => filePaths[name] === sourcePath);
-      if (!sourceName) sourceName = registerKernelFile(sourcePath.slice(sourcePath.lastIndexOf('/') + 1), sourcePath, source);
-      // Switch to that file and compile
-      if (sourceName !== activeFile) switchFile(sourceName);
-      await runKernelProcess('gcc', parts.slice(1), () => compileAndRun(undefined, { run: false, outputName: outName, showCompileCommand: false }));
-      return;
-    }
-    if (prog.startsWith('./') || prog === 'out' || prog === 'main' || prog === 'a.out') {
-      const outputName = prog.startsWith('./') ? prog.slice(2) : prog;
-      const executablePath = kernel.syscalls.resolvePath(outputName);
-      const executable = executables[executablePath];
-      if (executable) {
-        try {
-          kernel.syscalls.readFile(executablePath);
-        } catch (error) {
-          if (!error.code) throw error;
-          termLine('bash: ' + prog + ': Eseguibile non trovato — compila prima il sorgente con gcc', 'err');
-          return;
-        }
-      }
-      if (!executable) {
-        termLine('bash: ' + prog + ': Eseguibile non trovato — compila prima il sorgente con gcc', 'err');
-        return;
-      }
-      await runKernelProcess(outputName, parts.slice(1), () => runProgram(executable.code, executable.fileName, [], outputName, false));
-      return;
-    }
-    termLine('bash: ' + prog + ': command not found', 'err');
   }
 
   // ── Template picker ─────────────────────────────────────────────────────
@@ -2523,14 +2492,13 @@ int main() {
       this.classList.add('active');
       const tpl = TEMPLATES[this.dataset.tpl];
       if (!tpl) return;
-      // Create or switch to a file for this template
       if (!files[tpl.name]) newFile(tpl.name, tpl.code);
       else {
         files[tpl.name].code = tpl.code;
-        syncKernelFile(tpl.name);
+        syncFileToVm(tpl.name);
       }
       switchFile(tpl.name);
-      nanoMsg('Template caricato: ' + tpl.name, 2000);
+      nanoMsg('Template caricato in /mnt/' + tpl.name, 2000);
     });
   });
 
@@ -2539,19 +2507,38 @@ int main() {
     if (e.ctrlKey && e.shiftKey && (e.key === 'B' || e.key === 'b')) {
       e.preventDefault();
       compileAndRun();
+    } else if (e.ctrlKey && !e.shiftKey && (e.key === 'o' || e.key === 'O') && document.activeElement === editor) {
+      e.preventDefault();
+      saveActive();
     }
   });
 
   // ── Buttons ─────────────────────────────────────────────────────────────
-  document.getElementById('btnCompile').addEventListener('click', compileAndRun);
-  document.getElementById('btnRun').addEventListener('click', async () => {
-    if (!compiledSuccessfully) { await compileAndRun(); return; }
-    await compileAndRun();
-  });
+  document.getElementById('btnCompile').addEventListener('click', () => compileAndRun());
+  document.getElementById('btnRun').addEventListener('click', () => compileAndRun());
   document.getElementById('btnClear').addEventListener('click', () => {
-    if (linuxEmulator) linuxEmulator.serial0_send('clear\n');
-    else initTerm();
+    clearRunOutput();
+    runPanel.hidden = true;
   });
+  document.getElementById('btnClearRun').addEventListener('click', clearRunOutput);
+  document.getElementById('btnHideRun').addEventListener('click', () => {
+    runPanel.hidden = true;
+  });
+  document.getElementById('btnClearTerm').addEventListener('click', () => {
+    if (linuxTerm) {
+      linuxTerm.clear();
+      linuxTerm.focus();
+    }
+  });
+  document.getElementById('btnSyncVm').addEventListener('click', async () => {
+    if (activeFile && files[activeFile]) {
+      files[activeFile].code = getActiveCode();
+    }
+    await syncAllFilesToVm();
+    await syncFilesFromVm({ notify: true });
+    nanoMsg('Cartella /mnt sincronizzata', 2000);
+  });
+  document.getElementById('btnRestartVm').addEventListener('click', restartLinuxVm);
   document.getElementById('btnNewFile').addEventListener('click', addNewFile);
 
   document.getElementById('btnDownload').addEventListener('click', () => {
@@ -2565,18 +2552,10 @@ int main() {
     nanoMsg('File scaricato: ' + (activeFile || 'main.c'), 2000);
   });
 
-  // Nano ^O shortcut in page
-  document.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.key === 'o' && document.activeElement === editor) {
-      e.preventDefault(); saveActive();
-    }
-  });
-
   // ── Init ────────────────────────────────────────────────────────────────
   const firstTpl = TEMPLATES['hello'];
-  newFile(firstTpl.name, firstTpl.code);
-  switchFile(firstTpl.name);
-  initTerm();
+  const firstName = newFile(firstTpl.name, firstTpl.code);
+  switchFile(firstName);
   startLinuxVm();
   updateGutter();
   updatePos();
