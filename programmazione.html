@@ -177,10 +177,35 @@
     .term-wrap { background:#000; flex:1; display:flex; flex-direction:column; min-height:0; }
     .term-titlebar { background:#161b22; color:#94a3b8; font-family:var(--terminal-font); font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; gap:8px; user-select:none; flex-shrink:0; }
     .term-dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
-    .term-output { flex:1 1 0; min-height:0; overflow:hidden; padding:0; font-family:var(--terminal-font); font-size:13px; line-height:1.4; font-variant-ligatures:none; color:var(--term-white); display:flex; flex-direction:column; background:#000; }
+    .term-output { flex:1 1 0; min-height:0; overflow:hidden; padding:0; font-family:var(--terminal-font); font-size:13px; line-height:1.4; font-variant-ligatures:none; color:var(--term-white); display:flex; flex-direction:column; background:#000; position:relative; }
     .linux-terminal { flex:1 1 0; width:100%; height:100%; min-height:0; overflow:hidden; padding:6px 8px; background:#000; }
     .linux-terminal .xterm { height:100%; }
     .linux-vm-error { padding:12px 14px; color:#fca5a5; font-family:var(--terminal-font); font-size:13px; line-height:1.5; white-space:pre-wrap; }
+    .bios-overlay { position:absolute; inset:0; z-index:5; background:#020406; color:#cbd5e1; font-family:var(--terminal-font); font-size:12.5px; line-height:1.55; padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; overflow:hidden; opacity:1; transition:opacity .35s ease; }
+    .bios-overlay::after { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px); }
+    .bios-overlay.is-hidden { opacity:0; pointer-events:none; }
+    .bios-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:10px; border-bottom:1px solid #1e293b; }
+    .bios-title { color:#fbbf24; font-weight:700; letter-spacing:.03em; }
+    .bios-sub { color:#94a3b8; font-size:11.5px; }
+    .bios-badge { border:1px solid #334155; background:#0f172a; color:#39ff14; font-size:11px; font-weight:700; padding:2px 7px; letter-spacing:.06em; flex-shrink:0; }
+    .bios-lines { margin-top:10px; display:flex; flex-direction:column; gap:4px; }
+    .bios-line { opacity:0; transform:translateY(2px); transition:opacity .18s ease, transform .18s ease; white-space:pre-wrap; }
+    .bios-line.is-visible { opacity:1; transform:none; }
+    .bios-k { color:#60a5fa; font-weight:700; }
+    .bios-ok { color:#39ff14; font-weight:700; }
+    .bios-progress-box { border:1px solid #334155; background:#070b10; padding:10px 12px; position:relative; z-index:1; }
+    .bios-progress-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:12px; }
+    #biosStage { color:#e2e8f0; font-weight:700; }
+    #biosPercent { color:#39ff14; font-weight:700; font-variant-numeric:tabular-nums; }
+    .bios-bar-track { height:16px; border:1px solid #475569; background:#000; padding:2px; overflow:hidden; }
+    .bios-bar-fill { height:100%; width:0%; background:repeating-linear-gradient(90deg, #39ff14 0 10px, #15803d 10px 12px); transition:width .16s linear; }
+    .bios-progress-foot { margin-top:6px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:#94a3b8; }
+    .bios-cursor { color:#39ff14; font-weight:700; animation:biosBlink .9s steps(1) infinite; }
+    .bios-overlay.is-error .bios-badge { color:#fca5a5; border-color:#7f1d1d; background:#450a0a; }
+    .bios-overlay.is-error .bios-progress-box { border-color:#991b1b; }
+    .bios-overlay.is-error #biosStage, .bios-overlay.is-error #biosPercent { color:#fca5a5; }
+    .bios-overlay.is-error .bios-bar-fill { background:#dc2626; }
+    @keyframes biosBlink { 0%,49% { opacity:1; } 50%,100% { opacity:0; } }
     .term-output::-webkit-scrollbar { width:6px; }
     .term-output::-webkit-scrollbar-track { background:#1a1a2e; }
     .term-output::-webkit-scrollbar-thumb { background:#334155; border-radius:3px; }
@@ -410,6 +435,37 @@
           </div>
           <div class="term-output" id="termOutput">
             <div class="linux-terminal" id="linuxTerminal" aria-label="TTY 2 · console Linux"></div>
+            <div class="bios-overlay" id="biosOverlay" aria-live="polite">
+              <div>
+                <div class="bios-head">
+                  <div>
+                    <div class="bios-title">FMOREA-BIOS v86 · WebAssembly x86</div>
+                    <div class="bios-sub">SeaBIOS + Buildroot Linux 6.8.12 · Serial ttyS0</div>
+                  </div>
+                  <span class="bios-badge" id="biosModeBadge">POST</span>
+                </div>
+                <div class="bios-lines" id="biosLines">
+                  <div class="bios-line" data-bios-step="0"><span class="bios-k">CPU </span> x86 32-bit Virtual Core (WebAssembly) <span class="bios-ok">[OK]</span></div>
+                  <div class="bios-line" data-bios-step="1"><span class="bios-k">RAM </span> Memory Test: <span id="biosRamCount">0 KB</span></div>
+                  <div class="bios-line" data-bios-step="2"><span class="bios-k">TTY </span> vgabios.bin + serial0 (xterm-256color) <span class="bios-ok">[OK]</span></div>
+                  <div class="bios-line" data-bios-step="3"><span class="bios-k">9PFS</span> host9p -&gt; /mnt (workspace C condiviso) <span class="bios-ok">[READY]</span></div>
+                  <div class="bios-line" data-bios-step="4"><span class="bios-k">BOOT</span> buildroot-bzimage68.bin -&gt; /bin/sh (BusyBox)</div>
+                </div>
+              </div>
+              <div class="bios-progress-box">
+                <div class="bios-progress-meta">
+                  <span id="biosStage">POST · verifica hardware virtuale…</span>
+                  <span id="biosPercent">0%</span>
+                </div>
+                <div class="bios-bar-track" id="biosProgressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="bios-bar-fill" id="biosProgressFill"></div>
+                </div>
+                <div class="bios-progress-foot">
+                  <span id="biosProgressFile">Inizializzazione WebAssembly…</span>
+                  <span class="bios-cursor">_</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
