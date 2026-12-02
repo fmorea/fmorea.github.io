@@ -23,8 +23,8 @@ Piattaforma telematica d'esame eseguibile direttamente da **GitHub Pages** (`fmo
 
 ## Libreria di simulazione condivisa
 `assets/js/fmorea-sim.js` espone l'API globale `FMOREASim`, caricabile direttamente dalle pagine statiche senza build o dipendenze:
-- `vec3` e `cameraBasis` condividono operazioni 3D e basi camera con asse verticale Y o Z.
-- `mesh.tubeRings` e `mesh.latheRings` generano le geometrie usate dai renderer Arduino, Fibra e Breadboard.
+- `vec3` e `cameraBasis` condividono operazioni 3D e basi camera con asse verticale Y o Z tra Arduino, Breadboard e Fibra.
+- `mesh.tubeRings` e `mesh.latheRings` generano le geometrie; `mesh.createPrimitiveBuilder({ triangle, quad, tubeCaps })` riusa la topologia di `box`, `lathe` e `tube` nei renderer Arduino e Breadboard, mantenendo stile e selezione nei callback locali.
 - `rendering.createBreadboardRenderer(meshCanvas, labelCanvas)` crea il renderer WebGL della breadboard MB-30; restituisce `null` quando WebGL non è disponibile, così la pagina può mantenere il fallback 2D.
 - `ui.createMultimeterApplet({ host, anchor, onMeasure, onClear })` crea il multimetro compatto condiviso da Breadboard e Arduino; `update({ probes, reading, active, error })` aggiorna display e puntali.
 - `electrical.solveDC` risolve reti didattiche con resistori, diodi e transistor NPN; accetta anche nodi a tensione imposta tramite `fixedVoltages`.

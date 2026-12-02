@@ -74,6 +74,62 @@
     }));
   }
 
+  function createPrimitiveBuilder({ triangle, quad, tubeCaps = false } = {}) {
+    if (typeof triangle !== 'function' || typeof quad !== 'function') {
+      throw new TypeError('Primitive builders need triangle and quad callbacks.');
+    }
+    if (typeof tubeCaps !== 'boolean') throw new TypeError('tubeCaps must be a boolean.');
+
+    function box(x, y, z, width, height, depth, fill, reference = null, emissive = 0) {
+      const a = [x, y, z], b = [x + width, y, z], c = [x + width, y + height, z], d = [x, y + height, z];
+      const A = [x, y, z + depth], B = [x + width, y, z + depth];
+      const C = [x + width, y + height, z + depth], D = [x, y + height, z + depth];
+      quad(A, B, C, D, fill, reference, emissive);
+      quad(b, a, d, c, fill, reference, emissive);
+      quad(a, b, B, A, fill, reference, emissive);
+      quad(b, c, C, B, fill, reference, emissive);
+      quad(c, d, D, C, fill, reference, emissive);
+      quad(d, a, A, D, fill, reference, emissive);
+    }
+
+    function lathe(start, end, profile, fill, reference = null, sides = 16, emissive = 0) {
+      const rings = latheRings(start, end, profile, sides);
+      for (let i = 0; i < rings.length - 1; i++) {
+        for (let j = 0; j < sides; j++) {
+          const next = (j + 1) % sides;
+          quad(rings[i][j], rings[i][next], rings[i + 1][next], rings[i + 1][j], fill, reference, emissive);
+        }
+      }
+      const axis = vec3.subtract(end, start);
+      const startCenter = vec3.add(start, vec3.scale(axis, profile[0][0]));
+      const endCenter = vec3.add(start, vec3.scale(axis, profile[profile.length - 1][0]));
+      for (let j = 0; j < sides; j++) {
+        const next = (j + 1) % sides;
+        triangle(startCenter, rings[0][next], rings[0][j], fill, reference, emissive);
+        triangle(endCenter, rings[rings.length - 1][j], rings[rings.length - 1][next], fill, reference, emissive);
+      }
+    }
+
+    function tube(points, radius, fill, reference = null, sides = 9, emissive = 0) {
+      const rings = tubeRings(points, radius, sides);
+      for (let i = 0; i < rings.length - 1; i++) {
+        for (let j = 0; j < sides; j++) {
+          const next = (j + 1) % sides;
+          quad(rings[i][j], rings[i][next], rings[i + 1][next], rings[i + 1][j], fill, reference, emissive);
+        }
+      }
+      if (tubeCaps) {
+        for (let j = 0; j < sides; j++) {
+          const next = (j + 1) % sides;
+          triangle(points[0], rings[0][next], rings[0][j], fill, reference, emissive);
+          triangle(points[points.length - 1], rings[rings.length - 1][j], rings[rings.length - 1][next], fill, reference, emissive);
+        }
+      }
+    }
+
+    return Object.freeze({ box, lathe, tube });
+  }
+
   function finiteNonNegative(value, name) {
     if (!Number.isFinite(value) || value < 0) throw new RangeError(name + ' must be a non-negative finite number.');
     return value;
@@ -308,41 +364,13 @@
         triangle(a, b, c, fill);
         triangle(a, c, d, fill);
       };
-      function box(x, y, z, width, height, depth, fill) {
-        const a = [x, y, z], b = [x + width, y, z], c = [x + width, y + height, z], d = [x, y + height, z];
-        const A = [x, y, z + depth], B = [x + width, y, z + depth];
-        const C = [x + width, y + height, z + depth], D = [x, y + height, z + depth];
-        quad(A, B, C, D, fill);
-        quad(b, a, d, c, fill);
-        quad(a, b, B, A, fill);
-        quad(b, c, C, B, fill);
-        quad(c, d, D, C, fill);
-        quad(d, a, A, D, fill);
-      }
+      const primitives = createPrimitiveBuilder({ triangle, quad });
+      const box = primitives.box;
       function lathe(start, end, profile, fill, sides = 14) {
-        const rings = latheRings(start, end, profile, sides);
-        for (let i = 0; i < rings.length - 1; i++) {
-          for (let j = 0; j < sides; j++) {
-            const next = (j + 1) % sides;
-            quad(rings[i][j], rings[i][next], rings[i + 1][next], rings[i + 1][j], fill);
-          }
-        }
-        const startCenter = vec3.add(start, vec3.scale(vec3.subtract(end, start), profile[0][0]));
-        const endCenter = vec3.add(start, vec3.scale(vec3.subtract(end, start), profile[profile.length - 1][0]));
-        for (let j = 0; j < sides; j++) {
-          const next = (j + 1) % sides;
-          triangle(startCenter, rings[0][next], rings[0][j], fill);
-          triangle(endCenter, rings[rings.length - 1][j], rings[rings.length - 1][next], fill);
-        }
+        primitives.lathe(start, end, profile, fill, null, sides);
       }
       function tube(points, radius, fill, sides = 9) {
-        const rings = tubeRings(points, radius, sides);
-        for (let i = 0; i < rings.length - 1; i++) {
-          for (let j = 0; j < sides; j++) {
-            const next = (j + 1) % sides;
-            quad(rings[i][j], rings[i][next], rings[i + 1][next], rings[i + 1][j], fill);
-          }
-        }
+        primitives.tube(points, radius, fill, null, sides);
       }
       const point = (hole, z) => [...scene.coords[hole], z];
       const metal = '#c6ced0';
@@ -725,10 +753,10 @@
   }
 
   global.FMOREASim = Object.freeze({
-    version: '0.1.0',
+    version: '0.2.0',
     vec3,
     cameraBasis,
-    mesh: Object.freeze({ tubeRings, latheRings }),
+    mesh: Object.freeze({ tubeRings, latheRings, createPrimitiveBuilder }),
     electrical: Object.freeze({ solveDC }),
     optics: Object.freeze({ opticalLinkBudget }),
     rendering: Object.freeze({ createBreadboardRenderer }),
