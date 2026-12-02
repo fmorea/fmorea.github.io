@@ -2206,6 +2206,39 @@ nav .nav-logo {
         </div>
       </div>
 
+      <section class="m-4 rounded-xl border p-4" aria-labelledby="exam-device-title" style="border-color: #cbd5e1; background: #f8fafc;">
+        <div class="flex flex-wrap items-start justify-between" style="gap: 16px;">
+          <div style="flex: 1 1 260px;">
+            <h3 id="exam-device-title" class="text-base font-bold mb-1" data-i18n="device_monitor_title">Controllo webcam e microfono</h3>
+            <p class="text-xs text-slate-600 mb-3" data-i18n="device_monitor_desc">Webcam e microfono servono solo per controllare l’inquadratura e il livello audio. Non registriamo né inviamo audio o video.</p>
+            <div class="flex flex-wrap items-end" style="gap: 10px;">
+              <label class="text-xs font-semibold text-slate-700" style="display: flex; flex-direction: column; gap: 4px;">
+                <span data-i18n="device_camera_label">Webcam</span>
+                <select id="exam-camera-select" class="btn-secondary" onchange="changeExamDevice()" style="min-width: 190px; max-width: 100%; padding: 8px;"></select>
+              </label>
+              <label class="text-xs font-semibold text-slate-700" style="display: flex; flex-direction: column; gap: 4px;">
+                <span data-i18n="device_microphone_label">Microfono</span>
+                <select id="exam-microphone-select" class="btn-secondary" onchange="changeExamDevice()" style="min-width: 190px; max-width: 100%; padding: 8px;"></select>
+              </label>
+              <button type="button" id="exam-devices-toggle" onclick="toggleExamDeviceMonitoring()" class="btn-action btn-primary" style="padding: 9px 14px; font-size: 12px;">
+                <span data-i18n="device_enable">Attiva webcam e microfono</span>
+              </button>
+            </div>
+            <div class="mt-3">
+              <div class="flex items-center justify-between text-xs text-slate-600 mb-1">
+                <span data-i18n="device_audio_level">Livello microfono</span>
+                <span id="exam-microphone-level-label" data-i18n="device_audio_waiting">In attesa</span>
+              </div>
+              <div role="meter" data-i18n-aria-label="device_audio_level" aria-label="Livello microfono" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height: 8px; overflow: hidden; border-radius: 999px; background: #e2e8f0;">
+                <div id="exam-microphone-level" style="height: 100%; width: 0; background: #2563eb; transition: width 80ms linear;"></div>
+              </div>
+            </div>
+            <p id="exam-device-status" class="text-xs text-slate-600 mt-2 mb-0" role="status" aria-live="polite" data-i18n="device_status_idle">Dispositivi non attivi.</p>
+          </div>
+          <video id="exam-camera-preview" class="hidden" autoplay playsinline muted data-i18n-aria-label="device_camera_preview" aria-label="Anteprima webcam" style="width: 240px; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #0f172a;"></video>
+        </div>
+      </section>
+
       <div class="p-6 md:p-10 flex flex-col justify-between" style="min-height: 380px;">
         <div>
           <div class="flex items-center justify-between border-b pb-3 mb-6">
@@ -3023,6 +3056,27 @@ nav .nav-logo {
         candidate_label: "Candidato",
         assessment_sheet: "Scheda di Verifica",
         time_remaining: "Tempo Residuo",
+        device_monitor_title: "Controllo webcam e microfono",
+        device_monitor_desc: "Webcam e microfono servono solo per controllare l’inquadratura e il livello audio. Non registriamo né inviamo audio o video.",
+        device_camera_label: "Webcam",
+        device_camera_preview: "Anteprima webcam",
+        device_microphone_label: "Microfono",
+        device_default_camera: "Webcam predefinita",
+        device_default_microphone: "Microfono predefinito",
+        device_enable: "Attiva webcam e microfono",
+        device_disable: "Disattiva dispositivi",
+        device_audio_level: "Livello microfono",
+        device_audio_waiting: "In attesa",
+        device_status_idle: "Dispositivi non attivi.",
+        device_status_starting: "Richiesta di accesso a webcam e microfono…",
+        device_status_active: "Webcam e microfono attivi: anteprima e livello audio sono visibili solo a te.",
+        device_status_no_meter: "Webcam e microfono attivi, ma il livello audio non è supportato da questo browser.",
+        device_status_unsupported: "Il browser non supporta l’accesso a webcam e microfono. Usa un browser aggiornato su una connessione sicura (HTTPS).",
+        device_status_denied: "Accesso negato. Consenti webcam e microfono nelle impostazioni del browser, poi riprova.",
+        device_status_missing: "Webcam o microfono non trovati. Collega i dispositivi e riprova.",
+        device_status_busy: "Un dispositivo è occupato o non disponibile. Chiudi le altre app che lo stanno usando e riprova.",
+        device_status_error: "Non è stato possibile attivare i dispositivi. Controlla i collegamenti e i permessi del browser.",
+        device_status_disconnected: "Un dispositivo è stato scollegato. Selezionane uno disponibile e riprova.",
         btn_finish_submit: "Consegna Scheda",
         question_label: "Domanda",
         of_label: "di",
@@ -3158,6 +3212,27 @@ nav .nav-logo {
         candidate_label: "Candidate",
         assessment_sheet: "Assessment Test",
         time_remaining: "Time Remaining",
+        device_monitor_title: "Webcam and microphone check",
+        device_monitor_desc: "The webcam and microphone are only used to check the camera framing and audio level. Audio and video are not recorded or sent.",
+        device_camera_label: "Webcam",
+        device_camera_preview: "Webcam preview",
+        device_microphone_label: "Microphone",
+        device_default_camera: "Default webcam",
+        device_default_microphone: "Default microphone",
+        device_enable: "Enable webcam and microphone",
+        device_disable: "Disable devices",
+        device_audio_level: "Microphone level",
+        device_audio_waiting: "Waiting",
+        device_status_idle: "Devices are off.",
+        device_status_starting: "Requesting access to your webcam and microphone…",
+        device_status_active: "Webcam and microphone are on: only you can see the preview and audio level.",
+        device_status_no_meter: "Webcam and microphone are on, but this browser cannot display the audio level.",
+        device_status_unsupported: "This browser does not support webcam and microphone access. Use an up-to-date browser over a secure connection (HTTPS).",
+        device_status_denied: "Access denied. Allow webcam and microphone in your browser settings, then try again.",
+        device_status_missing: "Webcam or microphone not found. Connect the devices and try again.",
+        device_status_busy: "A device is busy or unavailable. Close other apps using it and try again.",
+        device_status_error: "Could not enable the devices. Check the connections and browser permissions.",
+        device_status_disconnected: "A device was disconnected. Select an available device and try again.",
         btn_finish_submit: "Submit Exam",
         question_label: "Question",
         of_label: "of",
@@ -3523,6 +3598,11 @@ nav .nav-logo {
     var examResultData = null;
     var currentReviewData = null;
     var currentReviewFilter = 'all';
+    var examMediaStream = null;
+    var examMediaRequestId = 0;
+    var examAudioContext = null;
+    var examAudioAnalyser = null;
+    var examMeterFrame = null;
     var teachingMaterials = {};
     var teachingSlides = {};
     var teachingMaterialsLoadFailed = false;
@@ -5736,6 +5816,268 @@ materia.descrizione || materia.tempoMinuti + ' minuti · ' + materia.domande.len
       }
     }
 
+    function setExamDeviceStatus(key) {
+      var status = document.getElementById('exam-device-status');
+      if (status) {
+        status.setAttribute('data-i18n', key);
+        setElementText(status, t(key));
+      }
+    }
+
+    function setExamDeviceControlsDisabled(disabled) {
+      var button = document.getElementById('exam-devices-toggle');
+      var cameraSelect = document.getElementById('exam-camera-select');
+      var microphoneSelect = document.getElementById('exam-microphone-select');
+      if (button) button.disabled = disabled;
+      if (cameraSelect) cameraSelect.disabled = disabled;
+      if (microphoneSelect) microphoneSelect.disabled = disabled;
+    }
+
+    function getExamMediaErrorKey(error) {
+      if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.name === 'SecurityError')) {
+        return 'device_status_denied';
+      }
+      if (error && (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError')) {
+        return 'device_status_missing';
+      }
+      if (error && (error.name === 'NotReadableError' || error.name === 'TrackStartError')) {
+        return 'device_status_busy';
+      }
+      if (error && error.name === 'OverconstrainedError') {
+        return 'device_status_disconnected';
+      }
+      return 'device_status_error';
+    }
+
+    function updateExamMediaDeviceOptions() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      var cameraSelect = document.getElementById('exam-camera-select');
+      var microphoneSelect = document.getElementById('exam-microphone-select');
+      var previousCamera = cameraSelect.value;
+      var previousMicrophone = microphoneSelect.value;
+      navigator.mediaDevices.enumerateDevices().then(function(devices) {
+        var cameras = [];
+        var microphones = [];
+        for (var i = 0; i < devices.length; i++) {
+          if (devices[i].kind === 'videoinput') cameras.push(devices[i]);
+          if (devices[i].kind === 'audioinput') microphones.push(devices[i]);
+        }
+
+        function fillSelect(select, list, previous, placeholderKey, fallbackLabel) {
+          select.innerHTML = '';
+          var defaultOption = document.createElement('option');
+          defaultOption.value = '';
+          defaultOption.setAttribute('data-i18n', placeholderKey);
+          setElementText(defaultOption, t(placeholderKey));
+          select.appendChild(defaultOption);
+          for (var j = 0; j < list.length; j++) {
+            var option = document.createElement('option');
+            option.value = list[j].deviceId;
+            setElementText(option, list[j].label || (fallbackLabel + ' ' + (j + 1)));
+            select.appendChild(option);
+          }
+          if (previous) {
+            for (var optionIndex = 0; optionIndex < select.options.length; optionIndex++) {
+              if (select.options[optionIndex].value === previous) {
+                select.value = previous;
+                break;
+              }
+            }
+          }
+        }
+
+        fillSelect(cameraSelect, cameras, previousCamera, 'device_default_camera', t('device_camera_label'));
+        fillSelect(microphoneSelect, microphones, previousMicrophone, 'device_default_microphone', t('device_microphone_label'));
+        if (examMediaStream) {
+          var videoTracks = examMediaStream.getVideoTracks();
+          var audioTracks = examMediaStream.getAudioTracks();
+          var videoSettings = videoTracks.length && videoTracks[0].getSettings ? videoTracks[0].getSettings() : null;
+          var audioSettings = audioTracks.length && audioTracks[0].getSettings ? audioTracks[0].getSettings() : null;
+          if (!previousCamera && videoSettings && videoSettings.deviceId) cameraSelect.value = videoSettings.deviceId;
+          if (!previousMicrophone && audioSettings && audioSettings.deviceId) microphoneSelect.value = audioSettings.deviceId;
+        }
+      }).catch(function(error) {
+        console.error('Impossibile elencare i dispositivi audio/video:', error);
+        setExamDeviceStatus('device_status_error');
+      });
+    }
+
+    function stopExamDeviceMonitoring() {
+      examMediaRequestId++;
+      if (examMeterFrame !== null) {
+        window.cancelAnimationFrame(examMeterFrame);
+        examMeterFrame = null;
+      }
+      if (examAudioContext) {
+        var oldAudioContext = examAudioContext;
+        examAudioContext = null;
+        examAudioAnalyser = null;
+        if (oldAudioContext.state !== 'closed') {
+          oldAudioContext.close().catch(function(error) {
+            console.error('Impossibile chiudere il monitor audio:', error);
+          });
+        }
+      }
+      if (examMediaStream) {
+        var oldStream = examMediaStream;
+        examMediaStream = null;
+        var tracks = oldStream.getTracks();
+        for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+      }
+      var preview = document.getElementById('exam-camera-preview');
+      if (preview) {
+        preview.pause();
+        preview.srcObject = null;
+        preview.classList.add('hidden');
+      }
+      var level = document.getElementById('exam-microphone-level');
+      var meter = level && level.parentNode;
+      if (level) level.style.width = '0';
+      if (meter) meter.setAttribute('aria-valuenow', '0');
+      var levelLabel = document.getElementById('exam-microphone-level-label');
+      if (levelLabel) setElementText(levelLabel, t('device_audio_waiting'));
+      var buttonLabel = document.querySelector('#exam-devices-toggle [data-i18n]');
+      if (buttonLabel) {
+        buttonLabel.setAttribute('data-i18n', 'device_enable');
+        setElementText(buttonLabel, t('device_enable'));
+      }
+      setExamDeviceControlsDisabled(false);
+      setExamDeviceStatus('device_status_idle');
+      if (navigator.mediaDevices && navigator.mediaDevices.ondevicechange === updateExamMediaDeviceOptions) {
+        navigator.mediaDevices.ondevicechange = null;
+      }
+    }
+
+    function startExamMicrophoneMeter(stream) {
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass || !stream.getAudioTracks().length) return false;
+      try {
+        examAudioContext = new AudioContextClass();
+        examAudioAnalyser = examAudioContext.createAnalyser();
+        examAudioAnalyser.fftSize = 512;
+        examAudioContext.createMediaStreamSource(stream).connect(examAudioAnalyser);
+      } catch (error) {
+        console.error('Impossibile avviare il monitor del microfono:', error);
+        if (examAudioContext && examAudioContext.state !== 'closed') {
+          examAudioContext.close().catch(function(closeError) {
+            console.error('Impossibile chiudere il monitor audio:', closeError);
+          });
+        }
+        examAudioContext = null;
+        examAudioAnalyser = null;
+        return false;
+      }
+
+      var samples = new Uint8Array(examAudioAnalyser.fftSize);
+      var meter = document.getElementById('exam-microphone-level');
+      var meterTrack = meter && meter.parentNode;
+      var label = document.getElementById('exam-microphone-level-label');
+      function updateMeter() {
+        if (!examAudioAnalyser || !examMediaStream) return;
+        examAudioAnalyser.getByteTimeDomainData(samples);
+        var sum = 0;
+        for (var i = 0; i < samples.length; i++) {
+          var sample = (samples[i] - 128) / 128;
+          sum += sample * sample;
+        }
+        var percentage = Math.min(100, Math.round(Math.sqrt(sum / samples.length) * 250));
+        if (meter) meter.style.width = percentage + '%';
+        if (meterTrack) meterTrack.setAttribute('aria-valuenow', String(percentage));
+        if (label) setElementText(label, percentage + '%');
+        examMeterFrame = window.requestAnimationFrame(updateMeter);
+      }
+      if (examAudioContext.state === 'suspended' && examAudioContext.resume) {
+        examAudioContext.resume().catch(function(error) {
+          console.error('Impossibile attivare il monitor audio:', error);
+        });
+      }
+      updateMeter();
+      return true;
+    }
+
+    function activateExamDeviceStream(stream) {
+      stopExamDeviceMonitoring();
+      examMediaStream = stream;
+      var preview = document.getElementById('exam-camera-preview');
+      var videoTracks = stream.getVideoTracks();
+      if (videoTracks.length) {
+        preview.srcObject = stream;
+        preview.classList.remove('hidden');
+        preview.play().catch(function(error) {
+          if (examMediaStream !== stream || error.name === 'AbortError') return;
+          console.error('Impossibile riprodurre l’anteprima webcam:', error);
+          setExamDeviceStatus('device_status_error');
+        });
+      }
+      var tracks = stream.getTracks();
+      for (var i = 0; i < tracks.length; i++) {
+        tracks[i].addEventListener('ended', function() {
+          if (examMediaStream === stream) setExamDeviceStatus('device_status_disconnected');
+        });
+      }
+      var buttonLabel = document.querySelector('#exam-devices-toggle [data-i18n]');
+      if (buttonLabel) {
+        buttonLabel.setAttribute('data-i18n', 'device_disable');
+        setElementText(buttonLabel, t('device_disable'));
+      }
+      var meterStarted = startExamMicrophoneMeter(stream);
+      setExamDeviceStatus(meterStarted ? 'device_status_active' : 'device_status_no_meter');
+      if (navigator.mediaDevices) navigator.mediaDevices.ondevicechange = updateExamMediaDeviceOptions;
+      updateExamMediaDeviceOptions();
+    }
+
+    function requestExamDeviceStream(useSelectedDevices) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setExamDeviceStatus('device_status_unsupported');
+        return;
+      }
+      setExamDeviceControlsDisabled(true);
+      setExamDeviceStatus('device_status_starting');
+      var requestId = ++examMediaRequestId;
+      var constraints = { audio: true, video: true };
+      if (useSelectedDevices) {
+        var cameraId = document.getElementById('exam-camera-select').value;
+        var microphoneId = document.getElementById('exam-microphone-select').value;
+        if (cameraId) constraints.video = { deviceId: { exact: cameraId } };
+        if (microphoneId) constraints.audio = { deviceId: { exact: microphoneId } };
+      }
+      navigator.mediaDevices.getUserMedia(constraints).then(function(stream) {
+        if (requestId !== examMediaRequestId || document.getElementById('step-quiz').classList.contains('hidden')) {
+          var unusedTracks = stream.getTracks();
+          for (var i = 0; i < unusedTracks.length; i++) unusedTracks[i].stop();
+          return;
+        }
+        activateExamDeviceStream(stream);
+        setExamDeviceControlsDisabled(false);
+      }).catch(function(error) {
+        if (requestId !== examMediaRequestId) return;
+        console.error('Impossibile accedere a webcam e microfono:', error);
+        setExamDeviceStatus(getExamMediaErrorKey(error));
+        setExamDeviceControlsDisabled(false);
+      });
+    }
+
+    function toggleExamDeviceMonitoring() {
+      var hasLiveTrack = false;
+      if (examMediaStream) {
+        var tracks = examMediaStream.getTracks();
+        for (var i = 0; i < tracks.length; i++) {
+          if (tracks[i].readyState === 'live') hasLiveTrack = true;
+        }
+      }
+      if (hasLiveTrack) {
+        stopExamDeviceMonitoring();
+        setExamDeviceStatus('device_status_idle');
+      } else {
+        requestExamDeviceStream(false);
+      }
+    }
+
+    function changeExamDevice() {
+      var button = document.getElementById('exam-devices-toggle');
+      if (examMediaStream && (!button || !button.disabled)) requestExamDeviceStream(true);
+    }
+
     function startExam() {
       var candidateData = getCandidateFromForm();
       if (!candidateData) return;
@@ -5744,6 +6086,7 @@ materia.descrizione || materia.tempoMinuti + ' minuti · ' + materia.domande.len
         return;
       }
 
+      stopExamDeviceMonitoring();
       clearActiveExam();
       candidate = candidateData;
       startPlatformTracking();
@@ -6105,6 +6448,7 @@ materia.descrizione || materia.tempoMinuti + ' minuti · ' + materia.domande.len
 
     function finishQuiz() {
       clearActiveExam();
+      stopExamDeviceMonitoring();
       var correct = 0;
       var errors = 0;
       for (var i = 0; i < selectedMateria.domande.length; i++) {
@@ -7214,6 +7558,7 @@ materia.descrizione || materia.tempoMinuti + ' minuti · ' + materia.domande.len
     function resetExam() {
       if (timerInterval) clearInterval(timerInterval);
       clearActiveExam();
+      stopExamDeviceMonitoring();
       stopPlatformTracking();
       setPlatformEntered(false);
       document.getElementById('step-result').classList.add('hidden');
