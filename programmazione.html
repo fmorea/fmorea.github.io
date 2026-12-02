@@ -24,6 +24,7 @@
       --term-blue: #60a5fa;
       --term-gray: #6b7280;
       --term-white: #e2e8f0;
+      --terminal-font: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
     body {
       margin: 0;
@@ -68,6 +69,7 @@
     .lab-grid .nano-wrap, .lab-grid .term-wrap, .lab-grid .nano-titlebar,
     .lab-grid .nano-editor-area, .lab-grid .nano-editor, .lab-grid .term-output,
     .lab-grid .term-input-row { background:#000; }
+    .lab-grid .term-input-row { border-top:0; }
     .lab-grid .nano-titlebar { color:#aaa; border-bottom:1px solid #222; }
     .lab-grid .nano-titlebar-center { color:#ddd; }
     .lab-grid .nano-gutter { display:none; }
@@ -94,7 +96,7 @@
     .nano-titlebar {
       background:var(--nano-bar);
       color:#94a3b8;
-      font-family:ui-monospace,Consolas,"Courier New",monospace;
+      font-family:var(--terminal-font);
       font-size:12px;
       padding:3px 8px;
       display:flex;
@@ -109,9 +111,10 @@
     .nano-gutter {
       background:#111827;
       color:#374151;
-      font-family:ui-monospace,Consolas,"Courier New",monospace;
+      font-family:var(--terminal-font);
       font-size:13px;
       line-height:1.55;
+      font-variant-ligatures:none;
       padding:8px 6px;
       text-align:right;
       min-width:38px;
@@ -123,9 +126,10 @@
       flex:1;
       background:var(--nano-bg);
       color:#e2e8f0;
-      font-family:ui-monospace,Consolas,"Courier New",monospace;
+      font-family:var(--terminal-font);
       font-size:13px;
       line-height:1.55;
+      font-variant-ligatures:none;
       padding:8px 10px;
       border:none;
       outline:none;
@@ -178,9 +182,9 @@
 
     /* Terminal */
     .term-wrap { background:var(--term-bg); flex:1; display:flex; flex-direction:column; min-height:0; }
-    .term-titlebar { background:#161b22; color:#6b7280; font-family:ui-monospace,Consolas,monospace; font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; gap:8px; user-select:none; }
+    .term-titlebar { background:#161b22; color:#6b7280; font-family:var(--terminal-font); font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; gap:8px; user-select:none; }
     .term-dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
-    .term-output { flex:1; overflow-y:auto; padding:10px 12px; font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:13px; line-height:1.6; color:var(--term-white); }
+    .term-output { flex:0 1 auto; min-height:0; overflow-y:auto; padding:10px 12px; font-family:var(--terminal-font); font-size:13px; line-height:1.6; font-variant-ligatures:none; color:var(--term-white); }
     .term-output::-webkit-scrollbar { width:6px; }
     .term-output::-webkit-scrollbar-track { background:#1a1a2e; }
     .term-output::-webkit-scrollbar-thumb { background:#334155; border-radius:3px; }
@@ -193,8 +197,8 @@
     .term-line.gray  { color:var(--term-gray); }
     .term-line.bold  { font-weight:700; }
     .term-input-row { display:flex; align-items:center; padding:6px 10px; border-top:1px solid #21262d; background:#0d1117; gap:6px; }
-    .term-prompt-label { font-family:ui-monospace,Consolas,monospace; font-size:13px; color:var(--term-green); white-space:nowrap; flex-shrink:0; }
-    .term-input { flex:1; background:transparent; border:none; outline:none; font-family:ui-monospace,Consolas,monospace; font-size:13px; color:var(--term-white); caret-color:var(--term-green); }
+    .term-prompt-label { font-family:var(--terminal-font); font-size:13px; color:var(--term-green); white-space:nowrap; flex-shrink:0; }
+    .term-input { flex:1; background:transparent; border:none; outline:none; font-family:var(--terminal-font); font-size:13px; font-variant-ligatures:none; color:var(--term-white); caret-color:var(--term-green); }
     .term-input::placeholder { color:#374151; }
 
     /* Controls bar */
