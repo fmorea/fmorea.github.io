@@ -32,7 +32,7 @@ Piattaforma telematica d'esame eseguibile direttamente da **GitHub Pages** (`fmo
 
 I modelli elettrici e ottici sono semplificati a scopo didattico; il bilancio ottico non assegna parametri impliciti alla rete FTTH.
 
-`assets/js/fmorea-c.js` avvia la libreria proprietaria `FMOREAC`, senza dipendenze esterne. `FMOREAC.unix.createKernel()` crea un kernel didattico JavaScript con filesystem virtuale, process table e syscall per identità, directory, file e ciclo di vita dei processi (`spawn`/`exit`/`wait`). La shell usa questo nucleo per `pwd`, `cd`, `ls`, `cat`, `touch`, `mkdir -p`, `cp -r`, `mv`, `rm -r`, `rmdir`, `head`, `tail`, `wc`, `ps` e per eseguire i programmi C. È una simulazione didattica, non il kernel Linux reale; `FMOREAC.check(source)` esegue controlli statici C, mentre parser e interprete C restano per ora in `programmazione.html` e verranno migrati in incrementi separati.
+Il TTY 2 di `programmazione.html` avvia un kernel Linux x86 reale tramite [v86](https://github.com/copy/v86), con console seriale e shell BusyBox `ash`. I file runtime e l’immagine di avvio sono in `assets/vendor/v86/`; la licenza BSD di v86 è inclusa nella stessa cartella. L’immagine Buildroot e il kernel provengono dal progetto v86 (vedi [i.copy.sh](https://i.copy.sh/buildroot-bzimage68.bin)). In questo primo incremento il TTY è reale, ma l’editor Nano e la compilazione C rimangono simulati e non condividono ancora il filesystem della VM. `assets/js/fmorea-c.js` contiene ancora il kernel didattico `FMOREAC` usato dal vecchio interprete; non è il sistema operativo del TTY Linux.
 
 ## Convenzione Nomi File Quiz (`quiz/`)
 I file nella cartella `quiz/` seguono la sintassi:

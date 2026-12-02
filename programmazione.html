@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>FMOREA · Laboratorio C con Nano e GCC</title>
+  <title>FMOREA · Laboratorio C con kernel Linux</title>
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -184,7 +184,8 @@
     .term-wrap { background:var(--term-bg); flex:1; display:flex; flex-direction:column; min-height:0; }
     .term-titlebar { background:#161b22; color:#6b7280; font-family:var(--terminal-font); font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; gap:8px; user-select:none; }
     .term-dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
-    .term-output { flex:0 1 auto; min-height:0; overflow-y:auto; padding:10px 12px; font-family:var(--terminal-font); font-size:13px; line-height:1.6; font-variant-ligatures:none; color:var(--term-white); }
+    .term-output { flex:1 1 0; min-height:0; overflow:hidden; padding:10px 12px; font-family:var(--terminal-font); font-size:13px; line-height:1.6; font-variant-ligatures:none; color:var(--term-white); white-space:pre-wrap; }
+    .linux-terminal { display:block; width:100%; height:100%; min-height:0; margin:0; padding:0; overflow:auto; background:#000; color:var(--term-white); font:inherit; line-height:inherit; white-space:pre-wrap; overflow-wrap:anywhere; }
     .term-output::-webkit-scrollbar { width:6px; }
     .term-output::-webkit-scrollbar-track { background:#1a1a2e; }
     .term-output::-webkit-scrollbar-thumb { background:#334155; border-radius:3px; }
@@ -277,8 +278,8 @@
   <main>
     <div class="page-head">
       <div>
-        <h1>Laboratorio C con GNU Nano e GCC</h1>
-        <p class="subtitle">A sinistra: <code>nano main.c</code>. A destra: <code>gcc main.c -o main</code>, poi <code>./main</code>.</p>
+        <h1>Laboratorio C · kernel Linux nel browser</h1>
+        <p class="subtitle">TTY 1: editor C. TTY 2: kernel Linux reale e shell BusyBox via WebAssembly.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnCompile" title="Ctrl+Shift+B">▶ Compila &amp; Esegui</button>
@@ -288,7 +289,7 @@
 
     <div class="info-banner">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Il compilatore è simulato: riproduce il comportamento di <strong>gcc</strong> per errori comuni di C (tipi, dichiarazioni, parentesi, ritorno main) ed esegue il programma interpretando le chiamate <code>printf / scanf / strlen / strcmp / strcpy / rand</code>. Perfetto per esercitarsi prima del lab.</span>
+      <span>Il TTY 2 avvia un kernel Linux reale in v86. In questo primo passo, editor Nano e compilazione C restano simulati e non sono ancora collegati al filesystem Linux.</span>
     </div>
 
     <!-- Template / file controls -->
@@ -380,8 +381,8 @@
         <div class="card-head">
           <h2>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#22c55e;"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            TTY 2 · Bash / GCC
-            <span class="badge badge-gcc">gcc</span>
+            TTY 2 · Linux / ash
+            <span class="badge badge-gcc">Linux / ash</span>
           </h2>
           <div style="display:flex;gap:6px;align-items:center;">
             <span id="termStatus" style="font-size:12px;color:#64748b;"></span>
@@ -396,9 +397,11 @@
               <span class="term-dot" style="background:#febc2e;"></span>
               <span class="term-dot" style="background:#28c840;"></span>
             </div>
-            <span id="termStaticPrompt" style="margin-left:8px;flex:1;text-align:center;font-size:11px;">TTY 2 · root@unix:~#</span>
+            <span id="termStaticPrompt" style="margin-left:8px;flex:1;text-align:center;font-size:11px;">TTY 2 · Linux in avvio</span>
           </div>
-          <div class="term-output" id="termOutput"></div>
+          <div class="term-output" id="termOutput">
+            <pre class="linux-terminal" id="linuxTerminal" aria-label="TTY 2 · console Linux"></pre>
+          </div>
           <div class="term-input-row" id="termInputRow" style="display:none;">
             <span class="term-prompt-label" id="termPromptLabel">Inserisci: </span>
             <input class="term-input" id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="digita e premi Invio…">
@@ -572,6 +575,7 @@ s.voto = <span class="num">8</span>;</pre>
   </main>
 
   <script src="assets/js/fmorea-c.js"></script>
+  <script src="assets/vendor/v86/libv86.js"></script>
   <script>
   'use strict';
   /* =====================================================================
@@ -1939,18 +1943,28 @@ int main() {
 
   // ── Terminal ────────────────────────────────────────────────────────────
   const termOutput = document.getElementById('termOutput');
+  const linuxTerminal = document.getElementById('linuxTerminal');
+  let linuxEmulator = null;
+  let linuxShellReady = false;
+  let shellPromptTail = '';
+  let shellPromptConfigured = false;
+  const serialDecoder = new TextDecoder();
   function shellPrompt() {
     return FMOREAC.unix.prompt(kernel.syscalls.getcwd());
   }
   function updateShellPrompt() {
-    const prompt = shellPrompt();
-    document.getElementById('termStaticPrompt').textContent = 'TTY 2 · ' + prompt;
-    document.getElementById('cmdPromptLabel').textContent = prompt + ' ';
+    document.getElementById('termStaticPrompt').textContent = 'TTY 2 · console Linux / v86';
+    document.getElementById('cmdPromptLabel').textContent = '';
   }
   updateShellPrompt();
   let termHistory = [], histIdx = -1;
 
   function termLine(text, cls) {
+    if (linuxTerminal) {
+      linuxTerminal.textContent += text + '\n';
+      linuxTerminal.scrollTop = linuxTerminal.scrollHeight;
+      return;
+    }
     const div = document.createElement('div');
     div.className = 'term-line ' + (cls || '');
     div.textContent = text;
@@ -1963,11 +1977,71 @@ int main() {
   }
 
   function termClear() {
-    termOutput.innerHTML = '';
+    if (linuxTerminal) linuxTerminal.textContent = '';
+    else termOutput.innerHTML = '';
   }
 
   function initTerm() {
     termClear();
+  }
+
+  function reportLinuxVmError(error) {
+    const message = error && error.message ? error.message : String(error);
+    console.error('Linux VM failed to start:', error);
+    document.getElementById('termStatus').textContent = 'Errore avvio Linux';
+    document.getElementById('termStatus').style.color = '#ef4444';
+    linuxTerminal.textContent += '\n[Errore avvio Linux: ' + message + ']\n';
+  }
+
+  function showLinuxSerialByte(byte) {
+    const text = serialDecoder.decode(Uint8Array.of(byte), { stream: true });
+    if (!text) return;
+    linuxTerminal.textContent += text
+      .replace(/\r/g, '')
+      .replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '');
+    linuxTerminal.scrollTop = linuxTerminal.scrollHeight;
+
+    shellPromptTail = (shellPromptTail + text).slice(-16);
+    if (!shellPromptConfigured && shellPromptTail.endsWith('~% ')) {
+      shellPromptConfigured = true;
+      linuxShellReady = true;
+      linuxEmulator.serial0_send("export PS1='root@unix:\\w# '\n");
+      document.getElementById('cmdPromptLabel').textContent = '#';
+      document.getElementById('termStatus').textContent = 'Shell Linux pronta';
+      document.getElementById('termStatus').style.color = '#22c55e';
+    }
+  }
+
+  function startLinuxVm() {
+    try {
+      if (typeof V86 !== 'function') throw new Error('Runtime v86 non caricato');
+      linuxEmulator = new V86({
+        wasm_path: 'assets/vendor/v86/v86.wasm',
+        memory_size: 64 * 1024 * 1024,
+        vga_memory_size: 2 * 1024 * 1024,
+        bios: { url: 'assets/vendor/v86/seabios.bin' },
+        vga_bios: { url: 'assets/vendor/v86/vgabios.bin' },
+        bzimage: { url: 'assets/vendor/v86/buildroot-bzimage68.bin' },
+        filesystem: {},
+        cmdline: 'tsc=reliable mitigations=off random.trust_cpu=on',
+        disable_keyboard: true,
+        autostart: true
+      });
+      linuxEmulator.add_listener('serial0-output-byte', showLinuxSerialByte);
+      linuxEmulator.add_listener('emulator-ready', () => {
+        document.getElementById('termStatus').textContent = 'Kernel Linux avviato';
+        document.getElementById('termStatus').style.color = '#22c55e';
+      });
+      linuxEmulator.add_listener('download-progress', event => {
+        if (event.total) {
+          const progress = Math.round(event.loaded / event.total * 100);
+          document.getElementById('termStatus').textContent = 'Caricamento Linux ' + progress + '%';
+        }
+      });
+      linuxEmulator.add_listener('download-error', reportLinuxVmError);
+    } catch (error) {
+      reportLinuxVmError(error);
+    }
   }
 
   // stdin queue for interactive scanf programs
@@ -2141,9 +2215,12 @@ int main() {
     cmdInput.value = '';
     cmdHistIdx = -1;
     cmdHistory.push(cmd);
-
-    termLine(shellPrompt() + ' ' + cmd, 'prompt');
-    await execCmd(cmd);
+    if (!linuxShellReady || !linuxEmulator) {
+      termLine('Linux non è ancora pronto: attendi il prompt della shell.', 'warn');
+      return;
+    }
+    if (cmd === 'clear') linuxTerminal.textContent = '';
+    linuxEmulator.serial0_send(cmd + '\n');
   });
 
   async function runKernelProcess(command, args, action) {
@@ -2488,7 +2565,10 @@ int main() {
     if (!compiledSuccessfully) { await compileAndRun(); return; }
     await compileAndRun();
   });
-  document.getElementById('btnClear').addEventListener('click', initTerm);
+  document.getElementById('btnClear').addEventListener('click', () => {
+    if (linuxEmulator) linuxEmulator.serial0_send('clear\n');
+    else initTerm();
+  });
   document.getElementById('btnNewFile').addEventListener('click', addNewFile);
 
   document.getElementById('btnDownload').addEventListener('click', () => {
@@ -2514,6 +2594,7 @@ int main() {
   newFile(firstTpl.name, firstTpl.code);
   switchFile(firstTpl.name);
   initTerm();
+  startLinuxVm();
   updateGutter();
   updatePos();
   editor.focus();
