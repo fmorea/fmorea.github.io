@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Lezione di Telecomunicazioni sulla fibra ottica, con attività guidata nel simulatore FTTH.">
-  <title>Lezione · Fibra ottica | Telecomunicazioni</title>
+  <meta name="description" content="Lezione operativa sulla fibra ottica: struttura, propagazione, dispersione, budget ottico e reti FTTH.">
+  <title>Fibra ottica · teoria e laboratorio | Telecomunicazioni</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -193,6 +193,34 @@
       background: #fff;
     }
     .visual svg { display: block; width: 100%; max-height: 270px; }
+    .photo-figure {
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .photo-figure img {
+      display: block;
+      width: 100%;
+      height: clamp(180px, 30vh, 300px);
+      object-fit: cover;
+    }
+    .photo-figure.wide img {
+      height: auto;
+      max-height: 220px;
+      object-fit: contain;
+      background: var(--slate-50);
+    }
+    .photo-figure.compact img { height: 175px; }
+    .photo-figure.exhibit img { object-position: center 72%; }
+    .photo-figure figcaption {
+      padding: 8px 11px;
+      color: var(--slate-600);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .photo-figure figcaption a { color: var(--primary); }
     .label-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .label {
       padding: 4px 8px;
@@ -244,7 +272,7 @@
     .nav-buttons .next { border-color: var(--primary); background: var(--primary); color: #fff; }
     .nav-buttons button:disabled { opacity: .45; cursor: default; }
     .progress { height: 3px; background: var(--slate-100); }
-    .progress > span { display: block; width: 16.7%; height: 100%; background: var(--primary); transition: width .2s ease; }
+    .progress > span { display: block; width: 10%; height: 100%; background: var(--primary); transition: width .2s ease; }
     dialog {
       width: min(620px, calc(100% - 28px));
       max-height: 80vh;
@@ -272,19 +300,8 @@
     .sim-result.warn { border-color: #fde68a; background: #fffbeb; color: var(--amber); }
     .sim-svg { display: block; width: 100%; border: 1px solid var(--slate-200); border-radius: 10px; background: #fff; }
     .compact-slide { padding: 15px 36px; gap: 10px; }
-    .ftth-visual { min-height: 130px; padding: 5px; }
-    .ftth-visual svg { max-height: 125px; }
-    .anatomy-visual { min-height: 180px; }
-    .anatomy-visual svg { max-height: 210px; }
-    .principle-visual { min-height: 180px; }
-    .principle-visual svg { max-height: 200px; }
-    .lesson-map, .mini-diagram, .wavelength-chart, .budget-flow { display: block; width: 100%; height: auto; }
-    .lesson-map { max-height: 104px; margin: 12px auto 4px; }
-    .mini-diagram { max-height: 98px; margin: 8px auto; }
+    .wavelength-chart { display: block; width: 100%; height: auto; }
     .wavelength-chart { max-height: 76px; margin: 6px 0; }
-    .budget-flow { max-height: 60px; margin: 8px 0 10px; }
-    .transmission-visual { min-height: 130px; padding: 5px; }
-    .transmission-visual svg { max-height: 140px; }
     .pulse-label { fill: #334155; font: 700 14px Inter, sans-serif; }
     .pulse-note { fill: #64748b; font: 12px Inter, sans-serif; }
 
@@ -341,157 +358,67 @@
   </header>
 
   <main class="presentation" id="presentation">
-    <section class="slide active" id="slide-1" data-title="Obiettivi e domanda guida">
+    <section class="slide active compact-slide" id="slide-1" data-title="Struttura della fibra">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">01 · Avvio e obiettivi · 5 min</span></div>
-          <h1>Obiettivi e domanda guida</h1>
-          <p class="subtitle">In 60 minuti collegheremo struttura della fibra, guida della luce e rete FTTH, con tre simulazioni e un’attività pratica.</p>
+          <div class="eyebrow"><span class="chip">01 · Struttura · 6 min</span></div>
+          <h1>Dentro un cavo in fibra ottica</h1>
+          <p class="subtitle">Il vetro che guida la luce è solo una piccola parte del cavo: rivestimenti, rinforzi e guaina lo proteggono durante posa e utilizzo.</p>
         </div>
         <div class="grid-2">
-          <div class="card">
-            <div class="card-title"><span class="icon">A</span>Descrivere</div>
-            <ul>
-              <li>Distinguere core, cladding e strati protettivi.</li>
-              <li>Spiegare l’angolo critico e la riflessione totale interna.</li>
-              <li>Confrontare fibre monomodali e multimodali.</li>
-            </ul>
-          </div>
-          <div class="card blue">
-            <div class="card-title"><span class="icon">B</span>Applicare</div>
-            <ul>
-              <li>Stimare le perdite di una tratta con un semplice budget ottico.</li>
-              <li>Seguire il percorso FTTH nel simulatore e riferire cosa hai verificato.</li>
-            </ul>
-          </div>
-        </div>
-        <svg class="lesson-map" viewBox="0 0 920 110" role="img" aria-label="Mappa della lezione: struttura della fibra, guida della luce, trasmissione e rete FTTH">
-          <g font-family="Inter, sans-serif" text-anchor="middle">
-            <rect x="15" y="16" width="190" height="76" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>
-            <text x="110" y="47" fill="#1e40af" font-size="15" font-weight="800">STRUTTURA</text>
-            <text x="110" y="70" fill="#475569" font-size="13">core + cladding</text>
-            <rect x="245" y="16" width="190" height="76" rx="14" fill="#fffbeb" stroke="#fde68a" stroke-width="2"/>
-            <text x="340" y="47" fill="#92400e" font-size="15" font-weight="800">GUIDA</text>
-            <text x="340" y="70" fill="#475569" font-size="13">riflessione totale</text>
-            <rect x="475" y="16" width="190" height="76" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-            <text x="570" y="47" fill="#1e293b" font-size="15" font-weight="800">TRASMISSIONE</text>
-            <text x="570" y="70" fill="#475569" font-size="13">sorgente → ricevitore</text>
-            <rect x="705" y="16" width="190" height="76" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
-            <text x="800" y="47" fill="#047857" font-size="15" font-weight="800">RETE FTTH</text>
-            <text x="800" y="70" fill="#475569" font-size="13">OLT → ONT</text>
-          </g>
-          <g fill="none" stroke="#1e40af" stroke-width="3">
-            <path d="M207 54H235M437 54H465M667 54H695"/>
-          </g>
-          <g fill="#1e40af">
-            <path d="M235 54l-8-5v10zM465 54l-8-5v10zM695 54l-8-5v10z"/>
-          </g>
-        </svg>
-      </div>
-      <div class="card gold">
-        <div class="card-title"><span class="icon">→</span>Domanda di partenza</div>
-        <p>Come fa un impulso luminoso a restare nel core e arrivare fino a un’abitazione?</p>
-        <p class="small-note">La domanda guiderà le simulazioni e il laboratorio FTTH.</p>
-      </div>
-    </section>
-
-    <section class="slide compact-slide" id="slide-2" data-title="Anatomia della fibra">
-      <div>
-        <div class="slide-head">
-          <div class="eyebrow"><span class="chip">02 · Struttura · 5 min</span></div>
-          <h1>Anatomia: core, cladding e protezioni</h1>
-          <p class="subtitle">La fibra ottica è una guida d’onda cilindrica. Per capire come trasporta il segnale bisogna distinguere il confine ottico dagli strati che proteggono il vetro.</p>
-        </div>
-        <div class="grid-2">
-          <div class="visual anatomy-visual">
-            <svg viewBox="0 0 560 280" role="img" aria-labelledby="fiberCrossTitle fiberCrossDesc">
-              <title id="fiberCrossTitle">Sezione trasversale di un cavo in fibra ottica</title>
-              <desc id="fiberCrossDesc">Strati concentrici: core, cladding, coating, buffer o elementi di rinforzo e guaina esterna.</desc>
-              <circle cx="160" cy="140" r="115" fill="#334155"/>
-              <circle cx="160" cy="140" r="92" fill="#f97316"/>
-              <circle cx="160" cy="140" r="66" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
-              <circle cx="160" cy="140" r="28" fill="#2563eb"/>
-              <circle cx="160" cy="140" r="5" fill="#fff"/>
-              <g fill="none" stroke="#475569" stroke-width="1.5">
-                <path d="M183 138H350L377 62H408"/>
-                <path d="M211 106H350L377 104H408"/>
-                <path d="M224 143H350L377 146H408"/>
-                <path d="M219 177H350L377 188H408"/>
-                <path d="M199 215H350L377 232H408"/>
-              </g>
-              <g font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#1e293b">
-                <text x="417" y="67">Core / nucleo</text>
-                <text x="417" y="109">Cladding / mantello</text>
-                <text x="417" y="151">Coating primario</text>
-                <text x="417" y="193">Buffer / rinforzi</text>
-                <text x="417" y="237">Guaina del cavo</text>
-              </g>
-              <text x="160" y="270" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Sezione schematica · non in scala</text>
-              <text x="94" y="146" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="white">core</text>
-            </svg>
-          </div>
+          <figure class="photo-figure wide">
+            <img src="assets/images/fibra/cavo-fibra-aperto.jpg" alt="Cavo ottico reale aperto: si vedono la guaina, i sottogruppi interni e le fibre colorate">
+            <figcaption>Cavo reale aperto: sottounità e fibre sono visibili, ma core e cladding sono troppo piccoli per essere distinti in questa fotografia. Foto <a href="https://commons.wikimedia.org/wiki/File:Optical_fiber_cable-01ASD.jpg" target="_blank" rel="noopener">Asurnipal</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; immagine ridimensionata.</figcaption>
+          </figure>
           <div class="card">
             <div class="card-title"><span class="icon">◎</span>Strati e funzioni</div>
             <ul>
-              <li><b>Core (nucleo):</b> regione centrale di vetro, nella quale si propaga il campo ottico guidato.</li>
-              <li><b>Cladding (mantello ottico):</b> vetro che circonda il core. Il suo indice è leggermente più basso e la sua interfaccia con il core contribuisce al confinamento della luce.</li>
-              <li><b>Coating primario:</b> strato polimerico aderente al vetro; lo protegge da umidità, contaminazione e microcurvature. Non è il cladding.</li>
-              <li><b>Buffer, rinforzi e guaina:</b> strati meccanici che rendono il cavo installabile e resistente a trazione, schiacciamento e ambiente.</li>
+              <li><b>Core (nucleo):</b> vetro centrale in cui si propaga il modo ottico. In una fibra monomodale per telecomunicazioni il diametro è tipicamente circa 8–10 µm.</li>
+              <li><b>Cladding (mantello ottico):</b> vetro che circonda il core. Ha indice di rifrazione leggermente inferiore e, insieme al core, forma la guida ottica.</li>
+              <li><b>Coating:</b> rivestimento polimerico direttamente sul vetro. Riduce i danni da umidità, contaminazione e microcurvature; non è il cladding.</li>
+              <li><b>Buffer, rinforzi e guaina:</b> strati meccanici che proteggono da trazione, schiacciamento e ambiente. La guaina non guida la luce.</li>
             </ul>
-            <p>Core e cladding sono spesso a base di silice; una piccola differenza di composizione determina la differenza di indice. Le fibre commerciali sono poi ricoperte e inserite nel cavo.</p>
-            <p class="small-note">Valori indicativi: vetro core+cladding Ø 125 µm, coating primario fino a circa 250 µm; buffer e guaina dipendono dalla costruzione.</p>
+            <p>Core e cladding sono vetri a base di silice con composizioni diverse. La differenza di composizione stabilisce i rispettivi indici n₁ e n₂; i rivestimenti successivi hanno invece funzione soprattutto protettiva.</p>
+            <p class="small-note">Ordini di grandezza: core monomodale 8–10 µm; diametro esterno del cladding circa 125 µm; coating primario circa 250 µm. Il cavo in foto contiene più fibre e non è in scala rispetto al singolo core.</p>
           </div>
         </div>
       </div>
       <div class="card blue">
-        <div class="card-title"><span class="icon">→</span>Idea da ricordare</div>
-        <p><b>Core + cladding guidano la luce.</b> Il coating e la guaina, invece, proteggono il vetro: togliere o danneggiare questi strati non migliora la trasmissione, ma può causare guasti.</p>
+        <div class="card-title"><span class="icon">→</span>Conseguenza pratica</div>
+        <p><b>La guida ottica è core + cladding.</b> Il coating e la guaina proteggono questa guida: pieghe strette, trazione o contaminazione delle superfici possono aumentare le perdite o interrompere il collegamento.</p>
       </div>
     </section>
 
-    <section class="slide compact-slide" id="slide-3" data-title="La luce nella fibra">
+    <section class="slide compact-slide" id="slide-2" data-title="La luce nella fibra">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">03 · Principio fisico · 4 min</span></div>
+          <div class="eyebrow"><span class="chip">02 · Principio fisico · 6 min</span></div>
           <h1>Come viene guidata la luce</h1>
           <p class="subtitle">La luce rallenta quando entra in un materiale. La rifrazione e la riflessione all’interfaccia dipendono dall’indice dei due mezzi e dall’angolo con cui arriva il raggio.</p>
         </div>
         <div class="grid-2">
-          <div class="visual principle-visual">
-            <svg viewBox="0 0 620 230" role="img" aria-label="Raggio riflesso nel core e normale all'interfaccia">
-              <rect x="18" y="18" width="584" height="194" rx="12" fill="#eff6ff"/>
-              <rect x="18" y="82" width="584" height="82" fill="#1e3a8a"/>
-              <text x="32" y="55" fill="#475569" font-size="14">cladding · n₂</text>
-              <text x="32" y="128" fill="white" font-size="14">core · n₁ &gt; n₂</text>
-              <text x="32" y="198" fill="#475569" font-size="14">cladding · n₂</text>
-              <path d="M75 145L270 129L465 145" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
-              <path d="M270 129V190" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>
-              <path d="M270 164A35 35 0 0 1 235 126" fill="none" stroke="#fff" stroke-width="2"/>
-              <text x="226" y="170" fill="white" font-family="JetBrains Mono" font-size="14">θᵢ</text>
-              <text x="280" y="150" fill="white" font-family="Inter" font-size="12">normale</text>
-            </svg>
+          <div class="card">
+            <div class="card-title"><span class="icon">n</span>Indice di rifrazione</div>
+            <p>L’indice confronta la velocità della luce nel vuoto con quella nel materiale:</p>
+            <div class="formula">n = c₀ / v</div>
+            <p><b>n</b> è adimensionale, <b>c₀</b> è la velocità della luce nel vuoto (circa 3,00 × 10<sup>8</sup> m/s) e <b>v</b> è la velocità di fase nel mezzo. Un indice maggiore corrisponde a una velocità minore.</p>
+            <p><b>Esempio:</b> con n = 1,468, v = c₀/n ≈ 2,04 × 10<sup>8</sup> m/s. La luce nel vetro viaggia più lentamente che nel vuoto.</p>
           </div>
           <div class="card">
-            <div class="card-title"><span class="icon">∠</span>Legge di Snell</div>
-            <p>L’indice di rifrazione misura quanto la fase dell’onda rallenta nel mezzo rispetto al vuoto:</p>
-            <div class="formula">n = c₀ / v</div>
-            <p>Quando un raggio passa tra due mezzi, la legge di Snell lega gli angoli d’incidenza e rifrazione:</p>
+            <div class="card-title"><span class="icon">∠</span>Rifrazione all’interfaccia</div>
             <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
-            <p>Gli angoli θ si misurano dalla <b>normale</b> alla superficie: è il riferimento da usare nella legge di Snell. Indice del core e del cladding determinano se la luce viene rifratta o riflessa.</p>
-            <p>In fibra la teoria completa descrive modi elettromagnetici, non raggi isolati; il disegno a zig-zag è un modello intuitivo per visualizzare il confinamento.</p>
+            <p><b>n₁</b> e <b>n₂</b> sono gli indici dei due mezzi; <b>θ₁</b> è l’angolo del raggio incidente e <b>θ₂</b> quello rifratto. Entrambi si misurano dalla <b>normale</b>, la linea perpendicolare alla superficie, non dalla superficie stessa.</p>
+            <p>Quando la luce passa dal core al cladding, n₁ &gt; n₂: aumentando θ₁, il raggio rifratto si avvicina alla superficie. Alla soglia θ₂ = 90°; oltre quella soglia non esiste un raggio rifratto propagante e si ha riflessione totale interna.</p>
+            <p class="small-note">La legge descrive la rifrazione all’interfaccia. La fibra reale si analizza in termini di modi elettromagnetici; il modello a raggi aiuta a capire la condizione di confinamento.</p>
           </div>
         </div>
       </div>
-      <div class="card gold">
-        <div class="card-title"><span class="icon">?</span>Controllo rapido</div>
-        <p>Se il raggio viaggia dal cladding verso il core, si può avere riflessione totale all’interfaccia? Motiva con gli indici.</p>
-      </div>
     </section>
 
-    <section class="slide compact-slide" id="slide-4" data-title="Riflessione totale interna">
+    <section class="slide compact-slide" id="slide-3" data-title="Riflessione totale interna">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">04 · Esperimento · 7 min</span><span class="chip green">Simulazione 1</span></div>
+          <div class="eyebrow"><span class="chip">03 · Esperimento · 7 min</span><span class="chip green">Simulazione 1</span></div>
           <h1>Quando resta confinata la luce?</h1>
           <p class="subtitle">Varia gli indici e l’angolo d’incidenza: osserva il passaggio dalla rifrazione alla riflessione totale interna.</p>
         </div>
@@ -499,10 +426,11 @@
           <div class="card">
             <div class="card-title"><span class="icon">∠</span>Legge di Snell</div>
             <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
-            <p>Angoli rispetto alla normale. Dalla luce che passa dal core al cladding, con n₁ &gt; n₂:</p>
+            <p>La riflessione totale è possibile solo passando dal mezzo con indice maggiore a quello con indice minore, qui dal core al cladding.</p>
             <div class="formula">θ<sub>c</sub> = arcsin(n₂ / n₁)</div>
-            <p>Ponendo θ₂ = 90° nella legge di Snell, il raggio rifratto corre lungo l’interfaccia e si ricava θ<sub>c</sub> = arcsin(n₂ / n₁). La riflessione totale avviene dal mezzo a indice maggiore al minore, per θ<sub>i</sub> &gt; θ<sub>c</sub>; nel modello ideale θ<sub>r</sub> = θ<sub>i</sub>.</p>
-            <p class="small-note">Con i valori iniziali la soglia è circa 84,8°: prova 82° e 87°. Angoli misurati dalla normale.</p>
+            <p><b>θ<sub>c</sub></b> è l’angolo critico, <b>n₁</b> l’indice del core e <b>n₂</b> quello del cladding. La funzione arcsin restituisce l’angolo il cui seno vale n₂/n₁. La formula si ottiene dalla legge di Snell ponendo θ₂ = 90°.</p>
+            <p>Se l’angolo d’incidenza <b>θᵢ è minore</b> di θ<sub>c</sub>, una parte della luce entra nel cladding; se <b>θᵢ è maggiore</b>, nel modello ideale la luce resta nel core e l’angolo riflesso è uguale a quello incidente. Gli angoli sono sempre misurati dalla normale.</p>
+            <p><b>Controllo numerico:</b> con n₁ = 1,468 e n₂ = 1,462, θ<sub>c</sub> = arcsin(1,462/1,468) ≈ 84,8°. A 82° c’è rifrazione; a 87° riflessione totale. La simulazione aggiorna il risultato mentre sposti i cursori.</p>
           </div>
           <div class="sim-widget" aria-label="Simulazione della riflessione totale interna">
             <h2>Simulazione 1 · guida della luce</h2>
@@ -527,15 +455,15 @@
         </div>
       </div>
       <div class="card gold">
-        <div class="card-title"><span class="icon">!</span>Domanda per la classe</div>
-        <p>Con n₁ = 1,468 e n₂ = 1,462, θ<sub>c</sub> ≈ 84,8°. A 82° il raggio si rifrange nel cladding; a 87° si ha riflessione totale nel modello.</p>
+        <div class="card-title"><span class="icon">!</span>Leggi il modello</div>
+        <p>Il raggio giallo e la traiettoria sono una <b>simulazione</b>, non una fotografia né la forma reale del campo nella fibra. Prova prima 82°, poi 87° e confronta il comportamento con il valore calcolato di θ<sub>c</sub>.</p>
       </div>
     </section>
 
-    <section class="slide compact-slide" id="slide-5" data-title="Fibra monomodale">
+    <section class="slide compact-slide" id="slide-4" data-title="Fibra monomodale">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">05 · Tipi di fibra · 3 min</span></div>
+          <div class="eyebrow"><span class="chip">04 · Tipi di fibra · 5 min</span></div>
           <h1>La fibra monomodale · SM</h1>
           <p class="subtitle">Un core sufficientemente piccolo consente la propagazione del solo modo spaziale fondamentale, alle lunghezze d’onda previste per quella fibra.</p>
         </div>
@@ -547,20 +475,7 @@
           </div>
           <div class="card">
             <div class="card-title"><span class="icon">1</span>Un modo</div>
-            <svg class="mini-diagram" viewBox="0 0 320 110" role="img" aria-labelledby="smProfileTitle smProfileDesc">
-              <title id="smProfileTitle">Profilo qualitativo del modo fondamentale</title>
-              <desc id="smProfileDesc">Il campo ottico è concentrato al centro del core e si attenua nel cladding; il disegno non è in scala.</desc>
-              <rect x="28" y="17" width="264" height="65" rx="7" fill="#eff6ff"/>
-              <rect x="116" y="17" width="88" height="65" fill="#dbeafe"/>
-              <path d="M116 17V82M204 17V82" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <path d="M42 77C81 77 99 70 119 52C137 36 148 28 160 28S183 36 201 52C221 70 239 77 278 77V82H42Z" fill="#93c5fd" opacity=".8"/>
-              <path d="M42 77C81 77 99 70 119 52C137 36 148 28 160 28S183 36 201 52C221 70 239 77 278 77" fill="none" stroke="#1e40af" stroke-width="3"/>
-              <g fill="#475569" font-family="Inter, sans-serif" font-size="10" text-anchor="middle">
-                <text x="69" y="12">cladding</text><text x="160" y="12">core</text><text x="251" y="12">cladding</text>
-                <text x="160" y="101">campo fondamentale · schema non in scala</text>
-              </g>
-            </svg>
-            <p>Un solo profilo spaziale fondamentale: non si sommano modi con tempi di arrivo diversi, quindi manca la dispersione modale.</p>
+            <p>Il modo è una distribuzione del campo elettromagnetico nella sezione della fibra, non un singolo raggio. In una monomodale si propaga il solo modo fondamentale: non si accumulano ritardi dovuti a percorsi modali diversi.</p>
           </div>
           <div class="card">
             <div class="card-title"><span class="icon">↔</span>Impiego</div>
@@ -572,14 +487,15 @@
         <div class="card-title"><span class="icon">≠</span>Attenzione</div>
         <p>“Monomodale” non significa “senza dispersione”. Restano, per esempio, la dispersione cromatica (diverse componenti spettrali viaggiano con velocità di gruppo diverse) e la dispersione di polarizzazione: diventano importanti su collegamenti lunghi o ad alta velocità.</p>
         <div class="formula">V = (2πa / λ) · NA &nbsp; ; &nbsp; V &lt; 2,405 → monomodale (fibra step-index)</div>
-        <p class="small-note">a è il raggio del core e λ la lunghezza d’onda. Per una fibra step-index in aria, NA ≈ √(n₁² − n₂²). La condizione mostra perché conta anche il rapporto fra dimensioni, apertura numerica e lunghezza d’onda.</p>
+        <p><b>V</b> è la frequenza normalizzata, <b>a</b> il raggio del core, <b>λ</b> la lunghezza d’onda nel vuoto e <b>NA</b> l’apertura numerica, che descrive quanto la fibra accetta raggi in ingresso. Per una fibra step-index in aria, NA ≈ √(n₁² − n₂²).</p>
+        <p class="small-note"><b>Esempio:</b> a = 4,5 µm, λ = 1,31 µm e NA = 0,10 danno V ≈ 2,16, sotto la soglia 2,405. È il criterio di cutoff del modello step-index: non si deduce il comportamento reale dal solo diametro nominale del cavo.</p>
       </div>
     </section>
 
-    <section class="slide compact-slide" id="slide-6" data-title="Fibra multimodale e dispersione">
+    <section class="slide compact-slide" id="slide-5" data-title="Fibra multimodale e dispersione">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">06 · Tipi di fibra · 5 min</span><span class="chip green">Simulazione 2</span></div>
+          <div class="eyebrow"><span class="chip">05 · Tipi di fibra · 7 min</span><span class="chip green">Simulazione 2</span></div>
           <h1>Multimodale e allargamento dell’impulso</h1>
           <p class="subtitle">Nel core multimodale possono propagarsi più modi. Poiché seguono percorsi differenti, una parte della potenza arriva prima e una parte dopo: l’impulso si allarga.</p>
         </div>
@@ -588,13 +504,15 @@
             <div class="card-title"><span class="icon">≋</span>Multimodale e dispersione</div>
             <p>La MM ha un core tipico di 50 o 62,5 µm (cladding ≈ 125 µm); la SM ha un core di circa 8–10 µm e guida un solo modo. Nella MM, i modi seguono percorsi ottici differenti: i più lenti arrivano dopo quelli più veloci e l’impulso si allarga.</p>
             <div class="formula">Δt<sub>mod</sub> = t<sub>max</sub> − t<sub>min</sub></div>
-            <p>Per una fibra step-index con piccola differenza relativa Δ, la dispersione modale per unità di lunghezza si stima con:</p>
+            <p>Δt<sub>mod</sub> è l’allargamento temporale: <b>t<sub>max</sub></b> è il tempo di arrivo del modo più lento e <b>t<sub>min</sub></b> quello del più veloce. Più la distanza aumenta, più i ritardi possono separare i modi.</p>
+            <p>Per una fibra step-index con piccola differenza relativa di indice, la stima per unità di lunghezza è:</p>
             <div class="formula">Δt<sub>mod</sub> / L ≈ n₁Δ / c₀, &nbsp; Δ = (n₁ − n₂) / n₁</div>
-            <p class="small-note">La dispersione limita il prodotto distanza-banda e può sovrapporre impulsi. Il profilo graded-index riduce i ritardi modali, senza annullare ogni dispersione. La SM elimina quella modale, non quella cromatica.</p>
+            <p>Qui <b>L</b> è la lunghezza, <b>n₁</b> l’indice del core, <b>n₂</b> quello del cladding e <b>c₀</b> la velocità della luce nel vuoto. Δ è la differenza relativa d’indice. Il simbolo ≈ indica un’approssimazione, non una misura universale per ogni cavo.</p>
+            <p><b>Esempio:</b> n₁ = 1,48 e n₂ = 1,46 danno Δ ≈ 0,0135 e circa 66,7 ns/km nel modello. Su 2 km l’allargamento stimato è circa 133 ns. La dispersione limita il prodotto distanza-banda e può sovrapporre impulsi; il graded-index riduce i ritardi, mentre la monomodale elimina la dispersione modale ma non quella cromatica.</p>
           </div>
           <div class="sim-widget">
             <h2>Simulazione 2 · allargamento dell’impulso</h2>
-            <p>Varia la distanza e confronta l’uscita SM e MM. L’allargamento è qualitativo, non è un valore in nanosecondi di una fibra commerciale.</p>
+            <p>Varia la distanza: il rettangolo MM si allarga più di quello SM per rendere visibile il ritardo fra modi. La larghezza è qualitativa e non rappresenta una misura in nanosecondi di una fibra commerciale.</p>
             <svg class="sim-svg" viewBox="0 0 640 150" role="img" aria-label="Confronto qualitativo fra impulso in fibra monomodale e multimodale">
               <text x="20" y="46" class="pulse-label">SM</text>
               <text x="20" y="101" class="pulse-label">MM</text>
@@ -615,32 +533,22 @@
       </div>
     </section>
 
-    <section class="slide compact-slide" id="slide-7" data-title="Sorgenti e lunghezze d'onda">
+    <section class="slide compact-slide" id="slide-6" data-title="Sorgenti e lunghezze d'onda">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">07 · Trasmissione · 4 min</span></div>
+          <div class="eyebrow"><span class="chip">06 · Trasmissione · 5 min</span></div>
           <h1>Dal dato elettrico alla luce (e ritorno)</h1>
-          <p class="subtitle">La comunicazione in fibra converte i bit in variazioni della luce e poi nuovamente in un segnale elettrico. La lunghezza d’onda influenza attenuazione, dispersione e compatibilità dei componenti.</p>
+          <p class="subtitle">Il trasmettitore codifica i dati nella potenza luminosa; il ricevitore rileva la luce e la riconverte in corrente. Fibra e apparati devono essere compatibili per lunghezza d’onda e tipo di fibra.</p>
         </div>
-        <div class="visual transmission-visual">
-          <svg viewBox="0 0 920 180" role="img" aria-label="Trasmettitore ottico, fibra e fotorivelatore">
-            <defs>
-              <marker id="signalArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1e40af"/></marker>
-            </defs>
-            <g font-family="Inter, sans-serif" text-anchor="middle">
-              <g transform="translate(95 34)"><rect width="190" height="88" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/><text x="95" y="35" fill="#1e40af" font-size="16" font-weight="800">Trasmettitore</text><text x="95" y="61" fill="#475569" font-size="13">laser / VCSEL</text></g>
-              <g transform="translate(365 34)"><rect width="190" height="88" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="95" y="35" fill="#1e293b" font-size="16" font-weight="800">Fibra ottica</text><text x="95" y="61" fill="#475569" font-size="13">impulsi luminosi</text></g>
-              <g transform="translate(635 34)"><rect width="190" height="88" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/><text x="95" y="35" fill="#047857" font-size="16" font-weight="800">Ricevitore</text><text x="95" y="61" fill="#475569" font-size="13">fotodiodo PIN / APD</text></g>
-            </g>
-            <path d="M285 78H355M555 78H625" stroke="#1e40af" stroke-width="4" marker-end="url(#signalArrow)"/>
-            <text x="460" y="155" text-anchor="middle" fill="#64748b" font-family="Inter" font-size="12">driver → modulazione ottica → rilevazione e conversione elettrica</text>
-          </svg>
-        </div>
+        <figure class="photo-figure">
+          <img src="assets/images/fibra/patch-cord-sc-apc.jpg" alt="Bretella ottica bianca con connettori SC-APC verdi alle due estremità">
+          <figcaption>Bretella SC-APC reale usata per collegare una linea GPON all’ONT. La lucidatura angolata APC riduce la luce riflessa verso la sorgente. Foto <a href="https://commons.wikimedia.org/wiki/File:SC-APC_fiber_optic_cable.jpg" target="_blank" rel="noopener">Alexceltare2</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; ridimensionata.</figcaption>
+        </figure>
       </div>
       <div class="grid-3">
         <div class="card">
           <div class="card-title"><span class="icon">λ</span>Finestre d’uso</div>
-          <p>Le lunghezze d’onda dipendono dal tipo di fibra e dallo standard di trasmissione.</p>
+          <p>Le lunghezze d’onda sono specificate dallo standard e dagli apparati alle due estremità. I numeri seguenti sono frequenti, non universali.</p>
           <svg class="wavelength-chart" viewBox="0 0 360 100" role="img" aria-label="Finestre ottiche indicative: 850 nanometri per multimodale, 1310 e 1490 per GPON, 1550 per monomodale">
             <path d="M28 48H332" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
             <g font-family="Inter, sans-serif" text-anchor="middle">
@@ -655,19 +563,20 @@
         </div>
         <div class="card blue">
           <div class="card-title"><span class="icon">↗</span>Un esempio FTTH</div>
-          <p>In una rete GPON tipica il downstream usa circa 1490 nm e l’upstream circa 1310 nm. Il piano delle lunghezze d’onda cambia con lo standard e con la generazione PON.</p>
+          <p>In GPON, tipicamente il downstream usa circa 1490 nm e l’upstream circa 1310 nm: direzioni diverse possono coesistere sulla stessa fibra. Altre generazioni PON adottano piani diversi. Gli 850 nm sono comuni su multimodale per collegamenti più brevi; i 1550 nm possono essere usati per servizi o architetture specifiche.</p>
         </div>
         <div class="card">
           <div class="card-title"><span class="icon">✓</span>Compatibilità</div>
-          <p>Il trasmettitore modula la potenza ottica; il fotodiodo PIN o APD assorbe i fotoni e genera una corrente. Trasmettitore, fibra, splitter e ricevitore devono essere compatibili.</p>
+          <p>Un laser o VCSEL converte il segnale elettrico in variazioni ottiche. Il fotodiodo PIN o APD assorbe i fotoni e genera una corrente, poi amplificata e interpretata dall’elettronica ricevente.</p>
+          <p>Una sorgente per multimodale non è automaticamente adatta a una monomodale: oltre alla lunghezza d’onda contano diametro del core, connettori, potenza trasmessa e sensibilità del ricevitore.</p>
         </div>
       </div>
     </section>
 
-    <section class="slide compact-slide" id="slide-8" data-title="Attenuazione e budget ottico">
+    <section class="slide compact-slide" id="slide-7" data-title="Attenuazione e budget ottico">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">08 · Prestazioni · 10 min</span><span class="chip green">Simulazione 3</span></div>
+          <div class="eyebrow"><span class="chip">07 · Prestazioni · 12 min</span><span class="chip green">Simulazione 3</span></div>
           <h1>Costruisci un budget ottico</h1>
           <p class="subtitle">Modifica i parametri della tratta e osserva come cambiano le perdite e la potenza stimata in ricezione.</p>
         </div>
@@ -675,38 +584,22 @@
           <div class="card">
             <div class="card-title"><span class="icon">dB</span>Somma delle perdite</div>
             <div class="formula">P<sub>RX</sub> = P<sub>TX</sub> − L<sub>fibra</sub> − L<sub>componenti</sub> − margine</div>
-            <p>Il bilancio ottico confronta la potenza lanciata con quella richiesta al ricevitore. La potenza assoluta si esprime in dBm; le differenze e perdite in dB.</p>
+            <p><b>P<sub>TX</sub></b> è la potenza lanciata e <b>P<sub>RX</sub></b> quella stimata al ricevitore. Sottrai la perdita della fibra, quella di connettori/giunzioni/splitter e il margine di progetto. Le potenze assolute sono in dBm; perdite e margine in dB.</p>
             <div class="formula">P[dBm] = 10 log₁₀(P[mW] / 1 mW)</div>
-            <p>Lo zero dBm corrisponde a 1 mW. Una perdita di 3 dB dimezza circa la potenza; il bilancio si calcola sottraendo le perdite.</p>
+            <p>Questa conversione esprime una potenza rispetto al riferimento di 1 mW: 1 mW = 0 dBm, 2 mW ≈ +3 dBm e 0,5 mW ≈ −3 dBm. <b>dB</b> indica invece un rapporto fra potenze, quindi una perdita di 3 dB dimezza circa la potenza.</p>
             <div class="formula">α = (10 / L) log₁₀(P<sub>TX</sub> / P<sub>RX</sub>) &nbsp; ; &nbsp; L<sub>fibra</sub> = αL</div>
+            <p><b>α</b> è l’attenuazione in dB/km, <b>L</b> la distanza in km e P<sub>TX</sub>/P<sub>RX</sub> il rapporto delle potenze misurate ai capi della sola fibra. Nel rapporto si usano potenze lineari nella stessa unità, per esempio mW; se i livelli sono già in dBm, si usa α = (P<sub>TX</sub> − P<sub>RX</sub>)/L, senza applicare di nuovo il logaritmo.</p>
             <div class="formula">L<sub>split</sub> ≈ 10 log₁₀(N) + L<sub>eccesso</sub></div>
-            <p>Con L in km, α si esprime in dB/km e L<sub>fibra</sub> in dB. Uno splitter ideale 1:N divide la potenza fra N uscite: raddoppiare N aggiunge circa 3 dB.</p>
-            <p class="small-note">Connettori, giunzioni, pieghe e componenti reali aggiungono perdite; il margine copre variazioni e invecchiamento. Prova a raddoppiare la distanza e passare da 1:8 a 1:32: quale variazione pesa di più?</p>
+            <p><b>N</b> è il numero di uscite; L<sub>eccesso</sub> rappresenta le perdite reali oltre alla divisione ideale. Per 1:8, 10 log₁₀(8) ≈ 9,03 dB: con 1 dB di eccesso la stima è 10,03 dB. Passare da 1:8 a 1:16 aggiunge circa 3 dB.</p>
+            <p class="small-note">Connettori, giunzioni, pieghe e componenti reali aggiungono perdite; il margine copre variazioni e invecchiamento. Le costanti usate dal calcolatore sono ipotesi didattiche, non specifiche di un operatore.</p>
           </div>
           <div class="sim-widget" aria-label="Calcolatore didattico del budget ottico">
             <h2>Calcolatore didattico</h2>
             <p>Scenario modificabile; non sostituisce le specifiche dell’apparato o il collaudo.</p>
-            <svg class="budget-flow" viewBox="0 0 570 85" role="img" aria-label="Schema del budget: potenza trasmessa meno perdite in fibra, componenti e margine produce la potenza ricevuta">
-              <g font-family="Inter, sans-serif" text-anchor="middle">
-                <rect x="10" y="34" width="100" height="34" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>
-                <text x="60" y="56" fill="#1e40af" font-size="13" font-weight="800">P_TX</text>
-                <rect x="160" y="34" width="100" height="34" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-                <text x="210" y="56" fill="#1e293b" font-size="12" font-weight="700">Fibra</text>
-                <rect x="310" y="34" width="110" height="34" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="2"/>
-                <text x="365" y="56" fill="#92400e" font-size="12" font-weight="700">Componenti</text>
-                <rect x="460" y="34" width="100" height="34" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
-                <text x="510" y="56" fill="#047857" font-size="13" font-weight="800">P_RX</text>
-                <text x="135" y="20" fill="#475569" font-size="10">− αL</text>
-                <text x="285" y="20" fill="#475569" font-size="10">− L_componenti</text>
-                <text x="440" y="20" fill="#475569" font-size="10">− margine</text>
-              </g>
-              <g fill="none" stroke="#1e40af" stroke-width="2">
-                <path d="M112 51H151M262 51H301M422 51H451"/>
-              </g>
-              <g fill="#1e40af">
-                <path d="M151 51l-7-4v8zM301 51l-7-4v8zM451 51l-7-4v8z"/>
-              </g>
-            </svg>
+            <figure class="photo-figure compact">
+              <img src="assets/images/fibra/cassetti-fibra.jpg" alt="Cassetti di distribuzione con fasci di fibra ottica instradati">
+              <figcaption>Cassetti reali e fibre instradate in un apparato Fujikura. Foto <a href="https://commons.wikimedia.org/wiki/File:Fujikura_optic_fiber_at_Science_Museum.jpg" target="_blank" rel="noopener">Syced</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>.</figcaption>
+            </figure>
             <div class="slider-list">
               <label class="slider-row" for="linkLength"><span>Lunghezza</span><input id="linkLength" type="range" min="0" max="20" step="0.5" value="5"><output id="linkLengthValue">5,0 km</output></label>
               <label class="slider-row" for="linkAttenuation"><span>Attenuazione</span><input id="linkAttenuation" type="range" min="0.18" max="0.40" step="0.01" value="0.20"><output id="linkAttenuationValue">0,20</output></label>
@@ -715,58 +608,44 @@
               <label class="slider-row" for="splitRatio"><span>Splitter 1:N</span><input id="splitRatio" type="range" min="1" max="64" step="1" value="8"><output id="splitRatioValue">1:8</output></label>
             </div>
             <div class="sim-result" id="budgetResult" aria-live="polite"></div>
-            <p class="small-note">Esempio: fibra 1,00 dB + connettori 0,60 dB + giunzioni 0,40 dB + splitter 1:8 (10,03 dB). Con TX=+3 dBm e margine=3 dB, RX ≈ −12,03 dBm. Valori illustrativi.</p>
+            <p class="small-note">Esempio completo: 5 km × 0,20 dB/km = 1,00 dB; connettori = 0,60 dB; giunzioni = 0,40 dB; splitter 1:8 = 10,03 dB. Totale con margine di 3 dB = 15,03 dB; con TX = +3 dBm, RX ≈ −12,03 dBm.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="slide compact-slide" id="slide-9" data-title="Architettura FTTH">
+    <section class="slide compact-slide" id="slide-8" data-title="Architettura FTTH">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">09 · Applicazione · 4 min</span><span class="chip green">FTTH</span></div>
+          <div class="eyebrow"><span class="chip">08 · Applicazione · 6 min</span><span class="chip green">FTTH</span></div>
           <h1>Dalla centrale fino all’abitazione</h1>
-          <p class="subtitle">FTTH (Fiber To The Home) porta la fibra fino all’abitazione. Un apparato OLT in centrale comunica con le ONT/ONU degli utenti attraverso una rete ottica passiva.</p>
+          <p class="subtitle">FTTH (Fiber To The Home) porta la fibra fino all’abitazione. Nelle reti PON più utenti condividono una tratta ottica e uno splitter passivo.</p>
         </div>
-        <div class="visual ftth-visual">
-          <svg viewBox="0 0 920 180" role="img" aria-labelledby="ftthTitle ftthDesc">
-            <title id="ftthTitle">Percorso semplificato di una rete FTTH</title>
-            <desc id="ftthDesc">Percorso dal terminale di linea ottica attraverso la distribuzione, uno splitter passivo e il punto di terminazione fino a ONT e router.</desc>
-            <defs>
-              <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1e40af"/></marker>
-            </defs>
-            <path d="M135 83H250M365 83H480M595 83H710M825 83H876" fill="none" stroke="#1e40af" stroke-width="4" marker-end="url(#arrowHead)"/>
-            <g font-family="Inter, sans-serif" text-anchor="middle">
-              <g transform="translate(78 39)"><rect width="114" height="88" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/><text x="57" y="35" fill="#1e40af" font-size="17" font-weight="800">OLT</text><text x="57" y="60" fill="#475569" font-size="12">centrale</text></g>
-              <g transform="translate(250 39)"><rect width="115" height="88" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="57" y="34" fill="#1e293b" font-size="15" font-weight="800">Distribuzione</text><text x="57" y="59" fill="#475569" font-size="12">cavi · giunzioni</text></g>
-              <g transform="translate(480 39)"><rect width="115" height="88" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="2"/><text x="57" y="34" fill="#92400e" font-size="15" font-weight="800">Splitter</text><text x="57" y="59" fill="#475569" font-size="12">passivo · 1:N</text></g>
-              <g transform="translate(710 39)"><rect width="115" height="88" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="57" y="34" fill="#1e293b" font-size="15" font-weight="800">PTE · drop</text><text x="57" y="59" fill="#475569" font-size="12">verso l’utente</text></g>
-            </g>
-            <text x="876" y="75" fill="#047857" font-family="Inter" font-size="13" font-weight="800">ONT</text>
-            <text x="876" y="96" fill="#475569" font-family="Inter" font-size="11">→ router</text>
-            <text x="460" y="160" text-anchor="middle" fill="#64748b" font-family="Inter" font-size="12">Schema funzionale semplificato: topologia e nomi dei punti di rete possono variare.</text>
-          </svg>
-        </div>
+        <figure class="photo-figure exhibit">
+          <img src="assets/images/fibra/elementi-rete-ftth.jpg" alt="Esposizione fotografica di una cassetta ottica, uno splitter e un terminale di accesso per fibra">
+          <figcaption>Componenti reali in esposizione: cassetta, splitter ottico e terminale di accesso. Foto <a href="https://commons.wikimedia.org/wiki/File:MoST_Fiber_Optic_Cable_Display.jpg" target="_blank" rel="noopener">Winver351</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; ridimensionata.</figcaption>
+        </figure>
       </div>
       <div class="grid-2">
         <div class="card">
           <div class="card-title"><span class="icon">⇢</span>Funzioni</div>
-          <p><b>OLT:</b> apparato di linea in centrale che termina il collegamento. <b>Splitter:</b> divide la potenza ottica senza alimentazione locale, introducendo perdita. <b>PTE e drop:</b> portano la tratta alla terminazione utente. <b>ONT:</b> converte il segnale ottico in interfacce elettriche per il router.</p>
-          <p>La rete di distribuzione può condividere parte della fibra fra più utenti: il budget ottico deve quindi includere ogni divisione e il numero di connessioni e giunzioni lungo la tratta.</p>
+          <p><b>OLT:</b> apparato attivo in centrale che gestisce la trasmissione PON. <b>Splitter:</b> componente passivo che divide la potenza ottica fra più rami; non rigenera il segnale e introduce perdita. <b>PTE e drop:</b> portano la fibra al punto di terminazione e poi all’utente. <b>ONT:</b> converte il segnale ottico in interfacce elettriche per il router.</p>
+          <p>Uno splitter 1:8 distribuisce idealmente la potenza su otto uscite: ciascuna riceve un ottavo della potenza in ingresso, prima delle perdite in eccesso. La divisione aumenta la perdita e va inclusa nel budget ottico insieme a connettori e giunzioni.</p>
         </div>
         <div class="card blue">
           <div class="card-title"><span class="icon">→</span>Tratta semplificata</div>
-          <p>OLT → cavo feeder/distribuzione → splitter → PTE → drop → ONT. Il downstream è distribuito verso le utenze; l’upstream torna alla centrale secondo il protocollo di accesso.</p>
+          <p><b>OLT → feeder → distribuzione → splitter → PTE → drop → ONT.</b> Il percorso fisico preciso e la posizione dello splitter dipendono dalla rete dell’operatore; PFS, muffola, PTA e PTE non sono sinonimi.</p>
+          <p>Il downstream raggiunge più utenti attraverso lo splitter; nell’upstream le ONT condividono la capacità secondo il protocollo PON e trasmettono in intervalli assegnati dall’OLT.</p>
           <p>In una rete PON, “passiva” indica che la distribuzione ottica intermedia usa componenti non alimentati: non significa che l’OLT e l’ONT siano privi di elettronica o alimentazione.</p>
-          <p class="small-note">Il simulatore rappresenta nodi e permute didattiche: sigle e topologie reali variano fra operatori.</p>
+          <p class="small-note">Il simulatore rappresenta nodi e permute didattiche: sigle, split e topologie reali variano fra operatori.</p>
         </div>
       </div>
     </section>
 
-    <section class="slide" id="slide-10" data-title="Attività nel simulatore Fibra">
+    <section class="slide" id="slide-9" data-title="Attività nel simulatore Fibra">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">10 · Laboratorio a coppie · 10 min</span><span class="chip green">Simulatore FTTH</span></div>
+          <div class="eyebrow"><span class="chip">09 · Laboratorio a coppie · 10 min</span><span class="chip green">Simulatore FTTH</span></div>
           <h1>Missione: segui una tratta ottica</h1>
           <p class="subtitle">Usa la pagina Fibra come modello di rete: esplora i nodi, identifica una fibra e verifica il percorso richiesto.</p>
         </div>
@@ -799,30 +678,33 @@
       </div>
     </section>
 
-    <section class="slide" id="slide-11" data-title="Riepilogo e verifica">
+    <section class="slide" id="slide-10" data-title="Verifica e calcolo">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">11 · Verifica finale · 3 min</span></div>
-          <h1>Exit ticket: tre domande</h1>
-          <p class="subtitle">Rispondi a voce o in un foglio; poi controlla che il tuo riepilogo includa questi concetti.</p>
+          <div class="eyebrow"><span class="chip">10 · Verifica finale · 6 min</span></div>
+          <h1>Verifica: spiegare e calcolare</h1>
+          <p class="subtitle">Usa le definizioni, non soltanto il risultato. Mostra passaggi e unità di misura.</p>
         </div>
         <div class="grid-2">
           <div class="card">
             <div class="card-title"><span class="icon">?</span>Prova a rispondere</div>
             <ol>
-              <li>Che cosa distinguono core e cladding?</li>
-              <li>Quando si verifica la riflessione totale interna?</li>
-              <li>Perché lo splitter deve essere incluso nel budget ottico?</li>
+              <li>Perché core e cladding hanno indici diversi? Quale parte protegge il vetro ma non guida la luce?</li>
+              <li>Con n₁ = 1,468 e n₂ = 1,462, calcola l’angolo critico. Che cosa succede a 82° e a 87°?</li>
+              <li>Una tratta ha 5 km di fibra a 0,20 dB/km, due connettori da 0,30 dB, quattro giunzioni da 0,10 dB, uno splitter 1:8 con 10,03 dB di perdita e 3 dB di margine. Con TX = +3 dBm, stima RX.</li>
+              <li>Spiega la differenza tra dB e dBm e perché una perdita di 3 dB dimezza la potenza.</li>
             </ol>
             <details style="margin-top:12px">
-              <summary style="cursor:pointer;font-weight:700;color:#1e40af">Mostra i punti chiave</summary>
-              <p>Il core conduce la luce e il cladding ha indice minore. La riflessione totale richiede incidenza dal mezzo con indice maggiore oltre l’angolo critico. Lo splitter divide la potenza e aggiunge perdita.</p>
+              <summary style="cursor:pointer;font-weight:700;color:#1e40af">Apri svolgimento e risultati</summary>
+              <p><b>Riflessione:</b> θ<sub>c</sub> = arcsin(1,462/1,468) ≈ 84,8°; a 82° la luce può rifrangersi nel cladding, a 87° si ha riflessione totale nel modello.</p>
+              <p><b>Budget:</b> fibra 5 × 0,20 = 1,00 dB; connettori 0,60 dB; giunzioni 0,40 dB; splitter 10,03 dB. Perdite = 12,03 dB; con margine = 15,03 dB. Quindi RX = +3 − 15,03 = −12,03 dBm.</p>
+              <p><b>Unità:</b> dBm è una potenza riferita a 1 mW; dB è un rapporto o una differenza. 10 log₁₀(1/2) ≈ −3,01 dB: dimezzare la potenza equivale a circa −3 dB.</p>
             </details>
           </div>
           <div class="card blue">
             <div class="card-title"><span class="icon">✓</span>In una frase</div>
-            <p>Core e cladding formano la guida ottica; il link budget stima le perdite; in FTTH la fibra porta il segnale fino all’ONT.</p>
-            <div class="formula">P<sub>RX</sub> = P<sub>TX</sub> − L<sub>totale</sub></div>
+            <p>Core e cladding confinano il modo; l’angolo critico dipende dal rapporto degli indici; la dispersione allarga gli impulsi; il budget somma le perdite fino all’ONT.</p>
+            <div class="formula">P<sub>RX</sub> [dBm] = P<sub>TX</sub> [dBm] − L<sub>totale</sub> [dB]</div>
           </div>
         </div>
       </div>
@@ -835,8 +717,8 @@
 
   <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
   <footer class="deck-footer">
-    <div class="counter">Scheda <b id="currentNumber">1</b> di <span id="totalNumber">11</span></div>
-    <div class="slide-name" id="slideName">Obiettivi e domanda guida</div>
+    <div class="counter">Scheda <b id="currentNumber">1</b> di <span id="totalNumber">10</span></div>
+    <div class="slide-name" id="slideName">Struttura della fibra</div>
     <div class="nav-buttons">
       <button type="button" id="previousButton" aria-label="Scheda precedente">← Indietro</button>
       <button type="button" class="next" id="nextButton" aria-label="Scheda successiva">Avanti →</button>
