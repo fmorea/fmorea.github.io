@@ -2337,10 +2337,16 @@ int main() {
         ? error.file_name + ': download non riuscito'
         : String(error);
     console.error('Linux VM failed to start:', error);
+    clearBiosTimers();
     vmReady = false;
     updateNanoSyncBadge();
     setVmStatus('Errore avvio Linux', '#ef4444');
     document.getElementById('termStaticPrompt').textContent = 'TTY 2 · Errore avvio VM';
+    biosOverlay.hidden = false;
+    biosOverlay.classList.remove('is-hidden');
+    biosOverlay.classList.add('is-error');
+    biosModeBadge.textContent = 'ERRORE';
+    setBiosProgress(biosProgressPct || 100, 'BOOT FAILURE · avvio interrotto', message);
     if (linuxTerm) {
       linuxTerm.write('\r\n\x1b[31m[Errore avvio Linux: ' + message + ']\x1b[0m\r\n');
     } else {
@@ -2355,6 +2361,8 @@ int main() {
     shellPromptTail = (shellPromptTail + String.fromCharCode(byte)).slice(-16);
     if (!shellPromptConfigured && shellPromptTail.endsWith('~% ')) {
       shellPromptConfigured = true;
+      biosBootFinished = true;
+      maybeHideBiosOverlay();
       fitLinuxTerminal();
       const cols = linuxTerm ? linuxTerm.cols : 80;
       const rows = linuxTerm ? linuxTerm.rows : 24;
@@ -2375,8 +2383,9 @@ int main() {
     shellPromptConfigured = false;
     updateNanoSyncBadge();
     linuxTerminalHost.replaceChildren();
-    document.getElementById('termStaticPrompt').textContent = 'TTY 2 · Linux in avvio';
-    setVmStatus('Caricamento Linux…', '#2563eb');
+    document.getElementById('termStaticPrompt').textContent = 'TTY 2 · BIOS / avvio Linux';
+    setVmStatus('BIOS POST…', '#2563eb');
+    startBiosBootAnimation();
 
     try {
       if (location.protocol === 'file:') {
@@ -2431,6 +2440,7 @@ int main() {
       linuxEmulator.add_listener('serial0-output-byte', showLinuxSerialByte);
       linuxEmulator.add_listener('emulator-ready', () => {
         vmReady = true;
+        biosBootFinished = true;
         updateNanoSyncBadge();
         if (linuxEmulator && linuxEmulator.fs9p) {
           linuxEmulator.fs9p.NotifyListeners = () => {
@@ -2441,12 +2451,24 @@ int main() {
         setVmStatus('Avvio kernel Linux…', '#2563eb');
         document.getElementById('termStaticPrompt').textContent = 'TTY 2 · serial0 (ttyS0)';
         scheduleFitLinuxTerminal();
+        maybeHideBiosOverlay();
       });
       linuxEmulator.add_listener('download-progress', event => {
-        if (event.total) {
-          const progress = Math.round(event.loaded / event.total * 100);
-          setVmStatus('Caricamento Linux ' + progress + '%', '#2563eb');
+        const fileName = event.file_name ? String(event.file_name).split('/').pop() : 'immagine Linux';
+        const fileRatio = event.total ? Math.min(1, event.loaded / event.total) : 0;
+        let overallPct = biosProgressPct;
+        if (fileName.endsWith('.wasm')) {
+          overallPct = 20 * fileRatio;
+        } else {
+          const count = Math.max(1, event.file_count || 1);
+          const idx = Math.max(0, event.file_index || 0);
+          overallPct = Math.max(20, 20 + 75 * ((idx + fileRatio) / count));
         }
+        const detail = event.total
+          ? fileName + ' · ' + formatMb(event.loaded) + ' / ' + formatMb(event.total)
+          : fileName;
+        setBiosProgress(overallPct, 'Caricamento WebAssembly & kernel…', detail);
+        setVmStatus('Caricamento Linux ' + Math.round(biosProgressPct) + '%', '#2563eb');
       });
       linuxEmulator.add_listener('download-error', reportLinuxVmError);
     } catch (error) {
