@@ -32,7 +32,7 @@ Piattaforma telematica d'esame eseguibile direttamente da **GitHub Pages** (`fmo
 
 I modelli elettrici e ottici sono semplificati a scopo didattico; il bilancio ottico non assegna parametri impliciti alla rete FTTH.
 
-`assets/js/fmorea-c.js` avvia la libreria proprietaria `FMOREAC`, senza dipendenze esterne. `FMOREAC.check(source)` fornisce controlli statici rapidi al laboratorio C; `FMOREAC.unix` espone l'identità root, la home virtuale e la generazione del prompt Unix. Parser e interprete restano per ora in `programmazione.html` e verranno migrati in incrementi separati.
+`assets/js/fmorea-c.js` avvia la libreria proprietaria `FMOREAC`, senza dipendenze esterne. `FMOREAC.unix.createKernel()` crea un kernel didattico JavaScript con filesystem virtuale, process table e syscall per identità, directory, file e ciclo di vita dei processi (`spawn`/`exit`/`wait`). La shell usa questo nucleo per `pwd`, `cd`, `ls`, `cat`, `touch`, `mkdir -p`, `cp -r`, `mv`, `rm -r`, `rmdir`, `head`, `tail`, `wc`, `ps` e per eseguire i programmi C. È una simulazione didattica, non il kernel Linux reale; `FMOREAC.check(source)` esegue controlli statici C, mentre parser e interprete C restano per ora in `programmazione.html` e verranno migrati in incrementi separati.
 
 ## Convenzione Nomi File Quiz (`quiz/`)
 I file nella cartella `quiz/` seguono la sintassi:

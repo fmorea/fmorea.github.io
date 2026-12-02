@@ -93,6 +93,8 @@
       ['/etc/hostname', unixHost],
       ['/etc/os-release', 'NAME="FMOREA Unix"\nID=fmorea\nVERSION_ID="0.1-js"']
     ]);
+    const fileTimes = new Map([...files.keys()].map(path => [path, Date.now()]));
+    const directoryTimes = new Map([...directories].map(path => [path, Date.now()]));
     const processes = new Map([
       [1, { pid: 1, ppid: 0, uid: 0, command: '/sbin/init', args: [], cwd: '/', state: 'sleeping', exitCode: null }],
       [2, { pid: 2, ppid: 1, uid: 0, command: 'bash', args: [], cwd: unixHome, state: 'running', exitCode: null }]
@@ -131,6 +133,57 @@
     function parentPath(path) {
       const separator = path.lastIndexOf('/');
       return separator <= 0 ? '/' : path.slice(0, separator);
+    }
+
+    function baseName(path) {
+      return path.slice(path.lastIndexOf('/') + 1);
+    }
+
+    function destinationPath(destination, sourcePath, cwd) {
+      const absolute = resolvePath(destination, cwd);
+      return directories.has(absolute)
+        ? (absolute === '/' ? '' : absolute) + '/' + baseName(sourcePath)
+        : absolute;
+    }
+
+    function copyFilePath(source, destination, pid = 2) {
+      const process = processFor(pid);
+      const sourcePath = resolvePath(source, process.cwd);
+      if (!files.has(sourcePath)) fail(directories.has(sourcePath) ? 'EISDIR' : 'ENOENT', source, 'No such file');
+      const target = destinationPath(destination, sourcePath, process.cwd);
+      if (directories.has(target)) fail('EISDIR', destination, 'Is a directory');
+      if (!directories.has(parentPath(target))) fail('ENOENT', destination, 'Parent directory does not exist');
+      if (sourcePath === target) fail('EINVAL', source, 'Source and destination are the same file');
+      files.set(target, files.get(sourcePath));
+      fileTimes.set(target, Date.now());
+      return target;
+    }
+
+    function copyPath(source, destination, recursive = false, pid = 2) {
+      const process = processFor(pid);
+      const sourcePath = resolvePath(source, process.cwd);
+      if (files.has(sourcePath)) return copyFilePath(source, destination, pid);
+      if (!directories.has(sourcePath)) fail('ENOENT', source, 'No such file or directory');
+      if (!recursive) fail('EISDIR', source, 'Is a directory (use -r to copy it)');
+      if (sourcePath === '/') fail('EINVAL', source, 'Cannot copy root directory');
+      const target = destinationPath(destination, sourcePath, process.cwd);
+      if (target === sourcePath || target.startsWith(sourcePath + '/')) fail('EINVAL', destination, 'Invalid destination');
+      if (directories.has(target) || files.has(target)) fail('EEXIST', destination, 'File exists');
+      if (!directories.has(parentPath(target))) fail('ENOENT', destination, 'Parent directory does not exist');
+
+      const sourceDirectories = [...directories].filter(path => path === sourcePath || path.startsWith(sourcePath + '/'));
+      const sourceFiles = [...files.entries()].filter(([path]) => path.startsWith(sourcePath + '/'));
+      for (const path of sourceDirectories) {
+        const copiedPath = target + path.slice(sourcePath.length);
+        directories.add(copiedPath);
+        directoryTimes.set(copiedPath, Date.now());
+      }
+      for (const [path, contents] of sourceFiles) {
+        const copiedPath = target + path.slice(sourcePath.length);
+        files.set(copiedPath, contents);
+        fileTimes.set(copiedPath, Date.now());
+      }
+      return target;
     }
 
     function listDirectory(path, pid) {
@@ -176,6 +229,17 @@
       process.exitCode = Number.isInteger(exitCode) ? exitCode : 1;
     }
 
+    function wait(pid, ppid = 2) {
+      const process = processFor(pid);
+      if (process.ppid !== ppid || process.state === 'running') {
+        const error = new Error('Child process is not ready to be collected: ' + pid);
+        error.code = process.ppid !== ppid ? 'ECHILD' : 'EAGAIN';
+        throw error;
+      }
+      processes.delete(pid);
+      return process.exitCode;
+    }
+
     function processList() {
       return [...processes.values()].map(process => ({ ...process, args: [...process.args] }));
     }
@@ -210,14 +274,47 @@
         if (directories.has(absolute)) fail('EISDIR', path, 'Is a directory');
         if (!directories.has(parentPath(absolute))) fail('ENOENT', path, 'Parent directory does not exist');
         files.set(absolute, contents);
+        fileTimes.set(absolute, Date.now());
         return absolute;
       },
-      mkdir: (path, pid = 2) => {
+      touch: (path, pid = 2) => {
         const process = processFor(pid);
         const absolute = resolvePath(path, process.cwd);
+        if (directories.has(absolute)) fail('EISDIR', path, 'Is a directory');
+        if (!directories.has(parentPath(absolute))) fail('ENOENT', path, 'Parent directory does not exist');
+        if (!files.has(absolute)) files.set(absolute, '');
+        fileTimes.set(absolute, Date.now());
+        return absolute;
+      },
+      stat: (path, pid = 2) => {
+        const process = processFor(pid);
+        const absolute = resolvePath(path, process.cwd);
+        if (directories.has(absolute)) {
+          return { path: absolute, type: 'directory', size: 0, modifiedAt: directoryTimes.get(absolute) };
+        }
+        if (files.has(absolute)) {
+          return { path: absolute, type: 'file', size: files.get(absolute).length, modifiedAt: fileTimes.get(absolute) };
+        }
+        fail('ENOENT', path, 'No such file or directory');
+      },
+      mkdir: (path, pid = 2, recursive = false) => {
+        const process = processFor(pid);
+        const absolute = resolvePath(path, process.cwd);
+        if (recursive) {
+          let current = '/';
+          for (const segment of absolute.split('/').filter(Boolean)) {
+            current = current === '/' ? '/' + segment : current + '/' + segment;
+            if (directories.has(current)) continue;
+            if (files.has(current)) fail('EEXIST', path, 'A file blocks directory creation');
+            directories.add(current);
+            directoryTimes.set(current, Date.now());
+          }
+          return absolute;
+        }
         if (directories.has(absolute) || files.has(absolute)) fail('EEXIST', path, 'File exists');
         if (!directories.has(parentPath(absolute))) fail('ENOENT', path, 'Parent directory does not exist');
         directories.add(absolute);
+        directoryTimes.set(absolute, Date.now());
         return absolute;
       },
       unlink: (path, pid = 2) => {
@@ -225,9 +322,96 @@
         const absolute = resolvePath(path, process.cwd);
         if (directories.has(absolute)) fail('EISDIR', path, 'Is a directory');
         if (!files.delete(absolute)) fail('ENOENT', path, 'No such file');
+        fileTimes.delete(absolute);
+      },
+      rmdir: (path, pid = 2) => {
+        const process = processFor(pid);
+        const absolute = resolvePath(path, process.cwd);
+        if (!directories.has(absolute)) fail('ENOENT', path, 'No such directory');
+        if (absolute === '/') fail('EBUSY', path, 'Cannot remove root directory');
+        if ([...processes.values()].some(entry => entry.cwd === absolute)) fail('EBUSY', path, 'Directory is in use');
+        if (listDirectory(absolute, pid).length) fail('ENOTEMPTY', path, 'Directory not empty');
+        directories.delete(absolute);
+        directoryTimes.delete(absolute);
+      },
+      remove: (path, recursive = false, pid = 2) => {
+        const process = processFor(pid);
+        const absolute = resolvePath(path, process.cwd);
+        if (files.delete(absolute)) {
+          fileTimes.delete(absolute);
+          return;
+        }
+        if (!directories.has(absolute)) fail('ENOENT', path, 'No such file or directory');
+        if (absolute === '/') fail('EBUSY', path, 'Cannot remove root directory');
+        if ([...processes.values()].some(entry => entry.cwd === absolute)) fail('EBUSY', path, 'Directory is in use');
+        if (!recursive) fail('EISDIR', path, 'Is a directory');
+        const descendants = [...directories].filter(entry => entry.startsWith(absolute + '/'));
+        const fileDescendants = [...files.keys()].filter(entry => entry.startsWith(absolute + '/'));
+        for (const entry of fileDescendants) {
+          files.delete(entry);
+          fileTimes.delete(entry);
+        }
+        for (const entry of descendants) {
+          directories.delete(entry);
+          directoryTimes.delete(entry);
+        }
+        directories.delete(absolute);
+        directoryTimes.delete(absolute);
+      },
+      copyFile: copyFilePath,
+      copy: copyPath,
+      move: (source, destination, pid = 2) => {
+        const process = processFor(pid);
+        const sourcePath = resolvePath(source, process.cwd);
+        if (!files.has(sourcePath) && !directories.has(sourcePath)) fail('ENOENT', source, 'No such file or directory');
+        let destinationPath = resolvePath(destination, process.cwd);
+        if (destinationPath === sourcePath) return sourcePath;
+        if (directories.has(destinationPath)) destinationPath = (destinationPath === '/' ? '' : destinationPath) + '/' + baseName(sourcePath);
+        if (destinationPath === sourcePath || destinationPath.startsWith(sourcePath + '/')) {
+          fail('EINVAL', destination, 'Invalid destination');
+        }
+        if (!directories.has(parentPath(destinationPath))) fail('ENOENT', destination, 'Parent directory does not exist');
+
+        if (files.has(sourcePath)) {
+          if (directories.has(destinationPath)) fail('EISDIR', destination, 'Is a directory');
+          files.set(destinationPath, files.get(sourcePath));
+          fileTimes.set(destinationPath, Date.now());
+          files.delete(sourcePath);
+          fileTimes.delete(sourcePath);
+          return destinationPath;
+        }
+
+        if (files.has(destinationPath) || directories.has(destinationPath)) fail('EEXIST', destination, 'File exists');
+        const movedDirectories = [...directories].filter(path => path === sourcePath || path.startsWith(sourcePath + '/'));
+        const movedFiles = [...files.entries()].filter(([path]) => path.startsWith(sourcePath + '/'));
+        for (const path of movedDirectories) {
+          directories.delete(path);
+          directoryTimes.delete(path);
+        }
+        for (const [path] of movedFiles) {
+          files.delete(path);
+          fileTimes.delete(path);
+        }
+        for (const path of movedDirectories) {
+          const movedPath = destinationPath + path.slice(sourcePath.length);
+          directories.add(movedPath);
+          directoryTimes.set(movedPath, Date.now());
+        }
+        for (const [path, contents] of movedFiles) {
+          const movedPath = destinationPath + path.slice(sourcePath.length);
+          files.set(movedPath, contents);
+          fileTimes.set(movedPath, Date.now());
+        }
+        for (const entry of processes.values()) {
+          if (entry.cwd === sourcePath || entry.cwd.startsWith(sourcePath + '/')) {
+            entry.cwd = destinationPath + entry.cwd.slice(sourcePath.length);
+          }
+        }
+        return destinationPath;
       },
       spawn,
       exit,
+      wait,
       processes: processList
     });
 

@@ -883,7 +883,9 @@ int main() {
   };
 
   // ── File system (virtual) ──────────────────────────────────────────────
+  const kernel = FMOREAC.unix.createKernel();
   const files = {};   // name → { code, modified }
+  const filePaths = Object.create(null);
   const executables = Object.create(null);
   let activeFile = '';
   let compiledSuccessfully = false;
@@ -891,7 +893,38 @@ int main() {
   let liveCheckTimer = null;
 
   function newFile(name, code) {
-    files[name] = { code: code || `#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n`, modified: false };
+    const source = code || `#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n`;
+    const path = kernel.syscalls.resolvePath(name);
+    kernel.syscalls.writeFile(path, source);
+    files[name] = { code: source, modified: false };
+    filePaths[name] = path;
+  }
+
+  function syncKernelFile(name) {
+    kernel.syscalls.writeFile(filePaths[name], files[name].code);
+  }
+
+  function registerKernelFile(name, path, source) {
+    const existing = Object.keys(filePaths).find(key => filePaths[key] === path);
+    if (existing) return existing;
+    const key = files[name] ? path : name;
+    files[key] = { code: source, modified: false };
+    filePaths[key] = path;
+    return key;
+  }
+
+  function remapKernelPaths(sourcePath, destinationPath) {
+    for (const name of Object.keys(filePaths)) {
+      if (filePaths[name] === sourcePath || filePaths[name].startsWith(sourcePath + '/')) {
+        filePaths[name] = destinationPath + filePaths[name].slice(sourcePath.length);
+      }
+    }
+    for (const path of Object.keys(executables)) {
+      if (path === sourcePath || path.startsWith(sourcePath + '/')) {
+        executables[destinationPath + path.slice(sourcePath.length)] = executables[path];
+        delete executables[path];
+      }
+    }
   }
 
   function getActiveCode() {
@@ -901,6 +934,7 @@ int main() {
   function saveActive() {
     if (!activeFile) return;
     files[activeFile].code = getActiveCode();
+    syncKernelFile(activeFile);
     files[activeFile].modified = false;
     renderFileUI();
     nanoMsg('Scritto: ' + activeFile + '  [ ^O ]', 2000);
@@ -909,10 +943,12 @@ int main() {
   function switchFile(name) {
     if (activeFile && files[activeFile]) {
       files[activeFile].code = getActiveCode();
+      syncKernelFile(activeFile);
     }
     activeFile = name;
     const ed = document.getElementById('nanoEditor');
     ed.value = files[name].code;
+    syncKernelFile(name);
     files[name].modified = false;
     document.getElementById('nanoFilename').textContent = name;
     renderFileUI();
@@ -923,6 +959,8 @@ int main() {
 
   function deleteFile(name) {
     if (Object.keys(files).length <= 1) { nanoMsg('Impossibile eliminare l\'unico file.', 2000); return; }
+    kernel.syscalls.unlink(filePaths[name]);
+    delete filePaths[name];
     delete files[name];
     if (activeFile === name) switchFile(Object.keys(files)[0]);
     renderFileUI();
@@ -997,6 +1035,7 @@ int main() {
     if (activeFile) {
       files[activeFile].modified = true;
       files[activeFile].code = editor.value;
+      syncKernelFile(activeFile);
     }
     updateGutter();
     updatePos();
@@ -1900,9 +1939,15 @@ int main() {
 
   // ── Terminal ────────────────────────────────────────────────────────────
   const termOutput = document.getElementById('termOutput');
-  const shellPrompt = FMOREAC.unix.prompt();
-  document.getElementById('termStaticPrompt').textContent = 'TTY 2 · ' + shellPrompt;
-  document.getElementById('cmdPromptLabel').textContent = shellPrompt + ' ';
+  function shellPrompt() {
+    return FMOREAC.unix.prompt(kernel.syscalls.getcwd());
+  }
+  function updateShellPrompt() {
+    const prompt = shellPrompt();
+    document.getElementById('termStaticPrompt').textContent = 'TTY 2 · ' + prompt;
+    document.getElementById('cmdPromptLabel').textContent = prompt + ' ';
+  }
+  updateShellPrompt();
   let termHistory = [], histIdx = -1;
 
   function termLine(text, cls) {
@@ -1914,7 +1959,7 @@ int main() {
   }
 
   function termPrompt() {
-    termLine(shellPrompt + ' ', 'prompt');
+    termLine(shellPrompt() + ' ', 'prompt');
   }
 
   function termClear() {
@@ -1967,7 +2012,7 @@ int main() {
     const fname = activeFile || 'main.c';
 
     termLine('', '');
-    if (showCompileCommand) termLine(shellPrompt + ' gcc ' + fname + ' -o ' + outputName + ' -Wall -std=c99', 'prompt');
+    if (showCompileCommand) termLine(shellPrompt() + ' gcc ' + fname + ' -o ' + outputName + ' -Wall -std=c99', 'prompt');
 
     // Type-check / lint
     const errors = FMOREAC.check(code);
@@ -1986,18 +2031,20 @@ int main() {
       compiledSuccessfully = false;
       document.getElementById('termStatus').textContent = '✗ Errore compilazione';
       document.getElementById('termStatus').style.color = '#ef4444';
-      return;
+      return 1;
     }
 
     termLine('Compilazione completata — ' + outputName + ': eseguibile x86_64 simulato', 'ok');
     compiledSuccessfully = true;
     lastCompiledCode = code;
-    executables[outputName] = { code, fileName: fname };
+    const outputPath = kernel.syscalls.resolvePath(outputName);
+    kernel.syscalls.writeFile(outputPath, '[eseguibile ELF x86_64 simulato]');
+    executables[outputPath] = { code, fileName: fname };
     document.getElementById('termStatus').textContent = '✓ Compilato';
     document.getElementById('termStatus').style.color = '#22c55e';
 
-    if (!run) return;
-    await runProgram(code, fname, inputLines, outputName);
+    if (!run) return 0;
+    return await runProgram(code, fname, inputLines, outputName);
   }
 
   async function runProgram(code, fname, inputLines = [], outputName = 'out', showCommand = true) {
@@ -2007,16 +2054,15 @@ int main() {
 
     if (needsInput && stdinLines.length === 0) {
       termLine('', '');
-      if (showCommand) termLine(shellPrompt + ' ./' + outputName, 'prompt');
+      if (showCommand) termLine(shellPrompt() + ' ./' + outputName, 'prompt');
       termLine('[Programma in esecuzione — fornisci input nel campo sotto]', 'info');
 
       // Run with async input gathering
-      await runInteractive(code, fname);
-      return;
+      return await runInteractive(code, fname);
     }
 
     // Run immediately
-    if (showCommand) termLine(shellPrompt + ' ./' + outputName, 'prompt');
+    if (showCommand) termLine(shellPrompt() + ' ./' + outputName, 'prompt');
     const t0 = performance.now();
     const result = interpret(code, stdinLines);
     const dt = (performance.now() - t0).toFixed(1);
@@ -2031,6 +2077,7 @@ int main() {
     document.getElementById('termStatus').textContent = result.exitCode === 0 ? '✓ Eseguito (exit 0)' : '✗ Exit ' + result.exitCode;
     document.getElementById('termStatus').style.color = result.exitCode === 0 ? '#22c55e' : '#ef4444';
     nanoMsg('Eseguito · exit ' + result.exitCode, 2500);
+    return result.exitCode;
   }
 
   async function runInteractive(code, fname) {
@@ -2076,6 +2123,7 @@ int main() {
     document.getElementById('termStatus').textContent = result.exitCode === 0 ? '✓ Eseguito' : '✗ Exit ' + result.exitCode;
     document.getElementById('termStatus').style.color = result.exitCode === 0 ? '#22c55e' : '#ef4444';
     nanoMsg('Eseguito · exit ' + result.exitCode, 2500);
+    return result.exitCode;
   }
 
   // ── Command line parser ─────────────────────────────────────────────────
@@ -2094,9 +2142,21 @@ int main() {
     cmdHistIdx = -1;
     cmdHistory.push(cmd);
 
-    termLine(shellPrompt + ' ' + cmd, 'prompt');
+    termLine(shellPrompt() + ' ' + cmd, 'prompt');
     await execCmd(cmd);
   });
+
+  async function runKernelProcess(command, args, action) {
+    const pid = kernel.syscalls.spawn(command, args);
+    let exitCode = 1;
+    try {
+      exitCode = await action(pid);
+      return exitCode;
+    } finally {
+      kernel.syscalls.exit(pid, exitCode);
+      kernel.syscalls.wait(pid);
+    }
+  }
 
   async function execCmd(cmd) {
     const parts = cmd.trim().split(/\s+/);
@@ -2108,40 +2168,236 @@ int main() {
       termLine('  gcc <file.c> -o <out> [-Wall] [-std=c99] [-lm]   compila', '');
       termLine('  ./out                                               esegui', '');
       termLine('  ./main                                              esegui', '');
-      termLine('  ls                                                  lista file', '');
-      termLine('  cat <file>                                          mostra file', '');
+      termLine('  ls [-la] [directory]                               lista file', '');
+      termLine('  cat <file...>                                      mostra file', '');
+      termLine('  cd [directory]                                     cambia directory', '');
+      termLine('  mkdir [-p] <directory>                             crea directory', '');
+      termLine('  touch <file...>                                   crea file vuoti', '');
+      termLine('  cp [-r] <sorgente> <destinazione>                 copia file o directory', '');
+      termLine('  mv <sorgente> <destinazione>                      sposta file o directory', '');
+      termLine('  rm [-r] <percorso...>                             rimuove file o directory', '');
+      termLine('  rmdir <directory>                                 rimuove directory vuota', '');
+      termLine('  head/tail [-n righe] <file>                       mostra righe', '');
+      termLine('  wc <file>                                         conta righe/parole/caratteri', '');
+      termLine('  ps                                                  processi attivi', '');
       termLine('  nano <file>                                         apri file', '');
       termLine('  clear                                               pulisci', '');
       termLine('  echo <testo>                                        stampa', '');
       return;
     }
     if (prog === 'ls') {
-      for (const name of Object.keys(files)) {
-        termLine('  ' + name + (files[name].modified ? ' *' : ''), '');
+      try {
+        const options = parts.slice(1).filter(part => part.startsWith('-'));
+        const target = parts.slice(1).find(part => !part.startsWith('-')) || '.';
+        const directory = kernel.syscalls.resolvePath(target);
+        const names = kernel.syscalls.readdir(directory);
+        for (const name of names.filter(entry => options.some(option => option.includes('a')) || !entry.startsWith('.'))) {
+          const path = directory === '/' ? '/' + name : directory + '/' + name;
+          const fileName = Object.keys(filePaths).find(key => filePaths[key] === path);
+          if (options.some(option => option.includes('l'))) {
+            const info = kernel.syscalls.stat(path);
+            const mode = info.type === 'directory' ? 'drwxr-xr-x' : '-rw-r--r--';
+            const modified = new Date(info.modifiedAt).toISOString().slice(0, 16).replace('T', ' ');
+            termLine(mode + ' 1 root root ' + String(info.size).padStart(6) + ' ' + modified + ' ' + name, '');
+          } else {
+            termLine('  ' + name + (files[fileName]?.modified ? ' *' : ''), '');
+          }
+        }
+      } catch (error) {
+        if (!error.code) throw error;
+        termLine('ls: ' + error.message, 'err');
       }
       return;
     }
     if (prog === 'cat') {
-      const name = parts[1];
-      if (!name) { termLine('Uso: cat <nomefile>', 'warn'); return; }
-      const f = files[name] || files[name + '.c'];
-      if (!f) { termLine('cat: ' + name + ': File non trovato', 'err'); return; }
-      const lines = f.code.split('\n');
-      lines.forEach((l, i) => termLine((i+1).toString().padStart(3) + '  ' + l, ''));
+      const names = parts.slice(1);
+      if (!names.length) { termLine('Uso: cat <nomefile...>', 'warn'); return; }
+      for (const name of names) {
+        try {
+          const contents = kernel.syscalls.readFile(name);
+          contents.split('\n').forEach(line => termLine(line, ''));
+        } catch (error) {
+          if (!error.code) throw error;
+          termLine('cat: ' + error.message, 'err');
+        }
+      }
       return;
     }
     if (prog === 'echo') { termLine(parts.slice(1).join(' '), ''); return; }
     if (prog === 'nano') {
       const name = parts[1];
       if (!name) { termLine('Uso: nano <nomefile>', 'warn'); return; }
-      if (!files[name]) newFile(name);
-      switchFile(name);
-      termLine('Aperto in Nano: ' + name, 'info');
+      const path = kernel.syscalls.resolvePath(name);
+      let fileName = Object.keys(filePaths).find(key => filePaths[key] === path);
+      if (!fileName) {
+        let source;
+        try {
+          source = kernel.syscalls.readFile(path);
+        } catch (error) {
+          if (!error.code) throw error;
+          if (error.code !== 'ENOENT') {
+            termLine('nano: ' + error.message, 'err');
+            return;
+          }
+        }
+        try {
+          if (source === undefined) {
+            newFile(name);
+            fileName = name;
+          } else {
+            fileName = registerKernelFile(name, path, source);
+          }
+        } catch (error) {
+          if (!error.code) throw error;
+          termLine('nano: ' + error.message, 'err');
+          return;
+        }
+      }
+      switchFile(fileName);
+      termLine('Aperto in Nano: ' + path, 'info');
       return;
     }
-    if (prog === 'pwd') { termLine(FMOREAC.unix.home, ''); return; }
-    if (prog === 'whoami') { termLine(FMOREAC.unix.user, ''); return; }
-    if (prog === 'uname') { termLine('Linux ' + FMOREAC.unix.host + ' 6.6.0 #1 SMP x86_64 GNU/Linux', ''); return; }
+    if (prog === 'pwd') { termLine(kernel.syscalls.getcwd(), ''); return; }
+    if (prog === 'cd') {
+      try {
+        kernel.syscalls.chdir(parts[1] || '~');
+        updateShellPrompt();
+      } catch (error) {
+        if (!error.code) throw error;
+        termLine('bash: cd: ' + error.message, 'err');
+      }
+      return;
+    }
+    if (prog === 'mkdir') {
+      const recursive = parts[1] === '-p';
+      const name = recursive ? parts[2] : parts[1];
+      if (!name) { termLine('Uso: mkdir [-p] <directory>', 'warn'); return; }
+      try {
+        kernel.syscalls.mkdir(name, 2, recursive);
+      } catch (error) {
+        if (!error.code) throw error;
+        termLine('mkdir: ' + error.message, 'err');
+      }
+      return;
+    }
+    if (prog === 'touch') {
+      const names = parts.slice(1).filter(name => name !== '--');
+      if (!names.length) { termLine('Uso: touch <file...>', 'warn'); return; }
+      for (const name of names) {
+        try {
+          kernel.syscalls.touch(name);
+        } catch (error) {
+          if (!error.code) throw error;
+          termLine('touch: ' + error.message, 'err');
+        }
+      }
+      return;
+    }
+    if (prog === 'cp' || prog === 'mv') {
+      const recursive = prog === 'cp' && (parts[1] === '-r' || parts[1] === '-R');
+      const operands = parts.slice(1).filter(part => part !== '-r' && part !== '-R');
+      if (operands.length !== 2 || operands[0].startsWith('-')) {
+        termLine('Uso: ' + prog + (prog === 'cp' ? ' [-r]' : '') + ' <sorgente> <destinazione>', 'warn');
+        return;
+      }
+      try {
+        const sourcePath = kernel.syscalls.resolvePath(operands[0]);
+        const destinationPath = prog === 'cp'
+          ? kernel.syscalls.copy(operands[0], operands[1], recursive)
+          : kernel.syscalls.move(operands[0], operands[1]);
+        if (prog === 'mv') remapKernelPaths(sourcePath, destinationPath);
+        else {
+          for (const path of Object.keys(executables)) {
+            if (path === sourcePath || path.startsWith(sourcePath + '/')) {
+              executables[destinationPath + path.slice(sourcePath.length)] = executables[path];
+            }
+          }
+        }
+      } catch (error) {
+        if (!error.code) throw error;
+        termLine(prog + ': ' + error.message, 'err');
+      }
+      return;
+    }
+    if (prog === 'rm') {
+      const args = parts.slice(1);
+      const recursive = args.some(arg => arg === '-r' || arg === '-R' || arg === '-rf' || arg === '-fr');
+      const force = args.some(arg => arg === '-f' || arg === '-rf' || arg === '-fr');
+      const names = args.filter(arg => !arg.startsWith('-'));
+      if (!names.length) { termLine('Uso: rm [-r] <percorso...>', 'warn'); return; }
+      for (const name of names) {
+        try {
+          kernel.syscalls.remove(name, recursive);
+        } catch (error) {
+          if (!error.code) throw error;
+          if (!(force && error.code === 'ENOENT')) termLine('rm: ' + error.message, 'err');
+        }
+      }
+      return;
+    }
+    if (prog === 'rmdir') {
+      const names = parts.slice(1);
+      if (!names.length) { termLine('Uso: rmdir <directory...>', 'warn'); return; }
+      for (const name of names) {
+        try {
+          kernel.syscalls.rmdir(name);
+        } catch (error) {
+          if (!error.code) throw error;
+          termLine('rmdir: ' + error.message, 'err');
+        }
+      }
+      return;
+    }
+    if (prog === 'head' || prog === 'tail') {
+      const args = parts.slice(1);
+      let count = 10;
+      if (args[0] === '-n') {
+        count = Number(args[1]);
+        args.splice(0, 2);
+      }
+      if (args.length !== 1 || !Number.isInteger(count) || count < 0) {
+        termLine('Uso: ' + prog + ' [-n righe] <file>', 'warn');
+        return;
+      }
+      try {
+        const lines = kernel.syscalls.readFile(args[0]).split(/\r?\n/);
+        if (lines[lines.length - 1] === '') lines.pop();
+        const shown = prog === 'head' ? lines.slice(0, count) : lines.slice(-count || lines.length);
+        shown.forEach(line => termLine(line, ''));
+      } catch (error) {
+        if (!error.code) throw error;
+        termLine(prog + ': ' + error.message, 'err');
+      }
+      return;
+    }
+    if (prog === 'wc') {
+      const name = parts[1];
+      if (!name || parts.length !== 2) { termLine('Uso: wc <file>', 'warn'); return; }
+      try {
+        const contents = kernel.syscalls.readFile(name);
+        const lines = (contents.match(/\n/g) || []).length;
+        const words = (contents.match(/\S+/g) || []).length;
+        const characters = Array.from(contents).length;
+        termLine(String(lines).padStart(6) + String(words).padStart(7) + String(characters).padStart(7) + ' ' + name, '');
+      } catch (error) {
+        if (!error.code) throw error;
+        termLine('wc: ' + error.message, 'err');
+      }
+      return;
+    }
+    if (prog === 'whoami') { termLine(kernel.syscalls.getuid() === 0 ? kernel.user : String(kernel.syscalls.getuid()), ''); return; }
+    if (prog === 'uname') { termLine(kernel.platform + ' ' + kernel.host + ' ' + kernel.release + ' x86_64 JavaScript', ''); return; }
+    if (prog === 'ps') {
+      await runKernelProcess('ps', parts.slice(1), () => {
+        termLine(' PID  PPID USER  STATE   COMMAND', 'info');
+        for (const process of kernel.syscalls.processes()) {
+          const state = process.state === 'running' ? 'R' : process.state === 'sleeping' ? 'S' : 'Z';
+          termLine(String(process.pid).padStart(4) + ' ' + String(process.ppid).padStart(5) + ' root  ' + state + '       ' + [process.command, ...process.args].join(' '), '');
+        }
+        return 0;
+      });
+      return;
+    }
     if (prog === 'gcc' || prog === 'cc') {
       // Parse: gcc file.c -o outname -Wall -std=c99 -lm
       let srcFile = null, outName = 'a.out';
@@ -2150,21 +2406,51 @@ int main() {
         else if (!parts[i].startsWith('-')) srcFile = parts[i];
       }
       if (!srcFile) { termLine('gcc: nessun file sorgente specificato', 'err'); return; }
-      const f = files[srcFile] || files[srcFile.replace(/\.c$/, '') + '.c'];
-      if (!f) { termLine('gcc: ' + srcFile + ': No such file or directory', 'err'); return; }
+      let sourcePath = kernel.syscalls.resolvePath(srcFile);
+      let source;
+      try {
+        source = kernel.syscalls.readFile(sourcePath);
+      } catch (error) {
+        if (!error.code) throw error;
+        if (error.code === 'ENOENT' && !srcFile.endsWith('.c')) {
+          sourcePath = kernel.syscalls.resolvePath(srcFile + '.c');
+          try {
+            source = kernel.syscalls.readFile(sourcePath);
+          } catch (fallbackError) {
+            if (!fallbackError.code) throw fallbackError;
+            termLine('gcc: ' + srcFile + ': No such file or directory', 'err');
+            return;
+          }
+        } else {
+          termLine('gcc: ' + srcFile + ': No such file or directory', 'err');
+          return;
+        }
+      }
+      let sourceName = Object.keys(filePaths).find(name => filePaths[name] === sourcePath);
+      if (!sourceName) sourceName = registerKernelFile(sourcePath.slice(sourcePath.lastIndexOf('/') + 1), sourcePath, source);
       // Switch to that file and compile
-      if (srcFile !== activeFile) switchFile(Object.keys(files).find(k => k === srcFile || k === srcFile + '.c') || activeFile);
-      await compileAndRun(undefined, { run: false, outputName: outName, showCompileCommand: false });
+      if (sourceName !== activeFile) switchFile(sourceName);
+      await runKernelProcess('gcc', parts.slice(1), () => compileAndRun(undefined, { run: false, outputName: outName, showCompileCommand: false }));
       return;
     }
     if (prog.startsWith('./') || prog === 'out' || prog === 'main' || prog === 'a.out') {
       const outputName = prog.startsWith('./') ? prog.slice(2) : prog;
-      const executable = executables[outputName];
+      const executablePath = kernel.syscalls.resolvePath(outputName);
+      const executable = executables[executablePath];
+      if (executable) {
+        try {
+          kernel.syscalls.readFile(executablePath);
+        } catch (error) {
+          if (!error.code) throw error;
+          termLine('bash: ' + prog + ': Eseguibile non trovato — compila prima il sorgente con gcc', 'err');
+          return;
+        }
+      }
       if (!executable) {
         termLine('bash: ' + prog + ': Eseguibile non trovato — compila prima il sorgente con gcc', 'err');
         return;
       }
-      await runProgram(executable.code, executable.fileName, [], outputName, false);
+      await runKernelProcess(outputName, parts.slice(1), () => runProgram(executable.code, executable.fileName, [], outputName, false));
       return;
     }
     termLine('bash: ' + prog + ': command not found', 'err');
@@ -2179,7 +2465,10 @@ int main() {
       if (!tpl) return;
       // Create or switch to a file for this template
       if (!files[tpl.name]) newFile(tpl.name, tpl.code);
-      else files[tpl.name].code = tpl.code;
+      else {
+        files[tpl.name].code = tpl.code;
+        syncKernelFile(tpl.name);
+      }
       switchFile(tpl.name);
       nanoMsg('Template caricato: ' + tpl.name, 2000);
     });
