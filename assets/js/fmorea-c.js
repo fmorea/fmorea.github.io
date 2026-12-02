@@ -70,5 +70,26 @@
     return errors;
   }
 
-  global.FMOREAC = Object.freeze({ version: '0.1.0', check });
+  const unixUser = 'root';
+  const unixHost = 'unix';
+  const unixHome = '/root';
+
+  function prompt(cwd = unixHome) {
+    if (typeof cwd !== 'string' || !cwd.startsWith('/')) {
+      throw new TypeError('Unix working directory must be an absolute path.');
+    }
+    const visiblePath = cwd === unixHome
+      ? '~'
+      : cwd.startsWith(unixHome + '/') ? '~' + cwd.slice(unixHome.length) : cwd;
+    return `${unixUser}@${unixHost}:${visiblePath}#`;
+  }
+
+  const unix = Object.freeze({
+    user: unixUser,
+    host: unixHost,
+    home: unixHome,
+    prompt
+  });
+
+  global.FMOREAC = Object.freeze({ version: '0.2.0', check, unix });
 })(globalThis);

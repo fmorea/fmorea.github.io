@@ -396,7 +396,7 @@
               <span class="term-dot" style="background:#febc2e;"></span>
               <span class="term-dot" style="background:#28c840;"></span>
             </div>
-            <span style="margin-left:8px;flex:1;text-align:center;font-size:11px;">TTY 2 · lab@fmorea:~$</span>
+            <span id="termStaticPrompt" style="margin-left:8px;flex:1;text-align:center;font-size:11px;">TTY 2 · root@unix:~#</span>
           </div>
           <div class="term-output" id="termOutput"></div>
           <div class="term-input-row" id="termInputRow" style="display:none;">
@@ -404,7 +404,7 @@
             <input class="term-input" id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="digita e premi Invio…">
           </div>
           <div class="term-input-row">
-            <span class="term-prompt-label">lab@fmorea:~$ </span>
+            <span class="term-prompt-label" id="cmdPromptLabel">root@unix:~# </span>
             <input class="term-input" id="cmdInput" type="text" autocomplete="off" spellcheck="false" placeholder="gcc main.c -o main -Wall  oppure  ./main">
           </div>
         </div>
@@ -1900,7 +1900,9 @@ int main() {
 
   // ── Terminal ────────────────────────────────────────────────────────────
   const termOutput = document.getElementById('termOutput');
-  const shellPrompt = 'lab@fmorea:~$';
+  const shellPrompt = FMOREAC.unix.prompt();
+  document.getElementById('termStaticPrompt').textContent = 'TTY 2 · ' + shellPrompt;
+  document.getElementById('cmdPromptLabel').textContent = shellPrompt + ' ';
   let termHistory = [], histIdx = -1;
 
   function termLine(text, cls) {
@@ -2137,9 +2139,9 @@ int main() {
       termLine('Aperto in Nano: ' + name, 'info');
       return;
     }
-    if (prog === 'pwd') { termLine('/home/lab', ''); return; }
-    if (prog === 'whoami') { termLine('lab', ''); return; }
-    if (prog === 'uname') { termLine('Linux fmorea 6.6.0 #1 SMP x86_64 GNU/Linux', ''); return; }
+    if (prog === 'pwd') { termLine(FMOREAC.unix.home, ''); return; }
+    if (prog === 'whoami') { termLine(FMOREAC.unix.user, ''); return; }
+    if (prog === 'uname') { termLine('Linux ' + FMOREAC.unix.host + ' 6.6.0 #1 SMP x86_64 GNU/Linux', ''); return; }
     if (prog === 'gcc' || prog === 'cc') {
       // Parse: gcc file.c -o outname -Wall -std=c99 -lm
       let srcFile = null, outName = 'a.out';
