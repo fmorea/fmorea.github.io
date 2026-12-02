@@ -976,32 +976,58 @@ int main() {
     return vmFsQueue;
   }
 
-  function syncFileToVm(name) {
-    const cleanName = normalizeVmFileName(name);
-    const entry = files[name];
-    if (!cleanName || !entry || !linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
-    const content = entry.code;
+  function ensureVmDir(dirName) {
+    const cleanDir = normalizeVmFileName(dirName);
+    if (!cleanDir || !linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
     return enqueueVmFsTask(async () => {
       const fs9p = linuxEmulator && linuxEmulator.fs9p;
       if (!fs9p) return;
       isSyncingToVm = true;
       try {
-        const path = '/' + cleanName;
-        const bytes = textEncoder.encode(content);
-        const found = fs9p.SearchPath(path);
-        if (found && found.id !== -1) {
-          const inode = fs9p.GetInode(found.id);
-          await fs9p.ChangeSize(found.id, bytes.length);
-          await fs9p.set_data(found.id, bytes);
-          inode.size = bytes.length;
-          inode.mtime = Math.floor(Date.now() / 1000);
-        } else {
-          await linuxEmulator.create_file(path, bytes);
+        const found = fs9p.SearchPath('/' + cleanDir);
+        if (!found || found.id === -1) {
+          fs9p.CreateDirectory(cleanDir, 0);
         }
       } finally {
         isSyncingToVm = false;
       }
     });
+  }
+
+  function writeVmRawFileUnsafe(fs9p, vmPath, content) {
+    const bytes = typeof content === 'string' ? textEncoder.encode(content) : content;
+    const found = fs9p.SearchPath(vmPath);
+    if (found && found.id !== -1) {
+      const inode = fs9p.GetInode(found.id);
+      return fs9p.ChangeSize(found.id, bytes.length)
+        .then(() => fs9p.set_data(found.id, bytes))
+        .then(() => {
+          inode.size = bytes.length;
+          inode.mtime = Math.floor(Date.now() / 1000);
+        });
+    }
+    return linuxEmulator.create_file(vmPath, bytes);
+  }
+
+  function writeVmRawFile(vmPath, content) {
+    if (!vmPath || !linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
+    return enqueueVmFsTask(async () => {
+      const fs9p = linuxEmulator && linuxEmulator.fs9p;
+      if (!fs9p) return;
+      isSyncingToVm = true;
+      try {
+        await writeVmRawFileUnsafe(fs9p, vmPath, content);
+      } finally {
+        isSyncingToVm = false;
+      }
+    });
+  }
+
+  function syncFileToVm(name) {
+    const cleanName = normalizeVmFileName(name);
+    const entry = files[name];
+    if (!cleanName || !entry) return Promise.resolve();
+    return writeVmRawFile('/' + cleanName, entry.code);
   }
 
   function deleteFileFromVm(name) {
@@ -2377,6 +2403,303 @@ int main() {
     }
   }
 
+  let bridgePollTimer = null;
+  let bridgeInstalled = false;
+  const handledBridgeReqs = new Set();
+
+  function createSeededRng(seedNum) {
+    let state = (Number(seedNum) || 1) >>> 0;
+    return function() {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function parseKvReq(raw) {
+    if (!raw || !/\nEND\s*$/.test(raw)) return null;
+    const map = Object.create(null);
+    for (const line of raw.split('\n')) {
+      if (line === 'END' || !line) continue;
+      const eq = line.indexOf('=');
+      if (eq > 0) map[line.slice(0, eq)] = line.slice(eq + 1);
+    }
+    return map;
+  }
+
+  function installVmBridgeScripts() {
+    if (!linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
+    if (bridgeInstalled) return Promise.resolve();
+    const initSh = [
+      'mkdir -p /tmp/.fmorea/bin',
+      'cp /mnt/.fmorea/gcc.sh /tmp/.fmorea/bin/gcc',
+      'cp /mnt/.fmorea/run.sh /tmp/.fmorea/bin/fmorea-run',
+      'chmod +x /tmp/.fmorea/bin/gcc /tmp/.fmorea/bin/fmorea-run',
+      'ln -sf /tmp/.fmorea/bin/gcc /tmp/.fmorea/bin/cc',
+      'export PATH="/tmp/.fmorea/bin:$PATH"',
+      "export PS1='root@linux:\\w# '",
+      'cd /mnt',
+      ''
+    ].join('\n');
+
+    const gccSh = `#!/bin/sh
+OUT="a.out"
+SRC=""
+EXPECT_OUT=0
+for ARG in "$@"; do
+  if [ "$EXPECT_OUT" -eq 1 ]; then
+    OUT="$ARG"
+    EXPECT_OUT=0
+    continue
+  fi
+  case "$ARG" in
+    --version|-v)
+      echo "gcc (FMOREA C99/v86 bridge) 1.0"
+      exit 0
+      ;;
+    --help)
+      echo "Uso: gcc <file.c> [-o <output>] [-Wall] [-std=c99] [-lm]"
+      exit 0
+      ;;
+    -o)
+      EXPECT_OUT=1
+      ;;
+    -o*)
+      OUT="\${ARG#-o}"
+      ;;
+    -*)
+      ;;
+    *)
+      if [ -z "$SRC" ]; then
+        SRC="$ARG"
+      fi
+      ;;
+  esac
+done
+
+if [ "$EXPECT_OUT" -eq 1 ]; then
+  echo "gcc: error: missing filename after '-o'" >&2
+  exit 1
+fi
+if [ -z "$SRC" ]; then
+  echo "gcc: fatal error: no input files" >&2
+  exit 1
+fi
+if [ ! -f "$SRC" ] && [ -f "\${SRC}.c" ]; then
+  SRC="\${SRC}.c"
+fi
+if [ ! -f "$SRC" ]; then
+  echo "gcc: error: $SRC: No such file or directory" >&2
+  exit 1
+fi
+
+mkdir -p /mnt/.fmorea
+ID="g_\$\$_$(date +%s 2>/dev/null || echo 0)"
+SRC_COPY="/mnt/.fmorea/src_\${ID}.c"
+PROG_COPY="/mnt/.fmorea/prog_\${ID}.c"
+MSG_FILE="/mnt/.fmorea/msg_\${ID}.txt"
+RES_FILE="/mnt/.fmorea/res_\${ID}"
+REQ_FILE="/mnt/.fmorea/req_\${ID}"
+
+rm -f "$MSG_FILE" "$RES_FILE" "$REQ_FILE" "$SRC_COPY" "$PROG_COPY"
+cp "$SRC" "$SRC_COPY" || { echo "gcc: error reading $SRC" >&2; exit 1; }
+printf 'type=gcc\\nid=%s\\nsrc=%s\\nout=%s\\nEND\\n' "$ID" "$SRC" "$OUT" > "$REQ_FILE"
+
+WAIT=0
+while [ ! -s "$RES_FILE" ]; do
+  WAIT=$((WAIT + 1))
+  if [ "$WAIT" -gt 240 ]; then
+    rm -f "$REQ_FILE" "$SRC_COPY"
+    echo "gcc: timeout risposta host" >&2
+    exit 1
+  fi
+  usleep 25000 2>/dev/null || sleep 1
+done
+
+if [ -s "$MSG_FILE" ]; then
+  cat "$MSG_FILE" >&2
+fi
+CODE=$(tr -d '\\r\\n' < "$RES_FILE" 2>/dev/null)
+rm -f "$REQ_FILE" "$RES_FILE" "$MSG_FILE" "$SRC_COPY"
+
+if [ "$CODE" = "0" ]; then
+  cat <<EOF > "$OUT"
+#!/bin/sh
+# fmorea-exec: $SRC
+exec /tmp/.fmorea/bin/fmorea-run "$PROG_COPY" "\\$@"
+EOF
+  chmod +x "$OUT"
+  exit 0
+fi
+rm -f "$PROG_COPY"
+exit 1
+`;
+
+    const runSh = `#!/bin/sh
+PROG="$1"
+if [ -z "$PROG" ] || [ ! -f "$PROG" ]; then
+  echo "fmorea-run: programma non trovato: $PROG" >&2
+  exit 127
+fi
+
+mkdir -p /mnt/.fmorea
+RUN_ID="r_\$\$_$(date +%s 2>/dev/null || echo 0)"
+STDIN_FILE="/mnt/.fmorea/stdin_\${RUN_ID}.txt"
+: > "$STDIN_FILE"
+SEED=$(date +%s 2>/dev/null || echo 1)
+STEP=0
+EOF_FLAG=0
+PREV_LEN=0
+
+cleanup() {
+  rm -f "$STDIN_FILE" /mnt/.fmorea/rreq_\${RUN_ID}_* /mnt/.fmorea/rres_\${RUN_ID}_* /mnt/.fmorea/rout_\${RUN_ID}_* /mnt/.fmorea/rerr_\${RUN_ID}_* 2>/dev/null
+}
+trap cleanup EXIT INT TERM
+
+while true; do
+  STEP=$((STEP + 1))
+  REQ="/mnt/.fmorea/rreq_\${RUN_ID}_\${STEP}"
+  RES="/mnt/.fmorea/rres_\${RUN_ID}_\${STEP}"
+  OUT="/mnt/.fmorea/rout_\${RUN_ID}_\${STEP}.txt"
+  ERR="/mnt/.fmorea/rerr_\${RUN_ID}_\${STEP}.txt"
+  rm -f "$RES" "$OUT" "$ERR"
+  printf 'type=run\\nrun_id=%s\\nstep=%s\\nprog=%s\\nseed=%s\\neof=%s\\nprev_len=%s\\nEND\\n' \\
+    "$RUN_ID" "$STEP" "$PROG" "$SEED" "$EOF_FLAG" "$PREV_LEN" > "$REQ"
+
+  WAIT=0
+  while [ ! -s "$RES" ]; do
+    WAIT=$((WAIT + 1))
+    if [ "$WAIT" -gt 400 ]; then
+      echo "fmorea-run: timeout runtime host" >&2
+      exit 1
+    fi
+    usleep 20000 2>/dev/null || sleep 1
+  done
+
+  [ -s "$ERR" ] && cat "$ERR" >&2
+  [ -s "$OUT" ] && cat "$OUT"
+
+  STATUS=$(sed -n '1p' "$RES" | tr -d '\\r')
+  CODE=$(sed -n '2p' "$RES" | tr -d '\\r')
+  PREV_LEN=$(sed -n '3p' "$RES" | tr -d '\\r')
+  rm -f "$REQ" "$RES" "$OUT" "$ERR"
+
+  if [ "$STATUS" = "need_input" ]; then
+    if IFS= read -r LINE; then
+      printf '%s\\n' "$LINE" >> "$STDIN_FILE"
+    else
+      EOF_FLAG=1
+    fi
+    continue
+  fi
+
+  exit "\${CODE:-0}"
+done
+`;
+
+    return ensureVmDir('.fmorea')
+      .then(() => writeVmRawFile('/.fmorea/init.sh', initSh))
+      .then(() => writeVmRawFile('/.fmorea/gcc.sh', gccSh))
+      .then(() => writeVmRawFile('/.fmorea/run.sh', runSh))
+      .then(() => { bridgeInstalled = true; });
+  }
+
+  function processVmBridgeRequests() {
+    if (!linuxEmulator || !linuxEmulator.fs9p) return Promise.resolve();
+    return enqueueVmFsTask(async () => {
+      const fs9p = linuxEmulator && linuxEmulator.fs9p;
+      if (!fs9p) return;
+      const dirFound = fs9p.SearchPath('/.fmorea');
+      if (!dirFound || dirFound.id === -1) return;
+      const entries = fs9p.read_dir('/.fmorea') || [];
+      let needsRetry = false;
+
+      for (const name of entries) {
+        if (!name.startsWith('req_') && !name.startsWith('rreq_')) continue;
+        if (handledBridgeReqs.has(name)) continue;
+
+        const bytes = await linuxEmulator.read_file('/.fmorea/' + name);
+        if (!bytes) { needsRetry = true; continue; }
+        const req = parseKvReq(textDecoder.decode(bytes));
+        if (!req) { needsRetry = true; continue; }
+
+        handledBridgeReqs.add(name);
+        isSyncingToVm = true;
+        try {
+          if (req.type === 'gcc' && req.id) {
+            const srcBytes = await linuxEmulator.read_file('/.fmorea/src_' + req.id + '.c');
+            const source = srcBytes ? textDecoder.decode(srcBytes) : '';
+            const errors = FMOREAC.check(source);
+            const realErrors = errors.filter(e => !e.msg.startsWith('warning'));
+            const warnings = errors.filter(e => e.msg.startsWith('warning'));
+            const srcLabel = req.src || 'main.c';
+            const lines = [];
+            for (const w of warnings) {
+              lines.push(srcLabel + ':' + w.ln + ': warning: ' + w.msg.replace(/^warning:\s*/, ''));
+            }
+            for (const err of realErrors) {
+              lines.push(srcLabel + ':' + err.ln + ': error: ' + err.msg);
+            }
+            if (realErrors.length > 0) {
+              lines.push('gcc: compilazione fallita (' + realErrors.length + ' errori).');
+            }
+            if (lines.length) {
+              await writeVmRawFileUnsafe(fs9p, '/.fmorea/msg_' + req.id + '.txt', lines.join('\n') + '\n');
+            }
+            if (realErrors.length === 0) {
+              await writeVmRawFileUnsafe(fs9p, '/.fmorea/prog_' + req.id + '.c', source);
+            }
+            await writeVmRawFileUnsafe(fs9p, '/.fmorea/res_' + req.id, (realErrors.length === 0 ? '0' : '1') + '\n');
+          } else if (req.type === 'run' && req.run_id && req.step && req.prog) {
+            const vmProgPath = req.prog.replace(/^\/mnt/, '');
+            const progBytes = await linuxEmulator.read_file(vmProgPath);
+            const source = progBytes ? textDecoder.decode(progBytes) : '';
+            const stdinBytes = await linuxEmulator.read_file('/.fmorea/stdin_' + req.run_id + '.txt').catch(() => null);
+            const stdinText = stdinBytes ? textDecoder.decode(stdinBytes) : '';
+            const stdinLines = stdinText ? stdinText.split('\n') : [];
+            if (stdinLines.length && stdinLines[stdinLines.length - 1] === '') stdinLines.pop();
+
+            const prevLen = parseInt(req.prev_len || '0', 10) || 0;
+            const eof = req.eof === '1';
+            const result = interpret(source, stdinLines, {
+              needInputThrows: !eof,
+              rng: createSeededRng(req.seed)
+            });
+            const fullOut = result.rawOutput !== undefined ? result.rawOutput : result.output.join('\n');
+            const deltaOut = fullOut.slice(prevLen);
+            const prefix = '/.fmorea/r';
+            const suffix = '_' + req.run_id + '_' + req.step;
+
+            if (prevLen === 0 && result.warnings && result.warnings.length) {
+              await writeVmRawFileUnsafe(fs9p, prefix + 'err' + suffix + '.txt', result.warnings.join('\n') + '\n');
+            }
+            if (deltaOut) {
+              await writeVmRawFileUnsafe(fs9p, prefix + 'out' + suffix + '.txt', deltaOut);
+            }
+            const status = result.status === 'need_input' ? 'need_input' : 'done';
+            await writeVmRawFileUnsafe(
+              fs9p,
+              prefix + 'res' + suffix,
+              status + '\n' + String(result.exitCode || 0) + '\n' + String(fullOut.length) + '\n'
+            );
+          }
+        } finally {
+          isSyncingToVm = false;
+        }
+      }
+
+      if (needsRetry) scheduleBridgeCheck(20);
+    });
+  }
+
+  function scheduleBridgeCheck(delayMs = 5) {
+    clearTimeout(bridgePollTimer);
+    bridgePollTimer = setTimeout(() => {
+      processVmBridgeRequests();
+    }, delayMs);
+  }
+
   function showLinuxSerialByte(byte) {
     shellPromptTail = (shellPromptTail + String.fromCharCode(byte)).slice(-16);
     if (!shellPromptConfigured && shellPromptTail.endsWith('~% ')) {
@@ -2386,10 +2709,10 @@ int main() {
       fitLinuxTerminal();
       const cols = linuxTerm ? linuxTerm.cols : 80;
       const rows = linuxTerm ? linuxTerm.rows : 24;
-      syncAllFilesToVm().finally(() => {
+      Promise.all([installVmBridgeScripts(), syncAllFilesToVm()]).finally(() => {
         if (!linuxEmulator) return;
         linuxEmulator.serial0_send(
-          "stty cols " + cols + " rows " + rows + " && cd /mnt && export PS1='root@linux:\\w# '\n"
+          'stty cols ' + cols + ' rows ' + rows + ' && . /mnt/.fmorea/init.sh\n'
         );
       });
       setVmStatus('Shell Linux pronta (/mnt)', '#16a34a');
@@ -2399,6 +2722,8 @@ int main() {
 
   function startLinuxVm() {
     vmReady = false;
+    bridgeInstalled = false;
+    handledBridgeReqs.clear();
     shellPromptTail = '';
     shellPromptConfigured = false;
     updateNanoSyncBadge();
@@ -2435,6 +2760,19 @@ int main() {
             }
             return true;
           });
+          if (typeof this.attachCustomWheelEventHandler === 'function') {
+            this.attachCustomWheelEventHandler(ev => {
+              if (!this.textarea || document.activeElement !== this.textarea) return false;
+              if (this.buffer && this.buffer.active && this.buffer.active.type === 'alternate') return false;
+              const vp = this.element && this.element.querySelector('.xterm-viewport');
+              if (!vp) return false;
+              const maxScroll = vp.scrollHeight - vp.clientHeight;
+              if (maxScroll <= 2) return false;
+              if (ev.deltaY < 0 && vp.scrollTop <= 1) return false;
+              if (ev.deltaY > 0 && vp.scrollTop >= maxScroll - 2) return false;
+              return true;
+            });
+          }
           requestAnimationFrame(scheduleFitLinuxTerminal);
         }
       };
@@ -2464,9 +2802,13 @@ int main() {
         updateNanoSyncBadge();
         if (linuxEmulator && linuxEmulator.fs9p) {
           linuxEmulator.fs9p.NotifyListeners = () => {
-            if (!isSyncingToVm) scheduleSyncFromVm();
+            if (!isSyncingToVm) {
+              scheduleBridgeCheck(0);
+              scheduleSyncFromVm();
+            }
           };
         }
+        installVmBridgeScripts();
         syncAllFilesToVm();
         setVmStatus('Avvio kernel Linux…', '#2563eb');
         document.getElementById('termStaticPrompt').textContent = 'TTY 2 · serial0 (ttyS0)';
