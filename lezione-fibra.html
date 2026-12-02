@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lezione di Telecomunicazioni sulla fibra ottica, con attività guidata nel simulatore FTTH.">
+  <title>Lezione · Fibra ottica | Telecomunicazioni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --emerald: #047857;
+      --amber: #92400e;
+      --rose: #be123c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      color: var(--slate-900);
+      background-color: #f1f5f9;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, a { font: inherit; }
+    button {
+      min-height: 38px;
+      padding: 7px 13px;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--slate-700);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { border-color: #94a3b8; background: var(--slate-100); }
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid #60a5fa;
+      outline-offset: 2px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px clamp(12px, 3vw, 32px);
+      border-bottom: 1px solid var(--slate-200);
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 1px 3px rgba(15,23,42,.05);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .back-link, .sim-link {
+      display: inline-flex;
+      min-height: 36px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border: 1px solid var(--slate-300);
+      border-radius: 999px;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .sim-link { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .sim-link:hover { background: #1d4ed8; }
+    .brand-label { color: var(--slate-800); font-size: 13px; font-weight: 800; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .presentation {
+      width: min(1200px, calc(100% - 32px));
+      min-height: min(700px, calc(100vh - 130px));
+      margin: 24px auto 10px;
+      overflow: hidden;
+      border: 1px solid var(--slate-300);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 20px 45px -10px rgba(15,23,42,.08);
+    }
+    .slide {
+      min-height: min(700px, calc(100vh - 130px));
+      padding: clamp(22px, 4vw, 44px);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      animation: appear .2s ease-out;
+    }
+    .slide.active { display: flex; }
+    @keyframes appear { from { opacity: .5; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .slide-head { margin-bottom: 18px; }
+    .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--slate-500);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .chip {
+      padding: 3px 10px;
+      border: 1px solid var(--primary-border);
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      letter-spacing: .3px;
+    }
+    .chip.gold { border-color: #fde68a; background: #fffbeb; color: var(--amber); }
+    .chip.green { border-color: #a7f3d0; background: #ecfdf5; color: var(--emerald); }
+    h1 { margin: 0 0 8px; color: var(--slate-900); font-size: clamp(26px, 4vw, 38px); line-height: 1.16; letter-spacing: -.8px; }
+    h2 { margin: 0 0 8px; color: var(--slate-800); font-size: 17px; }
+    .subtitle { max-width: 900px; margin: 0; color: var(--slate-600); font-size: 15px; }
+    .slide-body { display: flex; flex: 1; flex-direction: column; gap: 15px; }
+    .grid-2, .grid-3 { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      min-width: 0;
+      padding: 16px 18px;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      background: var(--slate-50);
+    }
+    .card.white { background: #fff; }
+    .card.blue { border-color: var(--primary-border); background: var(--primary-light); }
+    .card.green { border-color: #a7f3d0; background: #ecfdf5; }
+    .card.gold { border-color: #fde68a; background: #fffbeb; }
+    .card p, .card li { margin: 5px 0 0; color: var(--slate-600); font-size: 13px; }
+    .card ul, .card ol { margin: 7px 0 0; padding-left: 19px; }
+    .card li + li { margin-top: 5px; }
+    .card-title { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; font-size: 14px; font-weight: 800; }
+    .icon {
+      display: inline-grid;
+      width: 31px;
+      height: 31px;
+      flex: 0 0 31px;
+      place-items: center;
+      border: 1px solid var(--primary-border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--primary);
+      font-size: 14px;
+    }
+    .formula {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border: 1px solid var(--primary-border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--primary);
+      font: 600 14px/1.6 "JetBrains Mono", monospace;
+      text-align: center;
+    }
+    .small-note { color: var(--slate-500); font-size: 11px; }
+    .visual {
+      display: grid;
+      min-height: 220px;
+      place-items: center;
+      padding: 12px;
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .visual svg { display: block; width: 100%; max-height: 270px; }
+    .label-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .label {
+      padding: 4px 8px;
+      border: 1px solid var(--slate-200);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--slate-700);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .label::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--swatch, #64748b); }
+    .metric { color: var(--primary); font: 800 24px/1.1 "JetBrains Mono", monospace; }
+    .metric-caption { margin-top: 5px; color: var(--slate-500); font-size: 11px; }
+    .step-list { counter-reset: step; list-style: none; padding: 0 !important; }
+    .step-list li { position: relative; min-height: 31px; margin: 8px 0 !important; padding-left: 39px; }
+    .step-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: -2px;
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      border: 1px solid var(--primary-border);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .warning { color: var(--rose) !important; font-weight: 700; }
+    .deck-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 10px clamp(12px, 3vw, 32px);
+      border-top: 1px solid var(--slate-200);
+      background: rgba(255,255,255,.97);
+    }
+    .counter { color: var(--slate-500); font-size: 12px; }
+    .counter b { color: var(--slate-900); }
+    .slide-name { overflow: hidden; color: var(--slate-600); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+    .nav-buttons { display: flex; justify-content: flex-end; gap: 7px; }
+    .nav-buttons .next { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .nav-buttons button:disabled { opacity: .45; cursor: default; }
+    .progress { height: 3px; background: var(--slate-100); }
+    .progress > span { display: block; width: 10%; height: 100%; background: var(--primary); transition: width .2s ease; }
+    dialog {
+      width: min(620px, calc(100% - 28px));
+      max-height: 80vh;
+      padding: 20px;
+      border: 1px solid var(--slate-300);
+      border-radius: 16px;
+      color: var(--slate-900);
+      box-shadow: 0 18px 60px rgba(15,23,42,.25);
+    }
+    dialog::backdrop { background: rgba(15,23,42,.48); }
+    .overview-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .overview-list { display: grid; gap: 7px; }
+    .overview-list button { width: 100%; text-align: left; }
+    .overview-list button[aria-current="true"] { border-color: var(--primary-border); background: var(--primary-light); color: var(--primary); }
+    .sim-callout { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 9px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; }
+    .sim-callout:hover { background: #1d4ed8; }
+
+    @media (max-width: 760px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .presentation, .slide { min-height: calc(100vh - 160px); }
+      .presentation { width: calc(100% - 16px); margin-top: 8px; }
+      .deck-footer { grid-template-columns: 1fr auto; gap: 5px; }
+      .slide-name { grid-row: 2; grid-column: 1 / -1; text-align: left; }
+      .nav-buttons { grid-column: 2; grid-row: 1; }
+      .brand-label { display: none; }
+      .card { padding: 14px; }
+    }
+    @media (max-width: 420px) {
+      .back-link, .sim-link { padding: 6px 9px; font-size: 12px; }
+      .topbar { gap: 7px; }
+      .top-actions button { padding: 6px 8px; font-size: 12px; }
+      .formula { font-size: 12px; }
+    }
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      body { display: block; background: #fff; }
+      .topbar, .deck-footer, .progress, dialog { display: none !important; }
+      .presentation { width: 100%; min-height: 0; margin: 0; overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+      .slide, .slide.active {
+        display: flex !important;
+        width: 100%;
+        min-height: 175mm;
+        padding: 10mm;
+        break-after: page;
+        page-break-after: always;
+        animation: none;
+      }
+      .slide:last-child { break-after: auto; page-break-after: auto; }
+      .card { break-inside: avoid; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="index.html">← Piattaforma</a>
+      <span class="brand-label">IIS “Luigi Lagrange” · Telecomunicazioni</span>
+    </div>
+    <div class="top-actions">
+      <a class="sim-link" href="fibra.html" target="_blank" rel="noopener">Apri simulatore Fibra ↗</a>
+      <button type="button" id="overviewButton">☷ Indice</button>
+      <button type="button" onclick="window.print()">⎙ Stampa / PDF</button>
+      <button type="button" id="fullscreenButton">⛶ Schermo intero</button>
+    </div>
+  </header>
+
+  <main class="presentation" id="presentation">
+    <section class="slide active" id="slide-1" data-title="La fibra ottica: dal vetro alla rete">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip gold">Telecomunicazioni · Lezione</span><span class="chip green">Lezione + laboratorio</span></div>
+          <h1>La fibra ottica:<br>dal vetro alla rete</h1>
+          <p class="subtitle">Come viaggia l’informazione nella fibra, da che cosa è composta e come si riconosce il suo percorso in una rete FTTH.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card blue">
+            <div class="card-title"><span class="icon">◎</span>La domanda guida</div>
+            <p>Come può un impulso luminoso percorrere chilometri di vetro e arrivare fino a una casa, pur attraversando curve, giunzioni e connettori?</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">⏱</span>Proposta didattica</div>
+            <p><b>Durata:</b> circa 50 minuti · spiegazione, lettura di schemi, esplorazione del simulatore e verifica finale.</p>
+            <p class="small-note">Materiale: questa presentazione e la pagina “Laboratorio FTTH”.</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="metric">01</div><div class="metric-caption">Struttura: core, cladding e rivestimenti</div></div>
+        <div class="card"><div class="metric">02</div><div class="metric-caption">Fisica: riflessione totale e guida della luce</div></div>
+        <div class="card"><div class="metric">03</div><div class="metric-caption">Rete: collegamenti e collaudo FTTH</div></div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-2" data-title="Obiettivi e percorso">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">01 · Obiettivi</span></div>
+          <h1>Che cosa saprai fare</h1>
+          <p class="subtitle">Al termine della lezione dovresti riuscire a spiegare la guida ottica e leggere una tratta FTTH, usando correttamente il lessico tecnico.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="icon">A</span>Conoscere</div>
+            <ul>
+              <li>Distinguere <b>core</b>, <b>cladding</b>, rivestimento primario e guaina.</li>
+              <li>Descrivere la riflessione totale interna e il ruolo degli indici di rifrazione.</li>
+              <li>Riconoscere fibra monomodale, multimodale e i principali elementi di una tratta FTTH.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">B</span>Applicare</div>
+            <ul>
+              <li>Prevedere quando la luce rimane confinata nel core.</li>
+              <li>Individuare dove una tratta può perdere potenza ottica.</li>
+              <li>Seguire nel simulatore un percorso dalla rete di distribuzione verso l’utente.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">!</span>Parole chiave</div>
+        <p>Indice di rifrazione · angolo critico · attenuazione · dispersione · giunzione · connettore · splitter · ONT.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-3" data-title="Anatomia della fibra">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">02 · Struttura</span></div>
+          <h1>Anatomia: core, cladding e protezioni</h1>
+          <p class="subtitle">La fibra nuda è un sottile elemento di vetro. I rivestimenti la proteggono, ma non sono ciò che confina la luce.</p>
+        </div>
+        <div class="grid-2">
+          <div class="visual">
+            <svg viewBox="0 0 560 280" role="img" aria-labelledby="fiberCrossTitle fiberCrossDesc">
+              <title id="fiberCrossTitle">Sezione trasversale di un cavo in fibra ottica</title>
+              <desc id="fiberCrossDesc">Strati concentrici: core, cladding, coating, buffer o elementi di rinforzo e guaina esterna.</desc>
+              <circle cx="160" cy="140" r="115" fill="#334155"/>
+              <circle cx="160" cy="140" r="92" fill="#f97316"/>
+              <circle cx="160" cy="140" r="66" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
+              <circle cx="160" cy="140" r="28" fill="#2563eb"/>
+              <circle cx="160" cy="140" r="5" fill="#fff"/>
+              <g fill="none" stroke="#475569" stroke-width="1.5">
+                <path d="M183 138H350L377 62H408"/>
+                <path d="M211 106H350L377 104H408"/>
+                <path d="M224 143H350L377 146H408"/>
+                <path d="M219 177H350L377 188H408"/>
+                <path d="M199 215H350L377 232H408"/>
+              </g>
+              <g font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#1e293b">
+                <text x="417" y="67">Core / nucleo</text>
+                <text x="417" y="109">Cladding / mantello</text>
+                <text x="417" y="151">Coating primario</text>
+                <text x="417" y="193">Buffer / rinforzi</text>
+                <text x="417" y="237">Guaina del cavo</text>
+              </g>
+              <text x="160" y="270" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">Sezione schematica · non in scala</text>
+              <text x="94" y="146" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="white">core</text>
+            </svg>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">◎</span>Strati e funzioni</div>
+            <ul>
+              <li><b>Core (nucleo):</b> vetro attraversato principalmente dal campo ottico.</li>
+              <li><b>Cladding (mantello ottico):</b> vetro con indice di rifrazione leggermente inferiore; con il core forma la guida d’onda.</li>
+              <li><b>Coating primario:</b> polimero aderente al vetro, protegge da microcurvature e umidità.</li>
+              <li><b>Buffer, rinforzi e guaina:</b> protezione e resistenza meccanica del cavo; materiali e struttura variano con l’impiego.</li>
+            </ul>
+            <p class="small-note">Non confondere il cladding ottico con la guaina esterna del cavo.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card blue">
+        <div class="card-title"><span class="icon">→</span>Idea da ricordare</div>
+        <p><b>Core + cladding guidano la luce.</b> I rivestimenti esterni proteggono la fibra da danni fisici e ambientali.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-4" data-title="Come resta confinata la luce">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">03 · Principio fisico</span><span class="chip green">Ottica geometrica</span></div>
+          <h1>Riflessione totale interna</h1>
+          <p class="subtitle">Il core ha indice di rifrazione maggiore del cladding. Alla loro interfaccia la luce può riflettersi e proseguire lungo la fibra.</p>
+        </div>
+        <div class="grid-2">
+          <div class="visual">
+            <svg viewBox="0 0 620 280" role="img" aria-labelledby="rayTitle rayDesc">
+              <title id="rayTitle">Raggio luminoso guidato nel core della fibra</title>
+              <desc id="rayDesc">Un raggio rosso si riflette sull'interfaccia core-cladding; la normale tratteggiata indica come si misura l'angolo di incidenza.</desc>
+              <rect x="28" y="58" width="564" height="164" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+              <rect x="28" y="103" width="564" height="74" fill="#1e3a8a"/>
+              <text x="43" y="88" fill="#475569" font-family="Inter" font-size="15" font-weight="700">cladding · n₂ = 1,42</text>
+              <text x="43" y="202" fill="#475569" font-family="Inter" font-size="15" font-weight="700">cladding · n₂</text>
+              <text x="47" y="145" fill="white" font-family="Inter" font-size="15" font-weight="700">core · n₁ = 1,48</text>
+              <path d="M155 169L365 110L575 169" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M365 110V178" stroke="#f8fafc" stroke-width="2" stroke-dasharray="5 5"/>
+              <path d="M365 145A35 35 0 0 1 332 125" fill="none" stroke="#fff" stroke-width="2"/>
+              <text x="327" y="153" fill="white" font-family="JetBrains Mono" font-size="14">θᵢ</text>
+              <path d="M155 169h29l-9-8m9 8-9 8" fill="none" stroke="#fbbf24" stroke-width="3"/>
+              <path d="M546 161h29l-9-8m9 8-9 8" fill="none" stroke="#fbbf24" stroke-width="3"/>
+            </svg>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">∠</span>Legge di Snell</div>
+            <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
+            <p>Gli angoli si misurano rispetto alla <b>normale</b> alla superficie di separazione.</p>
+            <div class="formula">θ<sub>c</sub> = arcsin(n₂ / n₁) ≈ 73,6°*</div>
+            <p>Se la luce parte dal core e l’angolo d’incidenza supera l’angolo critico, si ha riflessione totale interna. La luce resta guidata idealmente, nonostante le riflessioni.</p>
+            <p class="small-note">*Esempio con n₁ = 1,48 e n₂ = 1,42; angoli misurati rispetto alla normale.</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card green"><div class="card-title"><span class="icon">✓</span>Condizioni</div><p>Propagazione dal mezzo a indice maggiore al minore · angolo d’incidenza oltre θ<sub>c</sub>.</p></div>
+        <div class="card gold"><div class="card-title"><span class="icon">!</span>Attenzione</div><p>Il raggio a zig-zag è un modello intuitivo: in fibra reale la luce è descritta da modi/campi elettromagnetici.</p></div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-5" data-title="Monomodale e multimodale">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">04 · Tipi di fibra</span></div>
+          <h1>Monomodale e multimodale</h1>
+          <p class="subtitle">Il diametro del core determina quanti modi di propagazione possono essere guidati nelle condizioni di esercizio.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card blue">
+            <div class="card-title"><span class="icon">1</span>Monomodale · SM</div>
+            <div class="formula">core ≈ 8–10 µm · cladding ≈ 125 µm</div>
+            <ul>
+              <li>Un solo modo spaziale fondamentale nella banda di utilizzo.</li>
+              <li>Adatta a collegamenti di lunga distanza e reti di accesso.</li>
+              <li>Tipiche fibre di accesso: famiglia ITU-T G.652; versioni ottimizzate per accesso/bending secondo specifica.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">≋</span>Multimodale · MM</div>
+            <div class="formula">core 50 µm o 62,5 µm · cladding ≈ 125 µm</div>
+            <ul>
+              <li>Propaga più modi: i percorsi possono avere tempi di arrivo differenti.</li>
+              <li>La dispersione modale limita il prodotto distanza-banda.</li>
+              <li>Comune in collegamenti più brevi, per esempio all’interno di edifici e data center.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">≠</span>Non confrontare solo il diametro</div>
+        <p>La scelta dipende da distanza, velocità, ricetrasmettitori, connettori, budget ottico e standard della tratta. I diametri indicati sono valori nominali tipici, non tutte le varianti.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-6" data-title="Prestazioni e bilancio ottico">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">05 · Prestazioni</span></div>
+          <h1>Attenuazione, dispersione e budget</h1>
+          <p class="subtitle">Il ricevitore deve ricevere potenza sufficiente e impulsi ancora distinguibili. Ogni tratta reale ha perdite e limiti di trasmissione.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title"><span class="icon">↓</span>Attenuazione</div>
+            <p>Riduzione della potenza ottica con distanza e attraversamento di componenti. Si esprime spesso in dB o dB/km.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">≈</span>Dispersione</div>
+            <p>Allargamento temporale degli impulsi: può causare sovrapposizione e limitare la capacità del collegamento.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="icon">↯</span>Cause pratiche</div>
+            <p>Connettori sporchi o disallineati, giunzioni, splitter, pieghe strette e danneggiamenti.</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card blue">
+          <div class="card-title"><span class="icon">dB</span>Bilancio in potenza</div>
+          <div class="formula">P<sub>RX</sub> = P<sub>TX</sub> − L<sub>totale</sub></div>
+          <p>L<sub>totale</sub> somma le perdite di fibra, connettori, giunzioni, splitter e margine di progetto, in dB.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">∑</span>Esempio di stima</div>
+          <p>Tratta 2 km × 0,20 dB/km = <b>0,40 dB</b> di fibra. Aggiungendo connettori, giunzioni e splitter, il totale aumenta: la sola lunghezza non basta per prevedere la potenza ricevuta.</p>
+          <p class="small-note">Valore d’attenuazione illustrativo: dipende da fibra, lunghezza d’onda e specifica.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-7" data-title="Terminazioni e buone pratiche">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">06 · Lavorare sulla tratta</span></div>
+          <h1>Connettori, giunzioni e cura della fibra</h1>
+          <p class="subtitle">Ogni discontinuità è un punto da terminare correttamente, proteggere e verificare.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="icon">⌁</span>Due modi di unire le fibre</div>
+            <ul>
+              <li><b>Connettore:</b> accoppiamento rimovibile, utilizzato in pannelli, apparati e prese utente.</li>
+              <li><b>Giunzione a fusione:</b> unione permanente con allineamento e fusione dei vetri; perdita tipicamente contenuta se eseguita correttamente.</li>
+              <li>Le terminazioni APC e UPC hanno geometrie di lucidatura diverse: non si accoppiano tra loro.</li>
+            </ul>
+          </div>
+          <div class="card gold">
+            <div class="card-title"><span class="icon">⚠</span>Sicurezza e qualità</div>
+            <ul>
+              <li class="warning">Non guardare mai dentro una fibra o una porta ottica: il fascio può essere invisibile.</li>
+              <li>Tenere puliti e protetti connettori e ferrule; usare gli strumenti e le procedure previste.</li>
+              <li>Rispettare il raggio minimo di curvatura indicato dal produttore.</li>
+              <li>Raccogliere gli sfridi di fibra in un contenitore dedicato: le schegge sono molto sottili.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card blue">
+        <div class="card-title"><span class="icon">✓</span>Collaudo</div>
+        <p>Ispezione e pulizia dei connettori, verifica della continuità e misure con strumentazione appropriata (per esempio sorgente e misuratore di potenza, o OTDR secondo il test richiesto).</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-8" data-title="Una tratta FTTH">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">07 · Applicazione</span><span class="chip green">Simulatore FTTH</span></div>
+          <h1>Dalla centrale fino all’abitazione</h1>
+          <p class="subtitle">FTTH (Fiber To The Home): la fibra arriva fino alla sede dell’utente. Nell’abitazione, l’ONT converte il segnale ottico in interfacce utilizzabili dal router.</p>
+        </div>
+        <div class="visual">
+          <svg viewBox="0 0 920 180" role="img" aria-labelledby="ftthTitle ftthDesc">
+            <title id="ftthTitle">Percorso semplificato di una rete FTTH</title>
+            <desc id="ftthDesc">Percorso dal terminale di linea ottica attraverso la distribuzione, uno splitter passivo e il punto di terminazione fino a ONT e router.</desc>
+            <defs>
+              <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1e40af"/></marker>
+            </defs>
+            <path d="M135 83H250M365 83H480M595 83H710M825 83H876" fill="none" stroke="#1e40af" stroke-width="4" marker-end="url(#arrowHead)"/>
+            <g font-family="Inter, sans-serif" text-anchor="middle">
+              <g transform="translate(78 39)"><rect width="114" height="88" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/><text x="57" y="35" fill="#1e40af" font-size="17" font-weight="800">OLT</text><text x="57" y="60" fill="#475569" font-size="12">centrale</text></g>
+              <g transform="translate(250 39)"><rect width="115" height="88" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="57" y="34" fill="#1e293b" font-size="15" font-weight="800">Distribuzione</text><text x="57" y="59" fill="#475569" font-size="12">cavi · giunzioni</text></g>
+              <g transform="translate(480 39)"><rect width="115" height="88" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="2"/><text x="57" y="34" fill="#92400e" font-size="15" font-weight="800">Splitter</text><text x="57" y="59" fill="#475569" font-size="12">passivo · 1:N</text></g>
+              <g transform="translate(710 39)"><rect width="115" height="88" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><text x="57" y="34" fill="#1e293b" font-size="15" font-weight="800">PTE · drop</text><text x="57" y="59" fill="#475569" font-size="12">verso l’utente</text></g>
+            </g>
+            <text x="876" y="75" fill="#047857" font-family="Inter" font-size="13" font-weight="800">ONT</text>
+            <text x="876" y="96" fill="#475569" font-family="Inter" font-size="11">→ router</text>
+            <text x="460" y="160" text-anchor="middle" fill="#64748b" font-family="Inter" font-size="12">Schema funzionale semplificato: topologia e nomi dei punti di rete possono variare.</text>
+          </svg>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="icon">⇢</span>Che cosa modella la pagina Fibra?</div>
+          <p>Una rete didattica di installazione e collaudo: elementi FTTH, fibre colorate, permute e verifica del percorso/segnale dimostrativo.</p>
+        </div>
+        <div class="card blue">
+          <div class="card-title"><span class="icon">↗</span>Apri il simulatore</div>
+          <p>Usa l’attività guidata della prossima scheda mentre esplori in un’altra scheda del browser.</p>
+          <p style="margin-top:11px"><a class="sim-callout" href="fibra.html" target="_blank" rel="noopener">Avvia Laboratorio FTTH ↗</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-9" data-title="Attività guidata nel simulatore">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">08 · Laboratorio · 12–15 min</span><span class="chip green">Lavoro a coppie</span></div>
+          <h1>Segui una fibra, trova il percorso</h1>
+          <p class="subtitle">Nel simulatore Fibra osserva il modello, identifica la tratta richiesta e verifica che il percorso ottico dimostrativo sia completo.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="icon">1→</span>Procedura</div>
+            <ol class="step-list">
+              <li>Apri <b>fibra.html</b> e osserva la vista completa della rete.</li>
+              <li>Esplora i passaggi PFS, muffola/PTA, PTE e abitazione: annota l’ordine dei nodi.</li>
+              <li>Nel pannello “Ispettore elementi”, seleziona una fibra: osserva codice, colore e tipo.</li>
+              <li>Segui l’ordine di lavoro del simulatore, completa i collegamenti richiesti e usa <b>Collauda</b>.</li>
+              <li>Individua un punto in cui un connettore, una giunzione o uno splitter introduce perdita.</li>
+            </ol>
+          </div>
+          <div class="card blue">
+            <div class="card-title"><span class="icon">?</span>Consegna rapida</div>
+            <ul>
+              <li>Disegna la sequenza dei nodi attraversati dalla fibra.</li>
+              <li>Segna un collegamento monofibra e uno elemento multifibra.</li>
+              <li>Spiega perché un’identificazione cromatica non dice, da sola, se il collegamento è integro.</li>
+              <li>Proponi una misura reale per verificare la tratta e indica che cosa misurerebbe.</li>
+            </ul>
+            <p class="small-note">Il segnale mostrato è una rappresentazione didattica, non una misura né una connessione a una rete reale.</p>
+            <p style="margin-top:12px"><a class="sim-callout" href="fibra.html" target="_blank" rel="noopener">Apri il simulatore Fibra ↗</a></p>
+          </div>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">↻</span>Collegamento alla teoria</div>
+        <p>Un percorso “attivo” nel modello rappresenta la continuità logica della tratta: nella realtà la potenza e la qualità ottica vanno verificate con strumenti, non dedotte dal colore del cavo.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-10" data-title="Verifica e riepilogo">
+      <div>
+        <div class="slide-head">
+          <div class="eyebrow"><span class="chip">09 · Verifica finale</span></div>
+          <h1>Exit ticket: racconta la fibra</h1>
+          <p class="subtitle">Rispondi senza guardare le schede precedenti. Poi confronta le risposte con la classe.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="icon">1</span>Tre domande</div>
+            <ol>
+              <li>Qual è la differenza tra core e cladding?</li>
+              <li>Quali due condizioni rendono possibile la riflessione totale interna?</li>
+              <li>Perché uno splitter passivo compare nel bilancio ottico FTTH?</li>
+            </ol>
+          </div>
+          <div class="card green">
+            <div class="card-title"><span class="icon">✓</span>Risposte attese</div>
+            <ol>
+              <li>Il core conduce la luce; il cladding, con indice più basso, confina il campo insieme al core.</li>
+              <li>La luce passa da indice maggiore a minore e incide oltre l’angolo critico, misurato dalla normale.</li>
+              <li>Divide la potenza fra più uscite e introduce una perdita ottica da includere nel budget.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="card blue">
+        <div class="card-title"><span class="icon">◎</span>In una frase</div>
+        <p>La fibra ottica è una guida dielettrica: il core e il cladding confinano la luce; la rete FTTH porta quel segnale fino all’utente, e il collaudo verifica che la tratta rispetti i requisiti ottici.</p>
+      </div>
+      <div style="display:flex;justify-content:center">
+        <a class="sim-callout" href="fibra.html" target="_blank" rel="noopener">Continua nel simulatore Fibra ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <footer class="deck-footer">
+    <div class="counter">Scheda <b id="currentNumber">1</b> di <span id="totalNumber">10</span></div>
+    <div class="slide-name" id="slideName">La fibra ottica: dal vetro alla rete</div>
+    <div class="nav-buttons">
+      <button type="button" id="previousButton" aria-label="Scheda precedente">← Indietro</button>
+      <button type="button" class="next" id="nextButton" aria-label="Scheda successiva">Avanti →</button>
+    </div>
+  </footer>
+
+  <dialog id="overviewDialog" aria-labelledby="overviewTitle">
+    <div class="overview-head">
+      <h2 id="overviewTitle">Indice della lezione</h2>
+      <button type="button" id="closeOverview" aria-label="Chiudi indice">Chiudi ✕</button>
+    </div>
+    <div class="overview-list" id="overviewList"></div>
+  </dialog>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const previousButton = document.getElementById("previousButton");
+      const nextButton = document.getElementById("nextButton");
+      const overviewDialog = document.getElementById("overviewDialog");
+      const overviewList = document.getElementById("overviewList");
+      let current = 0;
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((slide, i) => {
+          const active = i === current;
+          slide.classList.toggle("active", active);
+          slide.setAttribute("aria-hidden", String(!active));
+        });
+        document.getElementById("currentNumber").textContent = String(current + 1);
+        document.getElementById("slideName").textContent = slides[current].dataset.title;
+        document.getElementById("progressBar").style.width = `${((current + 1) / slides.length) * 100}%`;
+        previousButton.disabled = current === 0;
+        nextButton.disabled = current === slides.length - 1;
+        nextButton.textContent = current === slides.length - 1 ? "Fine" : "Avanti →";
+        overviewList.querySelectorAll("button").forEach((button, i) => {
+          button.setAttribute("aria-current", String(i === current));
+        });
+      }
+
+      slides.forEach((slide, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = `${String(index + 1).padStart(2, "0")} · ${slide.dataset.title}`;
+        button.addEventListener("click", () => {
+          showSlide(index);
+          overviewDialog.close();
+        });
+        overviewList.append(button);
+      });
+
+      previousButton.addEventListener("click", () => showSlide(current - 1));
+      nextButton.addEventListener("click", () => showSlide(current + 1));
+      document.getElementById("overviewButton").addEventListener("click", () => overviewDialog.showModal());
+      document.getElementById("closeOverview").addEventListener("click", () => overviewDialog.close());
+      document.getElementById("fullscreenButton").addEventListener("click", async () => {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.getElementById("presentation").requestFullscreen();
+      });
+      document.addEventListener("keydown", event => {
+        if (overviewDialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(current + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(current - 1);
+        } else if (event.key.toLowerCase() === "o") {
+          overviewDialog.showModal();
+        } else if (event.key === "Home") {
+          showSlide(0);
+        } else if (event.key === "End") {
+          showSlide(slides.length - 1);
+        }
+      });
+      document.getElementById("totalNumber").textContent = String(slides.length);
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
