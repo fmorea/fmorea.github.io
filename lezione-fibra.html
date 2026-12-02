@@ -104,11 +104,13 @@
     }
     .slide {
       min-height: min(700px, calc(100vh - 130px));
+      max-height: min(700px, calc(100vh - 130px));
       padding: clamp(22px, 4vw, 44px);
       display: none;
       flex-direction: column;
       justify-content: space-between;
       gap: 24px;
+      overflow-y: auto;
       animation: appear .2s ease-out;
     }
     .slide.active { display: flex; }
@@ -242,7 +244,7 @@
     .nav-buttons .next { border-color: var(--primary); background: var(--primary); color: #fff; }
     .nav-buttons button:disabled { opacity: .45; cursor: default; }
     .progress { height: 3px; background: var(--slate-100); }
-    .progress > span { display: block; width: 10%; height: 100%; background: var(--primary); transition: width .2s ease; }
+    .progress > span { display: block; width: 16.7%; height: 100%; background: var(--primary); transition: width .2s ease; }
     dialog {
       width: min(620px, calc(100% - 28px));
       max-height: 80vh;
@@ -259,6 +261,21 @@
     .overview-list button[aria-current="true"] { border-color: var(--primary-border); background: var(--primary-light); color: var(--primary); }
     .sim-callout { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 9px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; }
     .sim-callout:hover { background: #1d4ed8; }
+    .sim-widget { padding: 14px; border: 1px solid var(--slate-200); border-radius: 14px; background: var(--slate-50); }
+    .sim-widget h2 { margin-bottom: 4px; }
+    .sim-widget > p { margin: 0 0 10px; color: var(--slate-600); font-size: 12px; }
+    .slider-list { display: grid; gap: 8px; }
+    .slider-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(90px, 1.2fr) 58px; align-items: center; gap: 8px; color: var(--slate-700); font-size: 12px; font-weight: 700; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .slider-row output { padding: 3px 5px; border: 1px solid var(--slate-200); border-radius: 5px; background: #fff; color: var(--primary); font: 700 11px "JetBrains Mono", monospace; text-align: center; }
+    .sim-result { margin-top: 10px; padding: 9px 11px; border: 1px solid #a7f3d0; border-radius: 9px; background: #ecfdf5; color: var(--emerald); font-size: 12px; font-weight: 800; }
+    .sim-result.warn { border-color: #fde68a; background: #fffbeb; color: var(--amber); }
+    .sim-svg { display: block; width: 100%; border: 1px solid var(--slate-200); border-radius: 10px; background: #fff; }
+    .compact-slide { padding: 18px 36px; gap: 10px; }
+    .ftth-visual { min-height: 130px; padding: 5px; }
+    .ftth-visual svg { max-height: 125px; }
+    .pulse-label { fill: #334155; font: 700 14px Inter, sans-serif; }
+    .pulse-note { fill: #64748b; font: 12px Inter, sans-serif; }
 
     @media (max-width: 760px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
@@ -269,6 +286,7 @@
       .nav-buttons { grid-column: 2; grid-row: 1; }
       .brand-label { display: none; }
       .card { padding: 14px; }
+      .slider-row { grid-template-columns: minmax(95px, 1fr) minmax(70px, 1.2fr) 52px; }
     }
     @media (max-width: 420px) {
       .back-link, .sim-link { padding: 6px 9px; font-size: 12px; }
@@ -285,6 +303,7 @@
         display: flex !important;
         width: 100%;
         min-height: 175mm;
+        max-height: none;
         padding: 10mm;
         break-after: page;
         page-break-after: always;
@@ -322,57 +341,30 @@
           <div class="card blue">
             <div class="card-title"><span class="icon">◎</span>La domanda guida</div>
             <p>Come può un impulso luminoso percorrere chilometri di vetro e arrivare fino a una casa, pur attraversando curve, giunzioni e connettori?</p>
+            <p class="small-note">Obiettivo: collegare la struttura della fibra, la guida della luce e il percorso FTTH.</p>
           </div>
           <div class="card">
             <div class="card-title"><span class="icon">⏱</span>Proposta didattica</div>
-            <p><b>Durata:</b> circa 50 minuti · spiegazione, lettura di schemi, esplorazione del simulatore e verifica finale.</p>
+            <p><b>Durata:</b> 60 minuti, con spiegazione, tre simulazioni guidate, attività FTTH e verifica.</p>
             <p class="small-note">Materiale: questa presentazione e la pagina “Laboratorio FTTH”.</p>
           </div>
         </div>
       </div>
       <div class="grid-3">
-        <div class="card"><div class="metric">01</div><div class="metric-caption">Struttura: core, cladding e rivestimenti</div></div>
-        <div class="card"><div class="metric">02</div><div class="metric-caption">Fisica: riflessione totale e guida della luce</div></div>
-        <div class="card"><div class="metric">03</div><div class="metric-caption">Rete: collegamenti e collaudo FTTH</div></div>
+        <div class="card"><div class="metric">05′</div><div class="metric-caption">Domanda guida e obiettivi</div></div>
+        <div class="card"><div class="metric">08′</div><div class="metric-caption">Anatomia della fibra</div></div>
+        <div class="card"><div class="metric">12′</div><div class="metric-caption">Riflessione totale · slider</div></div>
+        <div class="card"><div class="metric">08′</div><div class="metric-caption">SM / MM · impulsi</div></div>
+        <div class="card"><div class="metric">12′</div><div class="metric-caption">Budget ottico · slider</div></div>
+        <div class="card"><div class="metric">12′</div><div class="metric-caption">Laboratorio simulatore FTTH</div></div>
+        <div class="card"><div class="metric">03′</div><div class="metric-caption">Exit ticket</div></div>
       </div>
     </section>
 
-    <section class="slide" id="slide-2" data-title="Obiettivi e percorso">
+    <section class="slide" id="slide-2" data-title="Anatomia della fibra">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">01 · Obiettivi</span></div>
-          <h1>Che cosa saprai fare</h1>
-          <p class="subtitle">Al termine della lezione dovresti riuscire a spiegare la guida ottica e leggere una tratta FTTH, usando correttamente il lessico tecnico.</p>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title"><span class="icon">A</span>Conoscere</div>
-            <ul>
-              <li>Distinguere <b>core</b>, <b>cladding</b>, rivestimento primario e guaina.</li>
-              <li>Descrivere la riflessione totale interna e il ruolo degli indici di rifrazione.</li>
-              <li>Riconoscere fibra monomodale, multimodale e i principali elementi di una tratta FTTH.</li>
-            </ul>
-          </div>
-          <div class="card">
-            <div class="card-title"><span class="icon">B</span>Applicare</div>
-            <ul>
-              <li>Prevedere quando la luce rimane confinata nel core.</li>
-              <li>Individuare dove una tratta può perdere potenza ottica.</li>
-              <li>Seguire nel simulatore un percorso dalla rete di distribuzione verso l’utente.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="card gold">
-        <div class="card-title"><span class="icon">!</span>Parole chiave</div>
-        <p>Indice di rifrazione · angolo critico · attenuazione · dispersione · giunzione · connettore · splitter · ONT.</p>
-      </div>
-    </section>
-
-    <section class="slide" id="slide-3" data-title="Anatomia della fibra">
-      <div>
-        <div class="slide-head">
-          <div class="eyebrow"><span class="chip">02 · Struttura</span></div>
+          <div class="eyebrow"><span class="chip">01 · Struttura · 8 min</span></div>
           <h1>Anatomia: core, cladding e protezioni</h1>
           <p class="subtitle">La fibra nuda è un sottile elemento di vetro. I rivestimenti la proteggono, ma non sono ciò che confina la luce.</p>
         </div>
@@ -422,51 +414,54 @@
       </div>
     </section>
 
-    <section class="slide" id="slide-4" data-title="Come resta confinata la luce">
+    <section class="slide" id="slide-3" data-title="Riflessione totale interna">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">03 · Principio fisico</span><span class="chip green">Ottica geometrica</span></div>
-          <h1>Riflessione totale interna</h1>
-          <p class="subtitle">Il core ha indice di rifrazione maggiore del cladding. Alla loro interfaccia la luce può riflettersi e proseguire lungo la fibra.</p>
+          <div class="eyebrow"><span class="chip">02 · Principio fisico · 12 min</span><span class="chip green">Simulazione 1</span></div>
+          <h1>Quando resta confinata la luce?</h1>
+          <p class="subtitle">Varia gli indici e l’angolo d’incidenza: osserva il passaggio dalla rifrazione alla riflessione totale interna.</p>
         </div>
         <div class="grid-2">
-          <div class="visual">
-            <svg viewBox="0 0 620 280" role="img" aria-labelledby="rayTitle rayDesc">
-              <title id="rayTitle">Raggio luminoso guidato nel core della fibra</title>
-              <desc id="rayDesc">Un raggio rosso si riflette sull'interfaccia core-cladding; la normale tratteggiata indica come si misura l'angolo di incidenza.</desc>
-              <rect x="28" y="58" width="564" height="164" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
-              <rect x="28" y="103" width="564" height="74" fill="#1e3a8a"/>
-              <text x="43" y="88" fill="#475569" font-family="Inter" font-size="15" font-weight="700">cladding · n₂ = 1,42</text>
-              <text x="43" y="202" fill="#475569" font-family="Inter" font-size="15" font-weight="700">cladding · n₂</text>
-              <text x="47" y="145" fill="white" font-family="Inter" font-size="15" font-weight="700">core · n₁ = 1,48</text>
-              <path d="M155 169L365 110L575 169" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M365 110V178" stroke="#f8fafc" stroke-width="2" stroke-dasharray="5 5"/>
-              <path d="M365 145A35 35 0 0 1 332 125" fill="none" stroke="#fff" stroke-width="2"/>
-              <text x="327" y="153" fill="white" font-family="JetBrains Mono" font-size="14">θᵢ</text>
-              <path d="M155 169h29l-9-8m9 8-9 8" fill="none" stroke="#fbbf24" stroke-width="3"/>
-              <path d="M546 161h29l-9-8m9 8-9 8" fill="none" stroke="#fbbf24" stroke-width="3"/>
-            </svg>
-          </div>
           <div class="card">
             <div class="card-title"><span class="icon">∠</span>Legge di Snell</div>
             <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
-            <p>Gli angoli si misurano rispetto alla <b>normale</b> alla superficie di separazione.</p>
-            <div class="formula">θ<sub>c</sub> = arcsin(n₂ / n₁) ≈ 73,6°*</div>
-            <p>Se la luce parte dal core e l’angolo d’incidenza supera l’angolo critico, si ha riflessione totale interna. La luce resta guidata idealmente, nonostante le riflessioni.</p>
-            <p class="small-note">*Esempio con n₁ = 1,48 e n₂ = 1,42; angoli misurati rispetto alla normale.</p>
+            <p>Angoli rispetto alla normale. Dalla luce che passa dal core al cladding, con n₁ &gt; n₂:</p>
+            <div class="formula">θ<sub>c</sub> = arcsin(n₂ / n₁)</div>
+            <p>Se θ<sub>i</sub> &gt; θ<sub>c</sub>, si ha riflessione totale interna. Prova a trovare la soglia spostando lo slider dell’angolo.</p>
+            <p class="small-note">Il diagramma è un modello geometrico semplificato, non in scala.</p>
+          </div>
+          <div class="sim-widget" aria-label="Simulazione della riflessione totale interna">
+            <h2>Simulazione 1 · guida della luce</h2>
+            <p>Angolo misurato dalla normale all’interfaccia core-cladding.</p>
+            <svg class="sim-svg" viewBox="0 0 620 230" role="img" aria-label="Raggio in un core con cladding sopra e sotto">
+              <rect x="10" y="18" width="600" height="194" rx="10" fill="#eff6ff"/>
+              <rect x="10" y="78" width="600" height="100" fill="#1e3a8a"/>
+              <text x="22" y="48" fill="#475569" font-size="13">cladding</text>
+              <text x="22" y="132" fill="white" font-size="13">core</text>
+              <text x="22" y="200" fill="#475569" font-size="13">cladding</text>
+              <path d="M30 128H590" stroke="#93c5fd" stroke-dasharray="5 5"/>
+              <path id="rayPath" d="" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="rayNormal" d="" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
+            </svg>
+            <div class="slider-list">
+              <label class="slider-row" for="coreIndex"><span>Indice core n₁</span><input id="coreIndex" type="range" min="1.45" max="1.60" step="0.01" value="1.48"><output id="coreIndexValue">1,48</output></label>
+              <label class="slider-row" for="cladIndex"><span>Indice cladding n₂</span><input id="cladIndex" type="range" min="1.40" max="1.47" step="0.01" value="1.42"><output id="cladIndexValue">1,42</output></label>
+              <label class="slider-row" for="incidenceAngle"><span>Incidenza θᵢ</span><input id="incidenceAngle" type="range" min="50" max="89" step="1" value="80"><output id="incidenceAngleValue">80°</output></label>
+            </div>
+            <div class="sim-result" id="tirResult" aria-live="polite"></div>
           </div>
         </div>
       </div>
-      <div class="grid-2">
-        <div class="card green"><div class="card-title"><span class="icon">✓</span>Condizioni</div><p>Propagazione dal mezzo a indice maggiore al minore · angolo d’incidenza oltre θ<sub>c</sub>.</p></div>
-        <div class="card gold"><div class="card-title"><span class="icon">!</span>Attenzione</div><p>Il raggio a zig-zag è un modello intuitivo: in fibra reale la luce è descritta da modi/campi elettromagnetici.</p></div>
+      <div class="card gold">
+        <div class="card-title"><span class="icon">!</span>Domanda per la classe</div>
+        <p>Con n₁ = 1,48 e n₂ = 1,42, l’angolo critico è circa 73,6°. Che cosa cambia nel raggio quando θᵢ scende sotto questa soglia?</p>
       </div>
     </section>
 
-    <section class="slide" id="slide-5" data-title="Monomodale e multimodale">
+    <section class="slide" id="slide-4" data-title="Monomodale e multimodale">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">04 · Tipi di fibra</span></div>
+          <div class="eyebrow"><span class="chip">03 · Tipi di fibra · 8 min</span><span class="chip green">Simulazione 2</span></div>
           <h1>Monomodale e multimodale</h1>
           <p class="subtitle">Il diametro del core determina quanti modi di propagazione possono essere guidati nelle condizioni di esercizio.</p>
         </div>
@@ -491,89 +486,69 @@
           </div>
         </div>
       </div>
-      <div class="card gold">
-        <div class="card-title"><span class="icon">≠</span>Non confrontare solo il diametro</div>
-        <p>La scelta dipende da distanza, velocità, ricetrasmettitori, connettori, budget ottico e standard della tratta. I diametri indicati sono valori nominali tipici, non tutte le varianti.</p>
+      <div class="sim-widget">
+        <h2>Simulazione 2 · allargamento dell’impulso</h2>
+        <p>Varia la distanza: confronta qualitativamente l’uscita monomodale e multimodale. La larghezza disegnata è un modello didattico, non un dato in nanosecondi di una fibra commerciale.</p>
+        <svg class="sim-svg" viewBox="0 0 640 150" role="img" aria-label="Confronto qualitativo fra impulso in fibra monomodale e multimodale">
+          <text x="20" y="46" class="pulse-label">SM</text>
+          <text x="20" y="101" class="pulse-label">MM</text>
+          <text x="105" y="25" class="pulse-note">ingresso</text>
+          <text x="354" y="25" class="pulse-note">uscita dopo la distanza impostata</text>
+          <rect x="110" y="32" width="18" height="22" rx="3" fill="#64748b"/>
+          <rect x="110" y="87" width="18" height="22" rx="3" fill="#64748b"/>
+          <path d="M145 43H345M145 98H345" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 5"/>
+          <rect id="smPulse" x="365" y="32" width="24" height="22" rx="3" fill="#2563eb"/>
+          <rect id="mmPulse" x="365" y="87" width="45" height="22" rx="3" fill="#d97706"/>
+        </svg>
+        <div class="slider-list">
+          <label class="slider-row" for="modalDistance"><span>Distanza illustrativa</span><input id="modalDistance" type="range" min="0.1" max="5" step="0.1" value="2"><output id="modalDistanceValue">2,0 km</output></label>
+        </div>
+        <div class="sim-result" id="modalResult" aria-live="polite"></div>
+        <p class="small-note">La multimodale guida più modi; i diversi tempi di propagazione producono dispersione modale. La monomodale elimina la dispersione modale, ma non ogni forma di dispersione.</p>
       </div>
     </section>
 
-    <section class="slide" id="slide-6" data-title="Prestazioni e bilancio ottico">
+    <section class="slide" id="slide-5" data-title="Attenuazione e budget ottico">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">05 · Prestazioni</span></div>
-          <h1>Attenuazione, dispersione e budget</h1>
-          <p class="subtitle">Il ricevitore deve ricevere potenza sufficiente e impulsi ancora distinguibili. Ogni tratta reale ha perdite e limiti di trasmissione.</p>
-        </div>
-        <div class="grid-3">
-          <div class="card">
-            <div class="card-title"><span class="icon">↓</span>Attenuazione</div>
-            <p>Riduzione della potenza ottica con distanza e attraversamento di componenti. Si esprime spesso in dB o dB/km.</p>
-          </div>
-          <div class="card">
-            <div class="card-title"><span class="icon">≈</span>Dispersione</div>
-            <p>Allargamento temporale degli impulsi: può causare sovrapposizione e limitare la capacità del collegamento.</p>
-          </div>
-          <div class="card">
-            <div class="card-title"><span class="icon">↯</span>Cause pratiche</div>
-            <p>Connettori sporchi o disallineati, giunzioni, splitter, pieghe strette e danneggiamenti.</p>
-          </div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="card blue">
-          <div class="card-title"><span class="icon">dB</span>Bilancio in potenza</div>
-          <div class="formula">P<sub>RX</sub> = P<sub>TX</sub> − L<sub>totale</sub></div>
-          <p>L<sub>totale</sub> somma le perdite di fibra, connettori, giunzioni, splitter e margine di progetto, in dB.</p>
-        </div>
-        <div class="card">
-          <div class="card-title"><span class="icon">∑</span>Esempio di stima</div>
-          <p>Tratta 2 km × 0,20 dB/km = <b>0,40 dB</b> di fibra. Aggiungendo connettori, giunzioni e splitter, il totale aumenta: la sola lunghezza non basta per prevedere la potenza ricevuta.</p>
-          <p class="small-note">Valore d’attenuazione illustrativo: dipende da fibra, lunghezza d’onda e specifica.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="slide" id="slide-7" data-title="Terminazioni e buone pratiche">
-      <div>
-        <div class="slide-head">
-          <div class="eyebrow"><span class="chip">06 · Lavorare sulla tratta</span></div>
-          <h1>Connettori, giunzioni e cura della fibra</h1>
-          <p class="subtitle">Ogni discontinuità è un punto da terminare correttamente, proteggere e verificare.</p>
+          <div class="eyebrow"><span class="chip">04 · Prestazioni · 12 min</span><span class="chip green">Simulazione 3</span></div>
+          <h1>Costruisci un budget ottico</h1>
+          <p class="subtitle">Modifica i parametri della tratta e osserva come cambiano le perdite e la potenza stimata in ricezione.</p>
         </div>
         <div class="grid-2">
           <div class="card">
-            <div class="card-title"><span class="icon">⌁</span>Due modi di unire le fibre</div>
-            <ul>
-              <li><b>Connettore:</b> accoppiamento rimovibile, utilizzato in pannelli, apparati e prese utente.</li>
-              <li><b>Giunzione a fusione:</b> unione permanente con allineamento e fusione dei vetri; perdita tipicamente contenuta se eseguita correttamente.</li>
-              <li>Le terminazioni APC e UPC hanno geometrie di lucidatura diverse: non si accoppiano tra loro.</li>
-            </ul>
+            <div class="card-title"><span class="icon">dB</span>Somma delle perdite</div>
+            <div class="formula">P<sub>RX</sub> = P<sub>TX</sub> − L<sub>fibra</sub> − L<sub>componenti</sub> − margine</div>
+            <p>La potenza si esprime in dBm; le perdite in dB. Ogni connettore, giunzione e splitter contribuisce al bilancio.</p>
+            <p class="small-note">Per un divisore ideale 1:N: perdita = 10 log₁₀(N) dB, più l’eccesso reale.</p>
+            <div class="card-title" style="margin-top:14px"><span class="icon">↯</span>Confronta le variazioni</div>
+            <p>Raddoppia la distanza; poi aumenta lo splitter da 1:8 a 1:32. Quale variazione pesa di più sul livello ricevuto?</p>
           </div>
-          <div class="card gold">
-            <div class="card-title"><span class="icon">⚠</span>Sicurezza e qualità</div>
-            <ul>
-              <li class="warning">Non guardare mai dentro una fibra o una porta ottica: il fascio può essere invisibile.</li>
-              <li>Tenere puliti e protetti connettori e ferrule; usare gli strumenti e le procedure previste.</li>
-              <li>Rispettare il raggio minimo di curvatura indicato dal produttore.</li>
-              <li>Raccogliere gli sfridi di fibra in un contenitore dedicato: le schegge sono molto sottili.</li>
-            </ul>
+          <div class="sim-widget" aria-label="Calcolatore didattico del budget ottico">
+            <h2>Calcolatore didattico</h2>
+            <p>Scenario modificabile; non sostituisce le specifiche dell’apparato o il collaudo.</p>
+            <div class="slider-list">
+              <label class="slider-row" for="linkLength"><span>Lunghezza</span><input id="linkLength" type="range" min="0" max="20" step="0.5" value="5"><output id="linkLengthValue">5,0 km</output></label>
+              <label class="slider-row" for="linkAttenuation"><span>Attenuazione</span><input id="linkAttenuation" type="range" min="0.18" max="0.40" step="0.01" value="0.20"><output id="linkAttenuationValue">0,20</output></label>
+              <label class="slider-row" for="connectorCount"><span>Connettori</span><input id="connectorCount" type="range" min="0" max="8" step="1" value="2"><output id="connectorCountValue">2</output></label>
+              <label class="slider-row" for="spliceCount"><span>Giunzioni</span><input id="spliceCount" type="range" min="0" max="20" step="1" value="4"><output id="spliceCountValue">4</output></label>
+              <label class="slider-row" for="splitRatio"><span>Splitter 1:N</span><input id="splitRatio" type="range" min="1" max="64" step="1" value="8"><output id="splitRatioValue">1:8</output></label>
+            </div>
+            <div class="sim-result" id="budgetResult" aria-live="polite"></div>
+            <p class="small-note">Ipotesi di esempio: TX +3 dBm, connettore 0,3 dB, giunzione 0,1 dB, splitter ideale + 1 dB di eccesso e margine fisso 3 dB.</p>
           </div>
         </div>
-      </div>
-      <div class="card blue">
-        <div class="card-title"><span class="icon">✓</span>Collaudo</div>
-        <p>Ispezione e pulizia dei connettori, verifica della continuità e misure con strumentazione appropriata (per esempio sorgente e misuratore di potenza, o OTDR secondo il test richiesto).</p>
       </div>
     </section>
 
-    <section class="slide" id="slide-8" data-title="Una tratta FTTH">
+    <section class="slide compact-slide" id="slide-6" data-title="Percorso FTTH e attività">
       <div>
         <div class="slide-head">
-          <div class="eyebrow"><span class="chip">07 · Applicazione</span><span class="chip green">Simulatore FTTH</span></div>
+          <div class="eyebrow"><span class="chip">05 · Rete e laboratorio · 12 min</span><span class="chip green">Simulatore FTTH</span></div>
           <h1>Dalla centrale fino all’abitazione</h1>
           <p class="subtitle">FTTH (Fiber To The Home): la fibra arriva fino alla sede dell’utente. Nell’abitazione, l’ONT converte il segnale ottico in interfacce utilizzabili dal router.</p>
         </div>
-        <div class="visual">
+        <div class="visual ftth-visual">
           <svg viewBox="0 0 920 180" role="img" aria-labelledby="ftthTitle ftthDesc">
             <title id="ftthTitle">Percorso semplificato di una rete FTTH</title>
             <desc id="ftthDesc">Percorso dal terminale di linea ottica attraverso la distribuzione, uno splitter passivo e il punto di terminazione fino a ONT e router.</desc>
@@ -595,93 +570,32 @@
       </div>
       <div class="grid-2">
         <div class="card">
-          <div class="card-title"><span class="icon">⇢</span>Che cosa modella la pagina Fibra?</div>
-          <p>Una rete didattica di installazione e collaudo: elementi FTTH, fibre colorate, permute e verifica del percorso/segnale dimostrativo.</p>
+          <div class="card-title"><span class="icon">⇢</span>Traccia la rete · 6 min</div>
+          <p>Nel simulatore Fibra osserva PFS → muffola/giunzione → PTE → drop → abitazione. Identifica una fibra dal codice e dal colore, poi segui l’ordine di lavoro e usa <b>Collauda</b>.</p>
+          <p class="small-note">La topologia e le sigle del modello sono didattiche: possono variare tra reti e operatori.</p>
         </div>
         <div class="card blue">
-          <div class="card-title"><span class="icon">↗</span>Apri il simulatore</div>
-          <p>Usa l’attività guidata della prossima scheda mentre esplori in un’altra scheda del browser.</p>
+          <div class="card-title"><span class="icon">↗</span>Osserva e spiega · 6 min</div>
+          <p>Indica un elemento monofibra e uno multifibra. Dove possono comparire perdite? Come distingueresti la continuità logica del modello da una misura reale?</p>
           <p style="margin-top:11px"><a class="sim-callout" href="fibra.html" target="_blank" rel="noopener">Avvia Laboratorio FTTH ↗</a></p>
         </div>
       </div>
-    </section>
-
-    <section class="slide" id="slide-9" data-title="Attività guidata nel simulatore">
-      <div>
-        <div class="slide-head">
-          <div class="eyebrow"><span class="chip">08 · Laboratorio · 12–15 min</span><span class="chip green">Lavoro a coppie</span></div>
-          <h1>Segui una fibra, trova il percorso</h1>
-          <p class="subtitle">Nel simulatore Fibra osserva il modello, identifica la tratta richiesta e verifica che il percorso ottico dimostrativo sia completo.</p>
+      <div class="grid-2">
+        <div class="card gold">
+          <div class="card-title"><span class="icon">!</span>Sicurezza e collaudo</div>
+          <p>Non guardare in fibra/porta ottica. Nella realtà la potenza si misura con strumenti; il colore non prova la continuità.</p>
         </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title"><span class="icon">1→</span>Procedura</div>
-            <ol class="step-list">
-              <li>Apri <b>fibra.html</b> e osserva la vista completa della rete.</li>
-              <li>Esplora i passaggi PFS, muffola/PTA, PTE e abitazione: annota l’ordine dei nodi.</li>
-              <li>Nel pannello “Ispettore elementi”, seleziona una fibra: osserva codice, colore e tipo.</li>
-              <li>Segui l’ordine di lavoro del simulatore, completa i collegamenti richiesti e usa <b>Collauda</b>.</li>
-              <li>Individua un punto in cui un connettore, una giunzione o uno splitter introduce perdita.</li>
-            </ol>
-          </div>
-          <div class="card blue">
-            <div class="card-title"><span class="icon">?</span>Consegna rapida</div>
-            <ul>
-              <li>Disegna la sequenza dei nodi attraversati dalla fibra.</li>
-              <li>Segna un collegamento monofibra e uno elemento multifibra.</li>
-              <li>Spiega perché un’identificazione cromatica non dice, da sola, se il collegamento è integro.</li>
-              <li>Proponi una misura reale per verificare la tratta e indica che cosa misurerebbe.</li>
-            </ul>
-            <p class="small-note">Il segnale mostrato è una rappresentazione didattica, non una misura né una connessione a una rete reale.</p>
-            <p style="margin-top:12px"><a class="sim-callout" href="fibra.html" target="_blank" rel="noopener">Apri il simulatore Fibra ↗</a></p>
-          </div>
+        <div class="card green">
+          <div class="card-title"><span class="icon">✓</span>Exit ticket · 3 min</div>
+          <p>1. Core vs cladding? · 2. Condizioni per la riflessione totale? · 3. Che perdita introduce uno splitter?</p>
         </div>
-      </div>
-      <div class="card gold">
-        <div class="card-title"><span class="icon">↻</span>Collegamento alla teoria</div>
-        <p>Un percorso “attivo” nel modello rappresenta la continuità logica della tratta: nella realtà la potenza e la qualità ottica vanno verificate con strumenti, non dedotte dal colore del cavo.</p>
-      </div>
-    </section>
-
-    <section class="slide" id="slide-10" data-title="Verifica e riepilogo">
-      <div>
-        <div class="slide-head">
-          <div class="eyebrow"><span class="chip">09 · Verifica finale</span></div>
-          <h1>Exit ticket: racconta la fibra</h1>
-          <p class="subtitle">Rispondi senza guardare le schede precedenti. Poi confronta le risposte con la classe.</p>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title"><span class="icon">1</span>Tre domande</div>
-            <ol>
-              <li>Qual è la differenza tra core e cladding?</li>
-              <li>Quali due condizioni rendono possibile la riflessione totale interna?</li>
-              <li>Perché uno splitter passivo compare nel bilancio ottico FTTH?</li>
-            </ol>
-          </div>
-          <div class="card green">
-            <div class="card-title"><span class="icon">✓</span>Risposte attese</div>
-            <ol>
-              <li>Il core conduce la luce; il cladding, con indice più basso, confina il campo insieme al core.</li>
-              <li>La luce passa da indice maggiore a minore e incide oltre l’angolo critico, misurato dalla normale.</li>
-              <li>Divide la potenza fra più uscite e introduce una perdita ottica da includere nel budget.</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-      <div class="card blue">
-        <div class="card-title"><span class="icon">◎</span>In una frase</div>
-        <p>La fibra ottica è una guida dielettrica: il core e il cladding confinano la luce; la rete FTTH porta quel segnale fino all’utente, e il collaudo verifica che la tratta rispetti i requisiti ottici.</p>
-      </div>
-      <div style="display:flex;justify-content:center">
-        <a class="sim-callout" href="fibra.html" target="_blank" rel="noopener">Continua nel simulatore Fibra ↗</a>
       </div>
     </section>
   </main>
 
   <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
   <footer class="deck-footer">
-    <div class="counter">Scheda <b id="currentNumber">1</b> di <span id="totalNumber">10</span></div>
+    <div class="counter">Scheda <b id="currentNumber">1</b> di <span id="totalNumber">6</span></div>
     <div class="slide-name" id="slideName">La fibra ottica: dal vetro alla rete</div>
     <div class="nav-buttons">
       <button type="button" id="previousButton" aria-label="Scheda precedente">← Indietro</button>
@@ -705,6 +619,87 @@
       const overviewDialog = document.getElementById("overviewDialog");
       const overviewList = document.getElementById("overviewList");
       let current = 0;
+
+      const byId = id => document.getElementById(id);
+      const fmt = (value, digits = 2) => Number(value).toLocaleString("it-IT", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+
+      function updateTirSimulation() {
+        const core = Number(byId("coreIndex").value);
+        const cladding = byId("cladIndex");
+        const maxCladding = Math.floor((core - 0.01) * 100) / 100;
+        cladding.max = maxCladding.toFixed(2);
+        if (Number(cladding.value) > maxCladding) cladding.value = maxCladding.toFixed(2);
+        const clad = Number(cladding.value);
+        const angle = Number(byId("incidenceAngle").value);
+        const critical = Math.asin(clad / core) * 180 / Math.PI;
+        const totalReflection = angle > critical;
+        byId("coreIndexValue").textContent = fmt(core);
+        byId("cladIndexValue").textContent = fmt(clad);
+        byId("incidenceAngleValue").textContent = `${angle}°`;
+        const result = byId("tirResult");
+        result.classList.toggle("warn", !totalReflection);
+        result.textContent = `θc = ${fmt(critical, 1)}° · ${totalReflection ? "riflessione totale: raggio guidato" : "rifrazione nel cladding: il raggio non resta confinato"}`;
+
+        const points = [[45, 128]];
+        let x = 45;
+        let y = 128;
+        let slope = -Math.tan((90 - angle) * Math.PI / 180);
+        let firstHit = null;
+        for (let bounce = 0; bounce < 12 && x < 590; bounce++) {
+          const wall = slope < 0 ? 78 : 178;
+          const hitX = x + (wall - y) / slope;
+          if (hitX >= 590) {
+            points.push([590, y + slope * (590 - x)]);
+            break;
+          }
+          points.push([hitX, wall]);
+          if (!firstHit) firstHit = [hitX, wall];
+          if (!totalReflection) {
+            points.push([Math.min(hitX + 30, 600), wall + (slope < 0 ? -25 : 25)]);
+            break;
+          }
+          x = hitX;
+          y = wall;
+          slope = -slope;
+        }
+        byId("rayPath").setAttribute("d", points.map((point, index) => `${index ? "L" : "M"}${point[0].toFixed(1)} ${point[1].toFixed(1)}`).join(" "));
+        byId("rayPath").setAttribute("stroke", totalReflection ? "#fbbf24" : "#fb7185");
+        byId("rayNormal").setAttribute("d", firstHit ? `M${firstHit[0]} ${firstHit[1] - 30}V${firstHit[1] + 30}` : "");
+      }
+
+      function updateModalSimulation() {
+        const distance = Number(byId("modalDistance").value);
+        byId("modalDistanceValue").textContent = `${fmt(distance, 1)} km`;
+        byId("smPulse").setAttribute("width", String(20 + distance * 3));
+        byId("mmPulse").setAttribute("width", String(20 + distance * 16));
+        byId("modalResult").textContent = `A ${fmt(distance, 1)} km, l’allargamento relativo è maggiore nella multimodale per la dispersione modale.`;
+      }
+
+      function updateBudgetSimulation() {
+        const length = Number(byId("linkLength").value);
+        const attenuation = Number(byId("linkAttenuation").value);
+        const connectors = Number(byId("connectorCount").value);
+        const splices = Number(byId("spliceCount").value);
+        const split = Number(byId("splitRatio").value);
+        byId("linkLengthValue").textContent = `${fmt(length, 1)} km`;
+        byId("linkAttenuationValue").textContent = fmt(attenuation);
+        byId("connectorCountValue").textContent = String(connectors);
+        byId("spliceCountValue").textContent = String(splices);
+        byId("splitRatioValue").textContent = `1:${split}`;
+        const fiberLoss = length * attenuation;
+        const componentLoss = connectors * 0.3 + splices * 0.1 + (split === 1 ? 0 : 10 * Math.log10(split) + 1);
+        const totalLoss = fiberLoss + componentLoss + 3;
+        const receivedPower = 3 - totalLoss;
+        byId("budgetResult").textContent = `L fibra ${fmt(fiberLoss)} dB · L componenti ${fmt(componentLoss)} dB · totale con margine ${fmt(totalLoss)} dB · P RX ≈ ${fmt(receivedPower)} dBm`;
+      }
+
+      ["coreIndex", "cladIndex", "incidenceAngle"].forEach(id => byId(id).addEventListener("input", updateTirSimulation));
+      byId("modalDistance").addEventListener("input", updateModalSimulation);
+      ["linkLength", "linkAttenuation", "connectorCount", "spliceCount", "splitRatio"]
+        .forEach(id => byId(id).addEventListener("input", updateBudgetSimulation));
 
       function showSlide(index) {
         current = Math.max(0, Math.min(index, slides.length - 1));
@@ -745,6 +740,7 @@
       });
       document.addEventListener("keydown", event => {
         if (overviewDialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.target instanceof HTMLInputElement && event.target.type === "range") return;
         if (event.key === "ArrowRight" || event.key === "PageDown") {
           event.preventDefault();
           showSlide(current + 1);
@@ -760,6 +756,9 @@
         }
       });
       document.getElementById("totalNumber").textContent = String(slides.length);
+      updateTirSimulation();
+      updateModalSimulation();
+      updateBudgetSimulation();
       showSlide(0);
     })();
   </script>
