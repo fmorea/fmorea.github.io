@@ -178,8 +178,8 @@
     .term-titlebar { background:#161b22; color:#94a3b8; font-family:var(--terminal-font); font-size:12px; padding:5px 10px; border-bottom:1px solid #21262d; display:flex; align-items:center; gap:8px; user-select:none; flex-shrink:0; }
     .term-dot { width:11px; height:11px; border-radius:50%; display:inline-block; }
     .term-output { flex:1 1 0; min-height:0; overflow:hidden; padding:0; font-family:var(--terminal-font); font-size:13px; line-height:1.4; font-variant-ligatures:none; color:var(--term-white); display:flex; flex-direction:column; background:#000; position:relative; }
-    .linux-terminal { flex:1 1 0; width:100%; height:100%; min-height:0; overflow:hidden; padding:6px 8px; background:#000; }
-    .linux-terminal .xterm { height:100%; }
+    .linux-terminal { flex:1 1 0; width:100%; height:100%; min-height:0; overflow:hidden; padding:6px 8px; background:#000; touch-action:pan-y; }
+    .linux-terminal .xterm, .linux-terminal .xterm-viewport { height:100%; touch-action:pan-y; }
     .linux-vm-error { padding:12px 14px; color:#fca5a5; font-family:var(--terminal-font); font-size:13px; line-height:1.5; white-space:pre-wrap; }
     .bios-overlay { position:absolute; inset:0; z-index:5; background:#020406; color:#cbd5e1; font-family:var(--terminal-font); font-size:12.5px; line-height:1.55; padding:14px 16px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; overflow:hidden; opacity:1; transition:opacity .35s ease; }
     .bios-overlay::after { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px); }
@@ -309,7 +309,7 @@
 
     <div class="info-banner">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Il TTY 2 avvia un <strong>kernel Linux x86 reale in WebAssembly (v86)</strong> con shell BusyBox <code>ash</code>. I file di TTY 1 sono condivisi in tempo reale in <code>/mnt/</code> tramite filesystem 9p (puoi leggerli e modificarli anche da Linux con <code>ls</code>, <code>cat</code>, <code>vi</code> o <code>joe</code>). Il kernel Buildroot minimale non include <code>gcc</code>: <strong>▶ Compila &amp; Esegui</strong> usa l’interprete C didattico integrato e mostra l’output sotto l’editor.</span>
+      <span>Il TTY 2 avvia un <strong>kernel Linux x86 reale in WebAssembly (v86)</strong> con shell BusyBox <code>ash</code>. I file di TTY 1 sono condivisi in tempo reale in <code>/mnt/</code> tramite filesystem 9p. Nella shell Linux sono disponibili <code>gcc</code> / <code>cc</code> (ponte verso il checker e l’interprete C integrato, con supporto <code>./out</code> e <code>scanf</code> da terminale) oltre a <code>vi</code>, <code>joe</code>, <code>ls</code>, <code>cat</code> e all’esecuzione rapida <strong>▶ Compila &amp; Esegui</strong> sotto l’editor.</span>
     </div>
 
     <!-- Template / file controls -->
@@ -1064,6 +1064,10 @@ int main() {
         const bytes = await linuxEmulator.read_file('/' + entryName);
         if (!bytes || !isLikelyTextBytes(bytes)) continue;
         const text = textDecoder.decode(bytes);
+        if (text.startsWith('#!/bin/sh\n# fmorea-exec:')) {
+          vmFileSet.add(entryName);
+          continue;
+        }
 
         if (!files[entryName]) {
           files[entryName] = { code: text, modified: false };
@@ -1338,7 +1342,9 @@ int main() {
   }
 
   // Mini C interpreter (executes simple C programs)
-  function interpret(code, stdinLines) {
+  function interpret(code, stdinLines, options = {}) {
+    const needInputThrows = Boolean(options && options.needInputThrows);
+    const rng = (options && typeof options.rng === 'function') ? options.rng : Math.random;
     const output = [];
     const warnings = [];
     let stdinIdx = 0;
@@ -1551,7 +1557,7 @@ int main() {
         case 'sin': return Math.sin(args[0] ?? 0);
         case 'cos': return Math.cos(args[0] ?? 0);
         case 'tan': return Math.tan(args[0] ?? 0);
-        case 'rand': return Math.trunc(Math.random() * 32767);
+        case 'rand': return Math.trunc(rng() * 32767);
         case 'srand': return 0;
         case 'time': return Math.trunc(Date.now() / 1000);
         case 'exit': throw { type: 'exit', code: args[0] ?? 0 };
@@ -1591,6 +1597,9 @@ int main() {
         if (!varName) continue;
         const line = stdin[stdinIdx];
         if (line === undefined) {
+          if (needInputThrows) {
+            throw { type: 'need_input', partialOutput: output.join(''), warnings };
+          }
           output.push('[EOF — input terminato]');
           break;
         }
@@ -2143,10 +2152,21 @@ int main() {
       const mainBody = extractBody(mainDef.raw, mainDef.bodyStart);
       const r = execBlock(mainBody, mainEnv);
       const exitCode = (r && r.type === 'return') ? r.value : 0;
-      return { output: output.join('').split('\n'), exitCode: Math.trunc(exitCode || 0), warnings };
+      const raw = output.join('');
+      return { status: 'done', rawOutput: raw, output: raw.split('\n'), exitCode: Math.trunc(exitCode || 0), warnings };
     } catch (e) {
-      if (e && e.type === 'exit') return { output: output.join('').split('\n'), exitCode: e.code, warnings };
-      return { output: [...output.join('').split('\n'), 'Errore di runtime: ' + e.message], exitCode: 1, warnings };
+      if (e && e.type === 'need_input') {
+        return {
+          status: 'need_input',
+          rawOutput: e.partialOutput,
+          output: e.partialOutput.split('\n'),
+          exitCode: 0,
+          warnings: e.warnings
+        };
+      }
+      if (e && e.type === 'exit') return { status: 'done', rawOutput: output.join(''), output: output.join('').split('\n'), exitCode: e.code, warnings };
+      const rawErr = output.join('') + (output.length ? '\n' : '') + 'Errore di runtime: ' + e.message;
+      return { status: 'done', rawOutput: rawErr, output: [...output.join('').split('\n'), 'Errore di runtime: ' + e.message], exitCode: 1, warnings };
     }
   }
 
