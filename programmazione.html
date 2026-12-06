@@ -309,7 +309,7 @@
 
     <div class="info-banner">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Il TTY 2 avvia un <strong>kernel Linux x86 reale in WebAssembly (v86)</strong> con shell BusyBox <code>ash</code>. I file di TTY 1 sono condivisi in tempo reale in <code>/mnt/</code> tramite filesystem 9p. Nella shell Linux sono disponibili <code>gcc</code> / <code>cc</code> (ponte verso il checker e l’interprete C integrato, con supporto <code>./out</code> e <code>scanf</code> da terminale) oltre a <code>vi</code>, <code>joe</code>, <code>ls</code>, <code>cat</code> e all’esecuzione rapida <strong>▶ Compila &amp; Esegui</strong> sotto l’editor.</span>
+      <span>Il TTY 2 avvia un <strong>kernel Linux x86 reale in WebAssembly (v86)</strong> con shell BusyBox <code>ash</code>/<code>bash</code> e filesystem condiviso in <code>/mnt/</code>. Nella shell Linux sono disponibili <code>gcc</code> / <code>cc</code> (C99 con puntatori, <code>struct</code>, stringhe, array, ricorsione, <code>malloc</code>, <code>fopen</code>, <code>scanf</code>, multi-file e <code>-c</code>), <code>make</code>, <code>nano</code>, <code>vi</code>, <code>joe</code>, <code>lua</code>, <code>help</code> e <code>man</code>. Usa <strong>▶ Esegui C</strong> per compilare ed eseguire direttamente in TTY 2, oppure <strong>▶ Compila &amp; Esegui</strong> per il pannello rapido sotto l’editor.</span>
     </div>
 
     <!-- Template / file controls -->
@@ -390,7 +390,7 @@
           </div>
           <div class="run-panel" id="runPanel" hidden>
             <div class="run-panel-head">
-              <span>Output C · interprete didattico</span>
+              <span>Output C · compilatore &amp; runtime C99</span>
               <div style="display:flex;align-items:center;gap:6px;">
                 <span id="runStatus" style="font-size:11px;color:#94a3b8;"></span>
                 <button class="btn btn-sm" id="btnClearRun" style="padding:2px 8px;min-height:22px;font-size:11px;background:#1f2937;color:#cbd5e1;border-color:#334155;">Pulisci</button>
@@ -412,14 +412,14 @@
           <h2>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#22c55e;"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
             TTY 2 · Linux WebAssembly
-            <span class="badge badge-gcc">v86 · ash</span>
+            <span class="badge badge-gcc">v86 · Linux 6.8</span>
           </h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span id="termStatus" style="font-size:12px;color:#64748b;font-weight:600;">Inizializzazione…</span>
             <button class="btn btn-sm" id="btnSyncVm" title="Sincronizza file tra editor e /mnt">⇄ Sync /mnt</button>
             <button class="btn btn-sm" id="btnRestartVm" title="Riavvia macchina virtuale Linux">↻ Riavvia</button>
             <button class="btn btn-sm" id="btnClearTerm" title="Pulisci schermo terminale">Pulisci</button>
-            <button class="btn btn-sm btn-green" id="btnRun">▶ Esegui C</button>
+            <button class="btn btn-sm btn-green" id="btnRun" title="Compila ed esegui in TTY 2 (gcc &amp;&amp; ./out)">▶ Esegui C</button>
           </div>
         </div>
         <!-- Terminal -->
@@ -1613,7 +1613,22 @@ int main() {
       return formatString(fmt, args.slice(2));
     }
 
-    function evalScanf(args, env, stdin) {
+    function parseScanfInput(spec) {
+      const line = stdinLines[stdinIdx];
+      if (line === undefined) {
+        if (needInputThrows) {
+          throw { type: 'need_input', partialOutput: output.join(''), warnings };
+        }
+        return null;
+      }
+      stdinIdx++;
+      if (/[dioux]/.test(spec)) return Math.trunc(parseFloat(line) || 0);
+      if (/[feg]/.test(spec)) return parseFloat(line) || 0;
+      if (spec === 'c') return (line || ' ').charCodeAt(0);
+      return (line || '').split(/\s+/)[0] || '';
+    }
+
+    function evalScanf(args, env) {
       if (!args.length) return 0;
       const fmt = typeof args[0] === 'string' ? args[0] : String(args[0]);
       const specs = [...fmt.matchAll(/%([diouxefgscsl]*[diouxefgcsp])/g)];
@@ -1621,29 +1636,13 @@ int main() {
       for (let i = 0; i < specs.length; i++) {
         const varName = extractScanfVarName(args[i + 1]);
         if (!varName) continue;
-        const line = stdin[stdinIdx];
-        if (line === undefined) {
-          if (needInputThrows) {
-            throw { type: 'need_input', partialOutput: output.join(''), warnings };
-          }
+        const val = parseScanfInput(specs[i][1]);
+        if (val === null) {
           output.push('[EOF — input terminato]');
           break;
         }
-        const spec = specs[i][1];
-        let val;
-        if (spec.endsWith('d') || spec.endsWith('i') || spec.endsWith('o') || spec.endsWith('u') || spec.endsWith('x')) {
-          val = Math.trunc(parseFloat(stdin[stdinIdx]) || 0);
-        } else if (spec.endsWith('f') || spec.endsWith('e') || spec.endsWith('g')) {
-          val = parseFloat(stdin[stdinIdx]) || 0;
-        } else if (spec.endsWith('c')) {
-          val = (stdin[stdinIdx] || ' ').charCodeAt(0);
-        } else if (spec.endsWith('s')) {
-          val = (stdin[stdinIdx] || '').split(/\s+/)[0] || '';
-        } else {
-          val = stdin[stdinIdx];
-        }
-        stdinIdx++;
         setVar(env, varName, val);
+        if (specs[i][1].endsWith('s')) setVar(env, varName + '__str', String(val));
         count++;
       }
       return count;
@@ -1785,7 +1784,7 @@ int main() {
         const result = execBlock(body, env);
         if (result && result.type === 'return') return result.value;
         return 0;
-      } catch (e) { if (e && e.type === 'exit') throw e; return 0; }
+      } catch (e) { if (e && (e.type === 'exit' || e.type === 'need_input')) throw e; return 0; }
     }
 
     function extractBody(code, start) {
@@ -1974,19 +1973,15 @@ int main() {
         const varParts = splitArgs(scanfM[2]).map(v => v.trim());
         const specs = [...fmt.matchAll(/%([diouxefgscsl]*[diouxefgcsp])/g)];
         for (let i = 0; i < specs.length; i++) {
-          const varPart = varParts[i];
-          const varName = varPart.replace(/^&/, '').replace(/^\*/, '');
-          const line = stdinLines[stdinIdx];
-          if (line === undefined) { output.push('[attesa input — usa il campo sotto]'); break; }
+          const varName = varParts[i].replace(/^&/, '').replace(/^\*/, '');
           const spec = specs[i][1];
-          let val;
-          if (/[dioux]/.test(spec)) val = Math.trunc(parseFloat(line) || 0);
-          else if (/[feg]/.test(spec)) val = parseFloat(line) || 0;
-          else if (spec === 'c') val = (line || ' ').charCodeAt(0);
-          else val = (line || '').split(/\s+/)[0] || '';
-          stdinIdx++;
+          const val = parseScanfInput(spec);
+          if (val === null) {
+            output.push('[EOF — input terminato]');
+            break;
+          }
           setVar(env, varName, val);
-          if (spec === 's') setVar(env, varName + '__str', String(val));
+          if (spec.endsWith('s')) setVar(env, varName + '__str', String(val));
         }
         return null;
       }
