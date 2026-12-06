@@ -854,7 +854,7 @@ int main() {
     int x = 10;
     int *p = &x;
 
-    printf("x = %d, indirizzo di x = %%p\\n", x);
+    printf("x = %d, indirizzo di x = %p\\n", x, (void *)&x);
     printf("*p = %d (valore puntato da p)\\n", *p);
 
     raddoppia(p);
@@ -1027,6 +1027,7 @@ int main() {
     const cleanName = normalizeVmFileName(name);
     const entry = files[name];
     if (!cleanName || !entry) return Promise.resolve();
+    entry.lastSyncedCode = entry.code;
     return writeVmRawFile('/' + cleanName, entry.code);
   }
 
@@ -1090,20 +1091,26 @@ int main() {
         const bytes = await linuxEmulator.read_file('/' + entryName);
         if (!bytes || !isLikelyTextBytes(bytes)) continue;
         const text = textDecoder.decode(bytes);
-        if (text.startsWith('#!/bin/sh\n# fmorea-exec:')) {
+        if (text.startsWith('#!/bin/sh\n# fmorea-exec:') || text.startsWith('# fmorea-obj:')) {
           vmFileSet.add(entryName);
           continue;
         }
 
         if (!files[entryName]) {
-          files[entryName] = { code: text, modified: false };
+          files[entryName] = { code: text, modified: false, lastSyncedCode: text };
           changed = true;
-        } else if (!files[entryName].modified && files[entryName].code !== text) {
-          files[entryName].code = text;
-          changed = true;
-          if (entryName === activeFile) {
-            document.getElementById('nanoEditor').value = text;
-            activeUpdated = true;
+        } else {
+          const entry = files[entryName];
+          const editorMatchesLastSync = entry.code === entry.lastSyncedCode;
+          if (text !== entry.lastSyncedCode && (!entry.modified || editorMatchesLastSync)) {
+            entry.code = text;
+            entry.lastSyncedCode = text;
+            entry.modified = false;
+            changed = true;
+            if (entryName === activeFile) {
+              document.getElementById('nanoEditor').value = text;
+              activeUpdated = true;
+            }
           }
         }
       }
@@ -1143,7 +1150,7 @@ int main() {
   function newFile(name, code) {
     const cleanName = normalizeVmFileName(name) || 'main.c';
     const source = code || `#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n`;
-    files[cleanName] = { code: source, modified: false };
+    files[cleanName] = { code: source, modified: false, lastSyncedCode: source };
     syncFileToVm(cleanName);
     return cleanName;
   }
@@ -1343,6 +1350,15 @@ int main() {
   // ── C Compiler & Runtime simulator ────────────────────────────────────
   /* Tokenizer & basic C interpreter */
 
+  function buildSourcesMap(extra) {
+    const map = Object.create(null);
+    for (const [name, entry] of Object.entries(files)) {
+      map[name] = (name === activeFile && editor) ? editor.value : entry.code;
+    }
+    if (extra) Object.assign(map, extra);
+    return map;
+  }
+
   function scheduleLiveCheck() {
     clearTimeout(liveCheckTimer);
     const status = document.getElementById('nanoLiveCheck');
@@ -1350,7 +1366,12 @@ int main() {
     status.textContent = 'Bozza: controllo…';
     status.title = 'Controllo statico rapido: non sostituisce la compilazione GCC simulata.';
     liveCheckTimer = setTimeout(() => {
-      const issues = FMOREAC.check(editor.value);
+      const fname = activeFile || 'main.c';
+      const issues = FMOREAC.check(editor.value, {
+        filename: fname,
+        files: buildSourcesMap(),
+        compileOnly: !fname.endsWith('.c')
+      });
       const errors = issues.filter(issue => !issue.msg.startsWith('warning'));
       const warnings = issues.length - errors.length;
       if (errors.length) {
@@ -1365,830 +1386,6 @@ int main() {
       }
       status.title = status.textContent + ' — controllo rapido, non sostituisce la compilazione GCC simulata.';
     }, 350);
-  }
-
-  // Mini C interpreter (executes simple C programs)
-  function interpret(code, stdinLines, options = {}) {
-    const needInputThrows = Boolean(options && options.needInputThrows);
-    const rng = (options && typeof options.rng === 'function') ? options.rng : Math.random;
-    const output = [];
-    const warnings = [];
-    let stdinIdx = 0;
-    let stepLimit = 50000;
-    let steps = 0;
-
-    // Strip comments
-    let clean = code
-      .replace(/\/\*[\s\S]*?\*\//g, ' ')
-      .replace(/\/\/[^\n]*/g, '');
-
-    // Extract string literals to avoid parsing them
-    const strLiterals = [];
-    clean = clean.replace(/"((?:[^"\\]|\\.)*)"/g, (_, s) => {
-      strLiterals.push(s.replace(/\\n/g,'\n').replace(/\\t/g,'\t').replace(/\\r/g,'\r').replace(/\\\\/g,'\\').replace(/\\"/g,'"'));
-      return '"__STR' + (strLiterals.length-1) + '__"';
-    });
-
-    // Parse function definitions
-    const funcDefs = {};
-    const funcRe = /(?:int|void|float|double|char\s*\*?)\s+(\w+)\s*\(([^)]*)\)\s*\{/g;
-    let m;
-    while ((m = funcRe.exec(clean)) !== null) {
-      funcDefs[m[1]] = { params: m[2], bodyStart: m.index + m[0].length, raw: clean };
-    }
-
-    // Scope/env stack
-    function createEnv(parent) { return { vars: {}, parent }; }
-    function getVar(env, name) {
-      if (!env) return undefined;
-      if (name in env.vars) return env.vars[name];
-      return getVar(env.parent, name);
-    }
-    function setVar(env, name, val) {
-      if (!env) return;
-      if (name in env.vars) { env.vars[name] = val; return; }
-      if (env.parent && hasVar(env.parent, name)) { setVar(env.parent, name, val); return; }
-      env.vars[name] = val;
-    }
-    function hasVar(env, name) {
-      if (!env) return false;
-      if (name in env.vars) return true;
-      return hasVar(env.parent, name);
-    }
-    function declareVar(env, name, val) { env.vars[name] = val; }
-
-    // Expression evaluator
-    function evalExpr(expr, env) {
-      if (++steps > stepLimit) throw new Error('Limite istruzioni superato (ciclo infinito?)');
-      expr = expr.trim();
-      if (!expr) return 0;
-
-      // String literal
-      const strM = expr.match(/^"__STR(\d+)__"$/);
-      if (strM) return strLiterals[+strM[1]];
-
-      // Char literal
-      const charM = expr.match(/^'(.)'$/);
-      if (charM) return charM[1].charCodeAt(0);
-      const charEsc = expr.match(/^'\\(.)'$/);
-      if (charEsc) {
-        const esc = {n:10,t:9,r:13,'\\':92,"'":39,0:0}[charEsc[1]];
-        return esc !== undefined ? esc : charEsc[1].charCodeAt(0);
-      }
-
-      // Number literals
-      if (/^-?\d+(\.\d+)?([eE][+-]?\d+)?[fFlLuU]*$/.test(expr)) return parseFloat(expr);
-      if (/^0x[0-9a-fA-F]+$/.test(expr)) return parseInt(expr, 16);
-
-      // Parenthesised expression
-      if (expr.startsWith('(') && matchingClose(expr, 0) === expr.length - 1) {
-        return evalExpr(expr.slice(1, -1), env);
-      }
-
-      // sizeof
-      const sizeofM = expr.match(/^sizeof\s*\(([^)]+)\)$/);
-      if (sizeofM) {
-        const t = sizeofM[1].trim();
-        const sizes = {int:4,float:4,double:8,char:1,long:8,'long long':8,short:2};
-        return sizes[t] || 4;
-      }
-
-      // Ternary operator  a ? b : c
-      const ternIdx = findTernary(expr);
-      if (ternIdx >= 0) {
-        const colonIdx = findTernaryColon(expr, ternIdx);
-        if (colonIdx >= 0) {
-          const cond = evalExpr(expr.slice(0, ternIdx), env);
-          return cond ? evalExpr(expr.slice(ternIdx+1, colonIdx), env) : evalExpr(expr.slice(colonIdx+1), env);
-        }
-      }
-
-      // Binary operators (right to left for assignment, left to right otherwise)
-      for (const ops of [
-        ['||'],['&&'],['|'],['^'],['&'],
-        ['==','!='],['<=','>=','<','>'],
-        ['<<','>>'],
-        ['+','-'],['*','/','%']
-      ]) {
-        const idx = findBinaryOp(expr, ops);
-        if (idx >= 0) {
-          const op = findBinaryOpAt(expr, ops, idx);
-          const L = evalExpr(expr.slice(0, idx), env);
-          const R = evalExpr(expr.slice(idx + op.length), env);
-          switch(op) {
-            case '||': return (L || R) ? 1 : 0;
-            case '&&': return (L && R) ? 1 : 0;
-            case '|':  return (L | R);
-            case '^':  return (L ^ R);
-            case '&':  return (L & R);
-            case '==': return L === R ? 1 : 0;
-            case '!=': return L !== R ? 1 : 0;
-            case '<':  return L < R ? 1 : 0;
-            case '>':  return L > R ? 1 : 0;
-            case '<=': return L <= R ? 1 : 0;
-            case '>=': return L >= R ? 1 : 0;
-            case '<<': return L << R;
-            case '>>': return L >> R;
-            case '+':  return typeof L === 'string' || typeof R === 'string' ? String(L) + String(R) : L + R;
-            case '-':  return L - R;
-            case '*':  return L * R;
-            case '/':  if (R === 0) throw new Error('Divisione per zero'); return Number.isInteger(L) && Number.isInteger(R) ? Math.trunc(L/R) : L/R;
-            case '%':  if (R === 0) throw new Error('Modulo per zero'); return L % R;
-          }
-        }
-      }
-
-      // Unary operators
-      if (expr.startsWith('!')) return evalExpr(expr.slice(1), env) ? 0 : 1;
-      if (expr.startsWith('-')) return -evalExpr(expr.slice(1), env);
-      if (expr.startsWith('+')) return +evalExpr(expr.slice(1), env);
-      if (expr.startsWith('~')) return ~evalExpr(expr.slice(1), env);
-      if (expr.startsWith('*')) { return getVar(env, expr.slice(1).trim()) ?? 0; }
-      if (expr.startsWith('&')) { return '[addr:' + expr.slice(1).trim() + ']'; }
-
-      // Pre/post increment/decrement
-      const preM = expr.match(/^(\+\+|--)(\w+)$/);
-      if (preM) {
-        const v = (getVar(env, preM[2]) || 0) + (preM[1] === '++' ? 1 : -1);
-        setVar(env, preM[2], v);
-        return v;
-      }
-      const postM = expr.match(/^(\w+)(\+\+|--)$/);
-      if (postM) {
-        const old = getVar(env, postM[1]) || 0;
-        setVar(env, postM[1], old + (postM[2] === '++' ? 1 : -1));
-        return old;
-      }
-
-      // Cast
-      const castM = expr.match(/^\((?:int|float|double|char|long|unsigned)\s*\*?\)\s*(.+)$/);
-      if (castM) {
-        const val = evalExpr(castM[1], env);
-        const type = expr.match(/^\((\w+)/)[1];
-        if (type === 'int') return Math.trunc(typeof val === 'string' ? (val.charCodeAt(0) || 0) : val);
-        if (type === 'float' || type === 'double') return parseFloat(val) || 0;
-        return val;
-      }
-
-      // Array subscript
-      const arrM = expr.match(/^(\w+)\[(.+)\]$/);
-      if (arrM) {
-        const arr = getVar(env, arrM[0]) ?? getVar(env, arrM[1]);
-        if (Array.isArray(arr)) return arr[Math.trunc(evalExpr(arrM[2], env))] ?? 0;
-        if (typeof arr === 'string') return arr.charCodeAt(Math.trunc(evalExpr(arrM[2], env))) || 0;
-        return 0;
-      }
-
-      // Function calls
-      const fnCallM = expr.match(/^(\w+)\s*\((.*)?\)$/);
-      if (fnCallM) {
-        const fname = fnCallM[1];
-        const argsStr = fnCallM[2] || '';
-        const args = splitArgs(argsStr).map(a => evalExpr(a.trim(), env));
-        return callBuiltin(fname, args, env, stdinLines);
-      }
-
-      // Variable
-      const v = getVar(env, expr);
-      if (v !== undefined) return v;
-
-      // NULL
-      if (expr === 'NULL') return 0;
-
-      return 0;
-    }
-
-    function callBuiltin(fname, args, env, stdin) {
-      switch (fname) {
-        case 'printf': return evalPrintf(args, env); // returns char count
-        case 'puts': output.push(String(args[0] ?? '') + '\n'); return 0;
-        case 'putchar': output.push(String.fromCharCode(args[0])); return args[0];
-        case 'scanf': return evalScanf(args, env, stdin);
-        case 'strlen': return typeof args[0] === 'string' ? args[0].length : 0;
-        case 'strcmp': return String(args[0] ?? '').localeCompare(String(args[1] ?? ''), undefined, { sensitivity: 'base', caseFirst: 'upper' }) !== 0 ? (String(args[0]) < String(args[1]) ? -1 : 1) : 0;
-        case 'strcpy': case 'strncpy': { const dst = args[0]; setVar(env, '_last_strcpy', args[1]); return args[1]; }
-        case 'strcat': return String(args[0] ?? '') + String(args[1] ?? '');
-        case 'strstr': { const idx = String(args[0] ?? '').indexOf(String(args[1] ?? '')); return idx >= 0 ? idx : 0; }
-        case 'sprintf': return evalSprintf(args);
-        case 'atoi': return Math.trunc(parseFloat(String(args[0] ?? '')) || 0);
-        case 'atof': return parseFloat(String(args[0] ?? '')) || 0;
-        case 'abs': case 'fabs': return Math.abs(args[0] ?? 0);
-        case 'sqrt': return Math.sqrt(args[0] ?? 0);
-        case 'pow': return Math.pow(args[0] ?? 0, args[1] ?? 1);
-        case 'floor': return Math.floor(args[0] ?? 0);
-        case 'ceil': return Math.ceil(args[0] ?? 0);
-        case 'round': return Math.round(args[0] ?? 0);
-        case 'log': return Math.log(args[0] ?? 1);
-        case 'log10': return Math.log10(args[0] ?? 1);
-        case 'sin': return Math.sin(args[0] ?? 0);
-        case 'cos': return Math.cos(args[0] ?? 0);
-        case 'tan': return Math.tan(args[0] ?? 0);
-        case 'rand': return Math.trunc(rng() * 32767);
-        case 'srand': return 0;
-        case 'time': return Math.trunc(Date.now() / 1000);
-        case 'exit': throw { type: 'exit', code: args[0] ?? 0 };
-        case 'malloc': case 'calloc': return args[0] ?? 0;
-        case 'free': return 0;
-        case 'max': return Math.max(args[0] ?? 0, args[1] ?? 0);
-        case 'min': return Math.min(args[0] ?? 0, args[1] ?? 0);
-        default:
-          // User-defined function call
-          if (funcDefs[fname]) return callUserFunc(fname, args, env);
-          warnings.push('warning: chiamata a funzione non simulata: ' + fname + '()');
-          return 0;
-      }
-    }
-
-    function evalPrintf(args) {
-      if (!args.length) return 0;
-      const fmt = typeof args[0] === 'string' ? args[0] : String(args[0]);
-      const result = formatString(fmt, args.slice(1));
-      output.push(result);
-      return result.length;
-    }
-
-    function evalSprintf(args) {
-      if (args.length < 2) return 0;
-      const fmt = typeof args[1] === 'string' ? args[1] : String(args[1]);
-      return formatString(fmt, args.slice(2));
-    }
-
-    function parseScanfInput(spec) {
-      const line = stdinLines[stdinIdx];
-      if (line === undefined) {
-        if (needInputThrows) {
-          throw { type: 'need_input', partialOutput: output.join(''), warnings };
-        }
-        return null;
-      }
-      stdinIdx++;
-      if (/[dioux]/.test(spec)) return Math.trunc(parseFloat(line) || 0);
-      if (/[feg]/.test(spec)) return parseFloat(line) || 0;
-      if (spec === 'c') return (line || ' ').charCodeAt(0);
-      return (line || '').split(/\s+/)[0] || '';
-    }
-
-    function evalScanf(args, env) {
-      if (!args.length) return 0;
-      const fmt = typeof args[0] === 'string' ? args[0] : String(args[0]);
-      const specs = [...fmt.matchAll(/%([diouxefgscsl]*[diouxefgcsp])/g)];
-      let count = 0;
-      for (let i = 0; i < specs.length; i++) {
-        const varName = extractScanfVarName(args[i + 1]);
-        if (!varName) continue;
-        const val = parseScanfInput(specs[i][1]);
-        if (val === null) {
-          output.push('[EOF — input terminato]');
-          break;
-        }
-        setVar(env, varName, val);
-        if (specs[i][1].endsWith('s')) setVar(env, varName + '__str', String(val));
-        count++;
-      }
-      return count;
-    }
-
-    function extractScanfVarName(arg) {
-      if (typeof arg !== 'string') return null;
-      // arg might be like "[addr:varname]" or "&varname"
-      const m = arg.match(/\[addr:(\w+)\]/);
-      if (m) return m[1];
-      return null;
-    }
-
-    function formatString(fmt, args) {
-      let argIdx = 0;
-      return fmt.replace(/%(-?\d*\.?\d*)?([diouxXefgEGcsp%])/g, (_, flags, spec) => {
-        if (spec === '%') return '%';
-        const arg = args[argIdx++];
-        const width = parseInt((flags || '').replace(/\..*/, '')) || 0;
-        const prec = flags && flags.includes('.') ? parseInt(flags.split('.')[1]) || 0 : -1;
-        const leftAlign = (flags || '').startsWith('-');
-        let result;
-        const v = arg ?? 0;
-        switch (spec) {
-          case 'd': case 'i': result = Math.trunc(typeof v === 'string' ? (parseInt(v) || 0) : v).toString(); break;
-          case 'o': result = (Math.trunc(v) >>> 0).toString(8); break;
-          case 'u': result = (Math.trunc(v) >>> 0).toString(); break;
-          case 'x': result = (Math.trunc(v) >>> 0).toString(16); break;
-          case 'X': result = (Math.trunc(v) >>> 0).toString(16).toUpperCase(); break;
-          case 'f': result = (parseFloat(v) || 0).toFixed(prec >= 0 ? prec : 6); break;
-          case 'e': result = (parseFloat(v) || 0).toExponential(prec >= 0 ? prec : 6); break;
-          case 'g': result = (parseFloat(v) || 0).toPrecision(prec >= 0 ? Math.max(1, prec) : 6).replace(/\.?0+$/, ''); break;
-          case 'E': result = (parseFloat(v) || 0).toExponential(prec >= 0 ? prec : 6).toUpperCase(); break;
-          case 'G': result = (parseFloat(v) || 0).toPrecision(prec >= 0 ? Math.max(1, prec) : 6).replace(/\.?0+$/, '').toUpperCase(); break;
-          case 'c': result = typeof v === 'number' ? String.fromCharCode(Math.trunc(v)) : String(v)[0] || ''; break;
-          case 's': result = typeof v === 'string' ? v : String(v); if (prec >= 0) result = result.slice(0, prec); break;
-          case 'p': result = '0x' + (Math.trunc(v) >>> 0).toString(16).padStart(8, '0'); break;
-          default: result = String(v);
-        }
-        if (Math.abs(width) > 0) {
-          result = leftAlign ? result.padEnd(Math.abs(width)) : result.padStart(Math.abs(width));
-        }
-        return result;
-      });
-    }
-
-    function splitArgs(str) {
-      const args = [];
-      let depth = 0, cur = '', inStr = false, inChar = false;
-      for (let i = 0; i < str.length; i++) {
-        if (str[i] === '"' && !inChar) inStr = !inStr;
-        if (str[i] === "'" && !inStr) inChar = !inChar;
-        if (!inStr && !inChar) {
-          if (str[i] === '(' || str[i] === '[') depth++;
-          if (str[i] === ')' || str[i] === ']') depth--;
-          if (str[i] === ',' && depth === 0) { args.push(cur.trim()); cur = ''; continue; }
-        }
-        cur += str[i];
-      }
-      if (cur.trim()) args.push(cur.trim());
-      return args;
-    }
-
-    function matchingClose(s, open) {
-      const openCh = s[open], closeCh = openCh === '(' ? ')' : openCh === '[' ? ']' : '}';
-      let depth = 0;
-      for (let i = open; i < s.length; i++) {
-        if (s[i] === openCh) depth++;
-        if (s[i] === closeCh) { depth--; if (depth === 0) return i; }
-      }
-      return -1;
-    }
-
-    function findBinaryOp(expr, ops) {
-      let depth = 0, inStr = false, inChar = false;
-      for (let i = expr.length - 1; i >= 0; i--) {
-        const ch = expr[i];
-        if (ch === '"' && !inChar) inStr = !inStr;
-        if (ch === "'" && !inStr) inChar = !inChar;
-        if (inStr || inChar) continue;
-        if (ch === ')' || ch === ']') depth++;
-        if (ch === '(' || ch === '[') depth--;
-        if (depth !== 0) continue;
-        for (const op of ops) {
-          if (expr.slice(i, i + op.length) === op) {
-            // Make sure it's not == != <= >=
-            if (op === '<' && (expr[i+1] === '=' || expr[i+1] === '<')) continue;
-            if (op === '>' && (expr[i+1] === '=' || expr[i+1] === '>')) continue;
-            if (op === '=' && (expr[i-1] === '!' || expr[i-1] === '<' || expr[i-1] === '>' || expr[i-1] === '=')) continue;
-            if (op === '&' && expr[i+1] === '&') continue;
-            if (op === '|' && expr[i+1] === '|') continue;
-            if (op === '+' && i > 0 && /[=<>!+\-*\/%(,]/.test(expr[i-1])) continue;
-            if (op === '-' && i > 0 && /[=<>!+\-*\/%(,]/.test(expr[i-1])) continue;
-            return i;
-          }
-        }
-      }
-      return -1;
-    }
-
-    function findBinaryOpAt(expr, ops, idx) {
-      for (const op of ops) {
-        if (expr.slice(idx, idx + op.length) === op) return op;
-      }
-      return '';
-    }
-
-    function findTernary(expr) {
-      let depth = 0, inStr = false;
-      for (let i = 0; i < expr.length; i++) {
-        if (expr[i] === '"') inStr = !inStr;
-        if (inStr) continue;
-        if (expr[i] === '(' || expr[i] === '[') depth++;
-        if (expr[i] === ')' || expr[i] === ']') depth--;
-        if (expr[i] === '?' && depth === 0) return i;
-      }
-      return -1;
-    }
-
-    function findTernaryColon(expr, qIdx) {
-      let depth = 0, inStr = false;
-      for (let i = qIdx + 1; i < expr.length; i++) {
-        if (expr[i] === '"') inStr = !inStr;
-        if (inStr) continue;
-        if (expr[i] === '(' || expr[i] === '[') depth++;
-        if (expr[i] === ')' || expr[i] === ']') depth--;
-        if (expr[i] === ':' && depth === 0) return i;
-      }
-      return -1;
-    }
-
-    function callUserFunc(fname, argVals, callerEnv) {
-      const def = funcDefs[fname];
-      const env = createEnv(null);
-      const params = def.params.trim() ? def.params.split(',').map(p => p.trim().split(/\s+/).pop().replace(/[*\[\]]/g,'')) : [];
-      params.forEach((p, i) => declareVar(env, p, argVals[i] ?? 0));
-      try {
-        const body = extractBody(def.raw, def.bodyStart);
-        const result = execBlock(body, env);
-        if (result && result.type === 'return') return result.value;
-        return 0;
-      } catch (e) { if (e && (e.type === 'exit' || e.type === 'need_input')) throw e; return 0; }
-    }
-
-    function extractBody(code, start) {
-      let depth = 1, i = start;
-      while (i < code.length && depth > 0) {
-        if (code[i] === '{') depth++;
-        if (code[i] === '}') depth--;
-        if (depth > 0) i++;
-      }
-      return code.slice(start, i);
-    }
-
-    // Statement executor
-    function execBlock(code, env) {
-      const stmts = tokenizeStatements(code);
-      for (const stmt of stmts) {
-        if (++steps > stepLimit) throw new Error('Limite istruzioni superato (ciclo infinito?)');
-        const result = execStatement(stmt.trim(), env);
-        if (result) return result;
-      }
-      return null;
-    }
-
-    function tokenizeStatements(code) {
-      const stmts = [];
-      let i = 0, cur = '', depth = 0, inStr = false, inChar = false;
-      while (i < code.length) {
-        const ch = code[i];
-        if (ch === '"' && !inChar) inStr = !inStr;
-        if (ch === "'" && !inStr) inChar = !inChar;
-        if (!inStr && !inChar) {
-          if (ch === '{') depth++;
-          if (ch === '}') { depth--; if (depth < 0) { i++; continue; } }
-          if (ch === ';' && depth === 0) {
-            stmts.push(cur + ';');
-            cur = '';
-            i++;
-            continue;
-          }
-          if (ch === '}' && depth === 0) {
-            if (cur.trim()) stmts.push(cur + '}');
-            cur = '';
-            i++;
-            continue;
-          }
-        }
-        cur += ch;
-        i++;
-      }
-      if (cur.trim()) stmts.push(cur);
-      return stmts.filter(s => s.trim());
-    }
-
-    function execStatement(stmt, env) {
-      stmt = stmt.trim();
-      if (!stmt || stmt === ';') return null;
-
-      // Strip leading/trailing whitespace and handle empty
-      if (stmt.startsWith('//') || stmt.startsWith('#')) return null;
-
-      // if statement
-      if (/^if\s*\(/.test(stmt)) return execIf(stmt, env);
-
-      // while loop
-      if (/^while\s*\(/.test(stmt)) return execWhile(stmt, env);
-
-      // do-while loop
-      if (/^do\s*\{/.test(stmt)) return execDoWhile(stmt, env);
-
-      // for loop
-      if (/^for\s*\(/.test(stmt)) return execFor(stmt, env);
-
-      // switch
-      if (/^switch\s*\(/.test(stmt)) return execSwitch(stmt, env);
-
-      // return
-      const retM = stmt.match(/^return\s*(.*?);?$/);
-      if (retM) return { type: 'return', value: retM[1].trim() ? evalExpr(retM[1].trim(), env) : 0 };
-
-      // break / continue
-      if (stmt === 'break;' || stmt === 'break') return { type: 'break' };
-      if (stmt === 'continue;' || stmt === 'continue') return { type: 'continue' };
-
-      // Block
-      if (stmt.startsWith('{')) {
-        const inner = stmt.slice(1, stmt.lastIndexOf('}'));
-        return execBlock(inner, createEnv(env));
-      }
-
-      // Variable declaration with initializer
-      // int x = ...; / float y = ...; / char s[N] = ...;
-      const declM = stmt.match(/^((?:unsigned\s+|signed\s+|long\s+|short\s+)?(?:int|float|double|char|long|void)(?:\s*\*)?)\s+(\w+)(?:\[(\d*)\])?\s*(?:=\s*(.+?))?;?$/);
-      if (declM) {
-        const type = declM[1].trim(), varName = declM[2], arrSize = declM[3], initExpr = declM[4];
-        if (arrSize !== undefined) {
-          // Array declaration
-          const size = arrSize ? parseInt(arrSize) : 0;
-          if (initExpr) {
-            // String init
-            const strLitM = initExpr.match(/^"__STR(\d+)__"$/);
-            if (strLitM) {
-              const s = strLiterals[+strLitM[1]];
-              const arr = Array.from(s).map(c => c.charCodeAt(0));
-              while (arr.length < (size || arr.length + 1)) arr.push(0);
-              declareVar(env, varName, arr);
-              declareVar(env, varName + '__str', s);
-              return null;
-            }
-            // Array initializer {1,2,3}
-            const arrInitM = initExpr.match(/^\{(.+)\}$/);
-            if (arrInitM) {
-              const vals = splitArgs(arrInitM[1]).map(v => evalExpr(v.trim(), env));
-              declareVar(env, varName, vals);
-              return null;
-            }
-          }
-          declareVar(env, varName, type === 'char' ? '' : new Array(size || 10).fill(0));
-        } else {
-          const val = initExpr ? evalExpr(initExpr, env) : (type === 'char' ? 0 : 0);
-          declareVar(env, varName, val);
-        }
-        return null;
-      }
-
-      // Multiple variable declaration: int a=1, b=2, c;
-      const multiDeclM = stmt.match(/^((?:unsigned\s+|signed\s+|long\s+|short\s+)?(?:int|float|double|char|long))\s+(.+);?$/);
-      if (multiDeclM) {
-        const parts = splitArgs(multiDeclM[2]);
-        for (const part of parts) {
-          const eqIdx = part.indexOf('=');
-          if (eqIdx >= 0) {
-            const name = part.slice(0, eqIdx).trim();
-            const val = evalExpr(part.slice(eqIdx + 1).trim(), env);
-            declareVar(env, name, val);
-          } else {
-            declareVar(env, part.trim(), 0);
-          }
-        }
-        return null;
-      }
-
-      // struct variable declaration
-      const structVarM = stmt.match(/^struct\s+(\w+)\s+(\w+)(?:\[(\d+)\])?;?$/);
-      if (structVarM) { declareVar(env, structVarM[2], {}); return null; }
-
-      // Assignment: a = expr; a += expr; a[i] = expr; a.b = expr;
-      const assignM = stmt.match(/^(\*?\w+(?:\[\w+\])?(?:\.\w+)?)\s*([+\-*\/&|^%]?=)\s*(.+?);?$/);
-      if (assignM && assignM[2] !== '==') {
-        const lhs = assignM[1], op = assignM[2], rhsExpr = assignM[3];
-        const rhs = evalExpr(rhsExpr, env);
-        const arrIdxM = lhs.match(/^(\w+)\[(.+)\]$/);
-        const dotM = lhs.match(/^(\w+)\.(\w+)$/);
-        if (arrIdxM) {
-          const arr = getVar(env, arrIdxM[1]);
-          const idx = evalExpr(arrIdxM[2], env);
-          if (Array.isArray(arr)) arr[idx] = applyOp(op, arr[idx] ?? 0, rhs);
-          else if (typeof arr === 'string') {
-            const a = Array.from(arr).map(c => c.charCodeAt(0));
-            a[idx] = applyOp(op, a[idx] ?? 0, rhs);
-            setVar(env, arrIdxM[1], a);
-          }
-        } else if (dotM) {
-          let obj = getVar(env, dotM[1]);
-          if (!obj || typeof obj !== 'object') { obj = {}; declareVar(env, dotM[1], obj); }
-          obj[dotM[2]] = applyOp(op, obj[dotM[2]] ?? 0, rhs);
-        } else {
-          const cur = getVar(env, lhs) ?? 0;
-          setVar(env, lhs, applyOp(op, cur, rhs));
-        }
-        return null;
-      }
-
-      // strcpy special: strcpy(dest, src)
-      const strcpyM = stmt.match(/^strcpy\s*\((\w+)\s*,\s*(.+)\);?$/);
-      if (strcpyM) {
-        const val = evalExpr(strcpyM[2], env);
-        setVar(env, strcpyM[1], val);
-        setVar(env, strcpyM[1] + '__str', String(val));
-        return null;
-      }
-
-      // scanf special: sets variables from stdin
-      const scanfM = stmt.match(/^scanf\s*\(\s*"__STR(\d+)__"\s*,(.+)\);?$/);
-      if (scanfM) {
-        const fmt = strLiterals[+scanfM[1]];
-        const varParts = splitArgs(scanfM[2]).map(v => v.trim());
-        const specs = [...fmt.matchAll(/%([diouxefgscsl]*[diouxefgcsp])/g)];
-        for (let i = 0; i < specs.length; i++) {
-          const varName = varParts[i].replace(/^&/, '').replace(/^\*/, '');
-          const spec = specs[i][1];
-          const val = parseScanfInput(spec);
-          if (val === null) {
-            output.push('[EOF — input terminato]');
-            break;
-          }
-          setVar(env, varName, val);
-          if (spec.endsWith('s')) setVar(env, varName + '__str', String(val));
-        }
-        return null;
-      }
-
-      // Increment/decrement standalone: i++; ++i;
-      const incM = stmt.match(/^(\w+)(\+\+|--);\s*$/);
-      if (incM) { const v = getVar(env, incM[1]) || 0; setVar(env, incM[1], v + (incM[2] === '++' ? 1 : -1)); return null; }
-      const preIncM = stmt.match(/^(\+\+|--)(\w+);\s*$/);
-      if (preIncM) { const v = (getVar(env, preIncM[2]) || 0) + (preIncM[1] === '++' ? 1 : -1); setVar(env, preIncM[2], v); return null; }
-
-      // Function call statement (expression statement)
-      const exprStmtM = stmt.match(/^(.+?);?\s*$/);
-      if (exprStmtM && exprStmtM[1].trim()) {
-        try { evalExpr(exprStmtM[1].trim(), env); } catch(e) { if (e && e.type) throw e; }
-      }
-      return null;
-    }
-
-    function applyOp(op, cur, rhs) {
-      switch (op) {
-        case '=': return rhs;
-        case '+=': return (typeof cur === 'string' ? cur + String(rhs) : cur + rhs);
-        case '-=': return cur - rhs;
-        case '*=': return cur * rhs;
-        case '/=': return rhs === 0 ? 0 : (Number.isInteger(cur) && Number.isInteger(rhs) ? Math.trunc(cur/rhs) : cur/rhs);
-        case '%=': return cur % rhs;
-        case '&=': return cur & rhs;
-        case '|=': return cur | rhs;
-        case '^=': return cur ^ rhs;
-        default: return rhs;
-      }
-    }
-
-    function execIf(stmt, env) {
-      const condEnd = matchingClose(stmt, stmt.indexOf('('));
-      const cond = stmt.slice(stmt.indexOf('(') + 1, condEnd);
-      const condVal = evalExpr(cond, env);
-      let rest = stmt.slice(condEnd + 1).trim();
-
-      // Extract then-branch
-      let thenPart, elsePart = null;
-      if (rest.startsWith('{')) {
-        const closeIdx = matchingClose(rest, 0);
-        thenPart = rest.slice(1, closeIdx);
-        rest = rest.slice(closeIdx + 1).trim();
-      } else {
-        const semiIdx = rest.indexOf(';');
-        thenPart = rest.slice(0, semiIdx + 1);
-        rest = rest.slice(semiIdx + 1).trim();
-      }
-
-      // Check for else
-      if (rest.startsWith('else')) {
-        rest = rest.slice(4).trim();
-        if (rest.startsWith('if')) {
-          elsePart = rest;
-        } else if (rest.startsWith('{')) {
-          const closeIdx = matchingClose(rest, 0);
-          elsePart = rest.slice(1, closeIdx);
-        } else {
-          const semiIdx = rest.indexOf(';');
-          elsePart = rest.slice(0, semiIdx + 1);
-        }
-      }
-
-      if (condVal) {
-        return execBlock(thenPart, createEnv(env));
-      } else if (elsePart !== null) {
-        if (elsePart.startsWith('if')) return execStatement(elsePart, env);
-        return execBlock(elsePart, createEnv(env));
-      }
-      return null;
-    }
-
-    function execWhile(stmt, env) {
-      const condEnd = matchingClose(stmt, stmt.indexOf('('));
-      const condExpr = stmt.slice(stmt.indexOf('(') + 1, condEnd);
-      let body = stmt.slice(condEnd + 1).trim();
-      if (body.startsWith('{')) body = body.slice(1, matchingClose(body, 0));
-
-      let iters = 0;
-      while (evalExpr(condExpr, env) && iters++ < 100000) {
-        if (++steps > stepLimit) throw new Error('Limite istruzioni superato');
-        const r = execBlock(body, createEnv(env));
-        if (r) {
-          if (r.type === 'break') break;
-          if (r.type === 'return') return r;
-          // continue → next iteration
-        }
-      }
-      return null;
-    }
-
-    function execDoWhile(stmt, env) {
-      const bodyStart = stmt.indexOf('{') + 1;
-      const bodyEnd = matchingClose(stmt, stmt.indexOf('{'));
-      const body = stmt.slice(bodyStart, bodyEnd);
-      const whilePart = stmt.slice(bodyEnd + 1).trim();
-      const condM = whilePart.match(/^while\s*\((.+)\)/);
-      const condExpr = condM ? condM[1] : '0';
-
-      let iters = 0;
-      do {
-        if (++steps > stepLimit) throw new Error('Limite istruzioni superato');
-        const r = execBlock(body, createEnv(env));
-        if (r) { if (r.type === 'break') break; if (r.type === 'return') return r; }
-        iters++;
-      } while (evalExpr(condExpr, env) && iters < 100000);
-      return null;
-    }
-
-    function execFor(stmt, env) {
-      const parensEnd = matchingClose(stmt, stmt.indexOf('('));
-      const header = stmt.slice(stmt.indexOf('(') + 1, parensEnd);
-      let body = stmt.slice(parensEnd + 1).trim();
-      if (body.startsWith('{')) body = body.slice(1, matchingClose(body, 0));
-
-      // Split header into init; cond; update
-      const parts = splitForHeader(header);
-      const forEnv = createEnv(env);
-
-      // Init
-      if (parts[0].trim()) execStatement(parts[0].trim() + (parts[0].trim().endsWith(';') ? '' : ';'), forEnv);
-
-      let iters = 0;
-      while (true) {
-        if (++steps > stepLimit) throw new Error('Limite istruzioni superato');
-        if (parts[1].trim() && !evalExpr(parts[1].trim(), forEnv)) break;
-        if (iters++ > 100000) break;
-        const r = execBlock(body, createEnv(forEnv));
-        if (r) { if (r.type === 'break') break; if (r.type === 'return') return r; }
-        if (parts[2].trim()) execStatement(parts[2].trim() + (parts[2].trim().endsWith(';') ? '' : ';'), forEnv);
-      }
-      return null;
-    }
-
-    function splitForHeader(header) {
-      const parts = [];
-      let cur = '', depth = 0;
-      for (const ch of header) {
-        if (ch === '(' || ch === '[') depth++;
-        if (ch === ')' || ch === ']') depth--;
-        if (ch === ';' && depth === 0) { parts.push(cur); cur = ''; continue; }
-        cur += ch;
-      }
-      parts.push(cur);
-      while (parts.length < 3) parts.push('');
-      return parts;
-    }
-
-    function execSwitch(stmt, env) {
-      const condEnd = matchingClose(stmt, stmt.indexOf('('));
-      const cond = evalExpr(stmt.slice(stmt.indexOf('(') + 1, condEnd), env);
-      let body = stmt.slice(condEnd + 1).trim();
-      if (body.startsWith('{')) body = body.slice(1, matchingClose(body, 0));
-
-      // Parse cases
-      const caseRe = /^(case\s+(.+?)|default)\s*:/;
-      const stmts = tokenizeStatements(body);
-      let active = false, matched = false;
-      for (const s of stmts) {
-        const cm = s.trim().match(/^(case\s+(.+?)|default)\s*:(.*)/s);
-        if (cm) {
-          if (cm[1] === 'default') { if (!matched) active = true; }
-          else {
-            const caseVal = evalExpr(cm[2].trim(), env);
-            if (caseVal == cond) { active = true; matched = true; }
-            else if (!matched) active = false;
-          }
-          const rest = cm[3];
-          if (rest && rest.trim()) {
-            const r = execStatement(rest.trim(), env);
-            if (r) { if (r.type === 'break') return null; if (r.type === 'return') return r; }
-          }
-          continue;
-        }
-        if (!active) continue;
-        const r = execStatement(s, env);
-        if (r) { if (r.type === 'break') return null; if (r.type === 'return') return r; }
-      }
-      return null;
-    }
-
-    // ── Main execution entry ────────────────────────────────────────────
-    try {
-      const mainDef = funcDefs['main'];
-      if (!mainDef) return { output: ['Errore: funzione main() non trovata.'], exitCode: 1, warnings };
-      const mainEnv = createEnv(null);
-      const mainBody = extractBody(mainDef.raw, mainDef.bodyStart);
-      const r = execBlock(mainBody, mainEnv);
-      const exitCode = (r && r.type === 'return') ? r.value : 0;
-      const raw = output.join('');
-      return { status: 'done', rawOutput: raw, output: raw.split('\n'), exitCode: Math.trunc(exitCode || 0), warnings };
-    } catch (e) {
-      if (e && e.type === 'need_input') {
-        return {
-          status: 'need_input',
-          rawOutput: e.partialOutput,
-          output: e.partialOutput.split('\n'),
-          exitCode: 0,
-          warnings: e.warnings
-        };
-      }
-      if (e && e.type === 'exit') return { status: 'done', rawOutput: output.join(''), output: output.join('').split('\n'), exitCode: e.code, warnings };
-      const rawErr = output.join('') + (output.length ? '\n' : '') + 'Errore di runtime: ' + e.message;
-      return { status: 'done', rawOutput: rawErr, output: [...output.join('').split('\n'), 'Errore di runtime: ' + e.message], exitCode: 1, warnings };
-    }
   }
 
   // ── C Run Panel + Linux WebAssembly VM (v86 + xterm.js) ──────────────────
@@ -2401,6 +1598,7 @@ int main() {
   let bridgePollTimer = null;
   let bridgeInstalled = false;
   const handledBridgeReqs = new Set();
+  const vmRunSessions = new Map();
 
   function createSeededRng(seedNum) {
     let state = (Number(seedNum) || 1) >>> 0;
@@ -2410,6 +1608,17 @@ int main() {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+  }
+
+  function decodeB64Utf8(b64) {
+    try {
+      const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return textDecoder.decode(bytes);
+    } catch (_) {
+      return '';
+    }
   }
 
   function parseKvReq(raw) {
@@ -2430,45 +1639,99 @@ int main() {
       'mkdir -p /tmp/.fmorea/bin',
       'cp /mnt/.fmorea/gcc.sh /tmp/.fmorea/bin/gcc',
       'cp /mnt/.fmorea/run.sh /tmp/.fmorea/bin/fmorea-run',
-      'chmod +x /tmp/.fmorea/bin/gcc /tmp/.fmorea/bin/fmorea-run',
+      'cp /mnt/.fmorea/nano.lua /tmp/.fmorea/bin/nano',
+      'cp /mnt/.fmorea/make.lua /tmp/.fmorea/bin/make',
+      'cp /mnt/.fmorea/help.sh /tmp/.fmorea/bin/help',
+      'cp /mnt/.fmorea/man.sh /tmp/.fmorea/bin/man',
+      'cp /mnt/.fmorea/sudo.sh /tmp/.fmorea/bin/sudo',
+      'chmod +x /tmp/.fmorea/bin/gcc /tmp/.fmorea/bin/fmorea-run /tmp/.fmorea/bin/nano /tmp/.fmorea/bin/make /tmp/.fmorea/bin/help /tmp/.fmorea/bin/man /tmp/.fmorea/bin/sudo',
       'ln -sf /tmp/.fmorea/bin/gcc /tmp/.fmorea/bin/cc',
+      'ln -sf /tmp/.fmorea/bin/gcc /tmp/.fmorea/bin/clang',
+      'ln -sf /bin/ash /tmp/.fmorea/bin/bash',
       'export PATH="/tmp/.fmorea/bin:$PATH"',
+      'export SHELL="/bin/ash"',
+      'export EDITOR="nano"',
       "export PS1='root@linux:\\w# '",
       'cd /mnt',
+      'clear',
+      'printf "FMOREA Linux 6.8 (v86 WebAssembly) · /mnt sincronizzato con TTY 1\\n"',
+      'printf "Comandi: gcc, cc, make, nano, vi, joe, bash, lua, help, man <cmd>\\n\\n"',
       ''
     ].join('\n');
 
-    const gccSh = `#!/bin/sh
-OUT="a.out"
-SRC=""
+    const gccSh = String.raw`#!/bin/sh
+OUT=""
+COMPILE_ONLY=0
+WERROR=0
 EXPECT_OUT=0
-for ARG in "$@"; do
+EXPECT_INC=0
+EXPECT_DEF=0
+DEFINES=""
+INC_DIRS="."
+INPUTS=""
+
+while [ "$#" -gt 0 ]; do
+  ARG="$1"
+  shift
   if [ "$EXPECT_OUT" -eq 1 ]; then
     OUT="$ARG"
     EXPECT_OUT=0
     continue
   fi
+  if [ "$EXPECT_INC" -eq 1 ]; then
+    INC_DIRS="$INC_DIRS $ARG"
+    EXPECT_INC=0
+    continue
+  fi
+  if [ "$EXPECT_DEF" -eq 1 ]; then
+    DEFINES="$DEFINES
+$ARG"
+    EXPECT_DEF=0
+    continue
+  fi
   case "$ARG" in
     --version|-v)
-      echo "gcc (FMOREA C99/v86 bridge) 1.0"
+      echo "gcc (FMOREA C99/v86 bridge) 2.0"
       exit 0
       ;;
     --help)
-      echo "Uso: gcc <file.c> [-o <output>] [-Wall] [-std=c99] [-lm]"
+      echo "Uso: gcc [opzioni] <file1.c ...> [-o <output>]"
+      echo "Opzioni: -c -o <file> -Wall -Wextra -Werror -std=c99 -lm -I<dir> -D<MACRO>[=val] -g -O2"
       exit 0
+      ;;
+    -c)
+      COMPILE_ONLY=1
+      ;;
+    -Werror)
+      WERROR=1
       ;;
     -o)
       EXPECT_OUT=1
       ;;
     -o*)
-      OUT="\${ARG#-o}"
+      OUT=$(printf '%s' "$ARG" | cut -c3-)
+      ;;
+    -I)
+      EXPECT_INC=1
+      ;;
+    -I*)
+      INC_DIRS="$INC_DIRS $(printf '%s' "$ARG" | cut -c3-)"
+      ;;
+    -D)
+      EXPECT_DEF=1
+      ;;
+    -D*)
+      DEFINES="$DEFINES
+$(printf '%s' "$ARG" | cut -c3-)"
+      ;;
+    -l*|-W*|-std=*|-O*|-g|-pedantic|-f*|-m*|-pipe|-s)
       ;;
     -*)
+      echo "gcc: warning: opzione ignorata '$ARG'" >&2
       ;;
     *)
-      if [ -z "$SRC" ]; then
-        SRC="$ARG"
-      fi
+      INPUTS="$INPUTS
+$ARG"
       ;;
   esac
 done
@@ -2477,35 +1740,122 @@ if [ "$EXPECT_OUT" -eq 1 ]; then
   echo "gcc: error: missing filename after '-o'" >&2
   exit 1
 fi
-if [ -z "$SRC" ]; then
+
+INPUTS=$(printf '%s\n' "$INPUTS" | sed '/^$/d')
+if [ -z "$INPUTS" ]; then
   echo "gcc: fatal error: no input files" >&2
   exit 1
 fi
-if [ ! -f "$SRC" ] && [ -f "\${SRC}.c" ]; then
-  SRC="\${SRC}.c"
+
+mkdir -p /mnt/.fmorea /tmp/.fmorea
+SEQ=1
+if [ -f /tmp/.fmorea/.seq ]; then
+  SEQ=$(($(cat /tmp/.fmorea/.seq 2>/dev/null || echo 0) + 1))
 fi
-if [ ! -f "$SRC" ]; then
-  echo "gcc: error: $SRC: No such file or directory" >&2
-  exit 1
+echo "$SEQ" > /tmp/.fmorea/.seq
+ID="g_$$_$(date +%s 2>/dev/null || echo 0)_$SEQ"
+
+MSG_FILE="/mnt/.fmorea/msg_$ID.txt"
+RES_FILE="/mnt/.fmorea/res_$ID"
+REQ_FILE="/mnt/.fmorea/req_$ID"
+PROG_FILE="/mnt/.fmorea/prog_$ID.json"
+rm -f "$MSG_FILE" "$RES_FILE" "$REQ_FILE" "$PROG_FILE"
+
+SRC_IDX=0
+FIRST_STEM="a"
+REQ_BODY="type=gcc
+id=$ID
+compile_only=$COMPILE_ONLY
+werror=$WERROR"
+
+if [ -n "$DEFINES" ]; then
+  DEF_B64=$(printf '%s' "$DEFINES" | base64 | tr -d '\n')
+  REQ_BODY="$REQ_BODY
+defines_b64=$DEF_B64"
 fi
 
-mkdir -p /mnt/.fmorea
-ID="g_\$\$_$(date +%s 2>/dev/null || echo 0)"
-SRC_COPY="/mnt/.fmorea/src_\${ID}.c"
-PROG_COPY="/mnt/.fmorea/prog_\${ID}.c"
-MSG_FILE="/mnt/.fmorea/msg_\${ID}.txt"
-RES_FILE="/mnt/.fmorea/res_\${ID}"
-REQ_FILE="/mnt/.fmorea/req_\${ID}"
+OLD_IFS="$IFS"
+IFS='
+'
+for ITEM in $INPUTS; do
+  [ -z "$ITEM" ] && continue
+  if [ ! -f "$ITEM" ] && [ -f "$ITEM.c" ]; then
+    ITEM="$ITEM.c"
+  fi
+  if [ ! -f "$ITEM" ]; then
+    IFS="$OLD_IFS"
+    echo "gcc: error: $ITEM: No such file or directory" >&2
+    rm -f /mnt/.fmorea/src_"$ID"_* /mnt/.fmorea/hdr_"$ID"_*
+    exit 1
+  fi
+  if [ "$SRC_IDX" -eq 0 ]; then
+    FIRST_STEM=$(basename "$ITEM" | sed 's/\.[^.]*$//')
+  fi
+  case "$ITEM" in
+    *.o)
+      if head -n 1 "$ITEM" 2>/dev/null | grep -q '^# fmorea-obj:'; then
+        OBJ_SRC=$(sed -n 's/^SRC=//p' "$ITEM" | head -n 1)
+        OBJ_LABEL=$(sed -n 's/^LABEL=//p' "$ITEM" | head -n 1)
+        if [ ! -f "$OBJ_SRC" ]; then
+          IFS="$OLD_IFS"
+          echo "gcc: error: oggetto non valido o scaduto: $ITEM" >&2
+          rm -f /mnt/.fmorea/src_"$ID"_* /mnt/.fmorea/hdr_"$ID"_*
+          exit 1
+        fi
+        cp "$OBJ_SRC" "/mnt/.fmorea/src_${ID}_${SRC_IDX}.c"
+        REQ_BODY="$REQ_BODY
+src_${SRC_IDX}=$OBJ_LABEL"
+        SRC_IDX=$((SRC_IDX + 1))
+      else
+        IFS="$OLD_IFS"
+        echo "gcc: error: formato oggetto non supportato: $ITEM" >&2
+        exit 1
+      fi
+      ;;
+    *)
+      cp "$ITEM" "/mnt/.fmorea/src_${ID}_${SRC_IDX}.c"
+      REQ_BODY="$REQ_BODY
+src_${SRC_IDX}=$ITEM"
+      SRC_IDX=$((SRC_IDX + 1))
+      SRC_DIR=$(dirname "$ITEM")
+      INC_DIRS="$INC_DIRS $SRC_DIR"
+      ;;
+  esac
+done
+IFS="$OLD_IFS"
 
-rm -f "$MSG_FILE" "$RES_FILE" "$REQ_FILE" "$SRC_COPY" "$PROG_COPY"
-cp "$SRC" "$SRC_COPY" || { echo "gcc: error reading $SRC" >&2; exit 1; }
-printf 'type=gcc\\nid=%s\\nsrc=%s\\nout=%s\\nEND\\n' "$ID" "$SRC" "$OUT" > "$REQ_FILE"
+REQ_BODY="$REQ_BODY
+src_count=$SRC_IDX"
+
+HDR_IDX=0
+SEEN_HDRS=""
+for DIR in $INC_DIRS /mnt; do
+  [ -d "$DIR" ] || continue
+  for HF in "$DIR"/*.h; do
+    [ -f "$HF" ] || continue
+    HB=$(basename "$HF")
+    case "$SEEN_HDRS" in
+      *"|$HB|"*) continue ;;
+    esac
+    SEEN_HDRS="$SEEN_HDRS|$HB|"
+    cp "$HF" "/mnt/.fmorea/hdr_${ID}_${HDR_IDX}.h"
+    REQ_BODY="$REQ_BODY
+hdr_${HDR_IDX}=$HB"
+    HDR_IDX=$((HDR_IDX + 1))
+  done
+done
+
+REQ_BODY="$REQ_BODY
+hdr_count=$HDR_IDX
+END"
+
+printf '%s\n' "$REQ_BODY" > "$REQ_FILE"
 
 WAIT=0
 while [ ! -s "$RES_FILE" ]; do
   WAIT=$((WAIT + 1))
   if [ "$WAIT" -gt 240 ]; then
-    rm -f "$REQ_FILE" "$SRC_COPY"
+    rm -f "$REQ_FILE" /mnt/.fmorea/src_"$ID"_* /mnt/.fmorea/hdr_"$ID"_*
     echo "gcc: timeout risposta host" >&2
     exit 1
   fi
@@ -2515,52 +1865,105 @@ done
 if [ -s "$MSG_FILE" ]; then
   cat "$MSG_FILE" >&2
 fi
-CODE=$(tr -d '\\r\\n' < "$RES_FILE" 2>/dev/null)
-rm -f "$REQ_FILE" "$RES_FILE" "$MSG_FILE" "$SRC_COPY"
+CODE=$(tr -d '\r\n' < "$RES_FILE" 2>/dev/null)
+rm -f "$REQ_FILE" "$RES_FILE" "$MSG_FILE" /mnt/.fmorea/hdr_"$ID"_*
 
 if [ "$CODE" = "0" ]; then
+  if [ "$COMPILE_ONLY" -eq 1 ]; then
+    rm -f "$PROG_FILE"
+    if [ "$SRC_IDX" -eq 1 ] && [ -n "$OUT" ]; then
+      OBJ_COPY="/mnt/.fmorea/obj_${ID}_0.c"
+      mv "/mnt/.fmorea/src_${ID}_0.c" "$OBJ_COPY"
+      cat <<EOF > "$OUT"
+# fmorea-obj: $FIRST_STEM
+LABEL=$FIRST_STEM.c
+SRC=$OBJ_COPY
+EOF
+    else
+      I=0
+      OLD_IFS="$IFS"
+      IFS='
+'
+      for ITEM in $INPUTS; do
+        [ -z "$ITEM" ] && continue
+        OFILE=$(basename "$ITEM" | sed 's/\.[^.]*$//').o
+        [ "$SRC_IDX" -eq 1 ] && [ -n "$OUT" ] && OFILE="$OUT"
+        OBJ_COPY="/mnt/.fmorea/obj_${ID}_${I}.c"
+        mv "/mnt/.fmorea/src_${ID}_${I}.c" "$OBJ_COPY"
+        cat <<EOF > "$OFILE"
+# fmorea-obj: $ITEM
+LABEL=$ITEM
+SRC=$OBJ_COPY
+EOF
+        I=$((I + 1))
+      done
+      IFS="$OLD_IFS"
+    fi
+    exit 0
+  fi
+
+  rm -f /mnt/.fmorea/src_"$ID"_*
+  [ -z "$OUT" ] && OUT="a.out"
   cat <<EOF > "$OUT"
 #!/bin/sh
-# fmorea-exec: $SRC
-exec /tmp/.fmorea/bin/fmorea-run "$PROG_COPY" "\\$@"
+# fmorea-exec: $FIRST_STEM
+exec /tmp/.fmorea/bin/fmorea-run "$PROG_FILE" "\$0" "\$@"
 EOF
   chmod +x "$OUT"
   exit 0
 fi
-rm -f "$PROG_COPY"
+
+rm -f "$PROG_FILE" /mnt/.fmorea/src_"$ID"_*
 exit 1
 `;
 
-    const runSh = `#!/bin/sh
+    const runSh = String.raw`#!/bin/sh
 PROG="$1"
+shift
 if [ -z "$PROG" ] || [ ! -f "$PROG" ]; then
   echo "fmorea-run: programma non trovato: $PROG" >&2
   exit 127
 fi
 
-mkdir -p /mnt/.fmorea
-RUN_ID="r_\$\$_$(date +%s 2>/dev/null || echo 0)"
-STDIN_FILE="/mnt/.fmorea/stdin_\${RUN_ID}.txt"
+mkdir -p /mnt/.fmorea /tmp/.fmorea
+SEQ=1
+if [ -f /tmp/.fmorea/.rseq ]; then
+  SEQ=$(($(cat /tmp/.fmorea/.rseq 2>/dev/null || echo 0) + 1))
+fi
+echo "$SEQ" > /tmp/.fmorea/.rseq
+RUN_ID="r_$$_$(date +%s 2>/dev/null || echo 0)_$SEQ"
+STDIN_FILE="/mnt/.fmorea/stdin_$RUN_ID.txt"
 : > "$STDIN_FILE"
-SEED=$(date +%s 2>/dev/null || echo 1)
+TIME_BASE=$(date +%s 2>/dev/null || echo 1700000000)
+SEED="$((TIME_BASE + SEQ))"
 STEP=0
 EOF_FLAG=0
 PREV_LEN=0
+PREV_ERR_LEN=0
+
+ARG_LINES="argc=$#"
+AI=0
+for A in "$@"; do
+  AB64=$(printf '%s' "$A" | base64 | tr -d '\n')
+  ARG_LINES="$ARG_LINES
+argv_$AI=$AB64"
+  AI=$((AI + 1))
+done
 
 cleanup() {
-  rm -f "$STDIN_FILE" /mnt/.fmorea/rreq_\${RUN_ID}_* /mnt/.fmorea/rres_\${RUN_ID}_* /mnt/.fmorea/rout_\${RUN_ID}_* /mnt/.fmorea/rerr_\${RUN_ID}_* 2>/dev/null
+  rm -f "$STDIN_FILE" /mnt/.fmorea/rreq_"$RUN_ID"_* /mnt/.fmorea/rres_"$RUN_ID"_* /mnt/.fmorea/rout_"$RUN_ID"_* /mnt/.fmorea/rerr_"$RUN_ID"_* 2>/dev/null
 }
 trap cleanup EXIT INT TERM
 
 while true; do
   STEP=$((STEP + 1))
-  REQ="/mnt/.fmorea/rreq_\${RUN_ID}_\${STEP}"
-  RES="/mnt/.fmorea/rres_\${RUN_ID}_\${STEP}"
-  OUT="/mnt/.fmorea/rout_\${RUN_ID}_\${STEP}.txt"
-  ERR="/mnt/.fmorea/rerr_\${RUN_ID}_\${STEP}.txt"
+  REQ="/mnt/.fmorea/rreq_${RUN_ID}_${STEP}"
+  RES="/mnt/.fmorea/rres_${RUN_ID}_${STEP}"
+  OUT="/mnt/.fmorea/rout_${RUN_ID}_${STEP}.txt"
+  ERR="/mnt/.fmorea/rerr_${RUN_ID}_${STEP}.txt"
   rm -f "$RES" "$OUT" "$ERR"
-  printf 'type=run\\nrun_id=%s\\nstep=%s\\nprog=%s\\nseed=%s\\neof=%s\\nprev_len=%s\\nEND\\n' \\
-    "$RUN_ID" "$STEP" "$PROG" "$SEED" "$EOF_FLAG" "$PREV_LEN" > "$REQ"
+  printf 'type=run\nrun_id=%s\nstep=%s\nprog=%s\nseed=%s\ntime_base=%s\neof=%s\nprev_len=%s\nprev_err_len=%s\n%s\nEND\n' \
+    "$RUN_ID" "$STEP" "$PROG" "$SEED" "$TIME_BASE" "$EOF_FLAG" "$PREV_LEN" "$PREV_ERR_LEN" "$ARG_LINES" > "$REQ"
 
   WAIT=0
   while [ ! -s "$RES" ]; do
@@ -2575,28 +1978,569 @@ while true; do
   [ -s "$ERR" ] && cat "$ERR" >&2
   [ -s "$OUT" ] && cat "$OUT"
 
-  STATUS=$(sed -n '1p' "$RES" | tr -d '\\r')
-  CODE=$(sed -n '2p' "$RES" | tr -d '\\r')
-  PREV_LEN=$(sed -n '3p' "$RES" | tr -d '\\r')
+  STATUS=$(sed -n '1p' "$RES" | tr -d '\r')
+  CODE=$(sed -n '2p' "$RES" | tr -d '\r')
+  PREV_LEN=$(sed -n '3p' "$RES" | tr -d '\r')
+  PREV_ERR_LEN=$(sed -n '4p' "$RES" | tr -d '\r')
   rm -f "$REQ" "$RES" "$OUT" "$ERR"
 
   if [ "$STATUS" = "need_input" ]; then
     if IFS= read -r LINE; then
-      printf '%s\\n' "$LINE" >> "$STDIN_FILE"
+      printf '%s\n' "$LINE" >> "$STDIN_FILE"
+    elif [ -n "$LINE" ]; then
+      printf '%s' "$LINE" >> "$STDIN_FILE"
+      EOF_FLAG=1
     else
       EOF_FLAG=1
     fi
     continue
   fi
 
-  exit "\${CODE:-0}"
+  exit "${CODE:-0}"
 done
+`;
+
+    const nanoLua = String.raw`#!/usr/bin/lua
+local filename = arg[1]
+if filename == "--help" or filename == "-h" then
+  print("Uso: nano [file]")
+  print("Scorciatoie: ^O Salva  ^X Esci  ^K Taglia riga  ^U Incolla  ^W Cerca  ^G Aiuto")
+  os.exit(0)
+end
+if filename == "--version" or filename == "-V" then
+  print("GNU nano (FMOREA Lua edition) 1.0")
+  os.exit(0)
+end
+
+local lines = { "" }
+if filename then
+  local f = io.open(filename, "r")
+  if f then
+    lines = {}
+    for l in f:lines() do lines[#lines + 1] = l end
+    f:close()
+    if #lines == 0 then lines = { "" } end
+  end
+end
+
+local cx, cy = 1, 1
+local row_off, col_off = 0, 0
+local modified = false
+local clipboard = nil
+local last_search = ""
+local status_msg = filename and ("Aperto " .. filename .. " (" .. #lines .. " righe)") or "Nuovo buffer"
+
+local function term_size()
+  local p = io.popen("stty size 2>/dev/null")
+  if p then
+    local out = p:read("*a") or ""
+    p:close()
+    local r, c = out:match("(%d+)%s+(%d+)")
+    if r and c then return math.max(10, tonumber(r)), math.max(30, tonumber(c)) end
+  end
+  return 24, 80
+end
+
+local function write_out(s) io.write(s) io.flush() end
+
+local function save_file(target)
+  local path = target or filename
+  if not path or path == "" then return false, "Nessun nome file" end
+  local f, err = io.open(path, "w")
+  if not f then return false, tostring(err) end
+  for i = 1, #lines do
+    f:write(lines[i])
+    if i < #lines then f:write("\n") end
+  end
+  f:write("\n")
+  f:close()
+  filename = path
+  modified = false
+  return true, "Scritte " .. #lines .. " righe su " .. path
+end
+
+local function clamp_cursor()
+  if cy < 1 then cy = 1 end
+  if cy > #lines then cy = #lines end
+  local len = #lines[cy]
+  if cx < 1 then cx = 1 end
+  if cx > len + 1 then cx = len + 1 end
+end
+
+local function render()
+  local rows, cols = term_size()
+  local body_h = rows - 4
+  clamp_cursor()
+  if cy - 1 < row_off then row_off = cy - 1 end
+  if cy - 1 >= row_off + body_h then row_off = cy - body_h end
+  if cx - 1 < col_off then col_off = cx - 1 end
+  if cx - 1 >= col_off + cols then col_off = cx - cols end
+
+  local buf = { "\27[?25l\27[H" }
+  local title = "  FMOREA nano    " .. (filename or "[Nuovo file]") .. (modified and "  [Modificato]" or "")
+  if #title < cols then title = title .. string.rep(" ", cols - #title) end
+  buf[#buf + 1] = "\27[7m" .. title:sub(1, cols) .. "\27[0m\r\n"
+
+  for r = 1, body_h do
+    local li = row_off + r
+    buf[#buf + 1] = "\27[2K"
+    if li <= #lines then
+      local s = lines[li]:sub(col_off + 1, col_off + cols)
+      buf[#buf + 1] = s
+    else
+      buf[#buf + 1] = "\27[90m~\27[0m"
+    end
+    buf[#buf + 1] = "\r\n"
+  end
+
+  local st = "[ " .. status_msg .. " | Ln " .. cy .. "/" .. #lines .. ", Col " .. cx .. " ]"
+  if #st > cols then st = st:sub(1, cols) end
+  local pad = math.max(0, math.floor((cols - #st) / 2))
+  buf[#buf + 1] = "\27[2K" .. string.rep(" ", pad) .. "\27[7m" .. st .. "\27[0m\r\n"
+  local bar1 = "^G Aiuto   ^O Salva   ^W Cerca   ^K Taglia riga"
+  local bar2 = "^X Esci    ^U Incolla ^A Inizio  ^E Fine"
+  buf[#buf + 1] = "\27[2K" .. bar1:sub(1, cols) .. "\r\n"
+  buf[#buf + 1] = "\27[2K" .. bar2:sub(1, cols)
+  local cur_r = 1 + (cy - row_off)
+  local cur_c = (cx - col_off)
+  buf[#buf + 1] = string.format("\27[%d;%dH\27[?25h", cur_r, cur_c)
+  write_out(table.concat(buf))
+end
+
+local function prompt_line(label, initial)
+  local rows, cols = term_size()
+  local val = initial or ""
+  while true do
+    write_out(string.format("\27[%d;1H\27[2K\27[7m%s: %s\27[0m", rows - 2, label, val:sub(1, math.max(1, cols - #label - 3))))
+    local ch = io.stdin:read(1)
+    if not ch then return nil end
+    local b = ch:byte()
+    if b == 13 or b == 10 then return val
+    elseif b == 3 or b == 7 then return nil
+    elseif b == 127 or b == 8 then val = val:sub(1, -2)
+    elseif b == 27 then
+      local c2 = io.stdin:read(1)
+      if c2 == "[" then io.stdin:read(1) else return nil end
+    elseif b >= 32 then val = val .. ch end
+  end
+end
+
+local function run_editor()
+  os.execute("stty raw -echo 2>/dev/null")
+  while true do
+    render()
+    local ch = io.stdin:read(1)
+    if not ch then break end
+    local b = ch:byte()
+
+    if b == 24 then -- Ctrl+X
+      if modified then
+        local ans = prompt_line("Salvare le modifiche? (S/n/c)", "S")
+        if ans == nil or ans:lower() == "c" then
+          status_msg = "Annullato"
+        elseif ans == "" or ans:lower() == "s" or ans:lower() == "y" then
+          if not filename then filename = prompt_line("Nome file", "main.c") end
+          if filename then
+            local ok, msg = save_file(filename)
+            status_msg = msg
+            if ok then break end
+          end
+        else
+          break
+        end
+      else
+        break
+      end
+    elseif b == 15 then -- Ctrl+O
+      local target = prompt_line("Salva file", filename or "main.c")
+      if target and target ~= "" then
+        local _, msg = save_file(target)
+        status_msg = msg
+      else
+        status_msg = "Salvataggio annullato"
+      end
+    elseif b == 11 then -- Ctrl+K cut line
+      clipboard = lines[cy]
+      if #lines == 1 then lines[1] = ""
+      else table.remove(lines, cy) end
+      if cy > #lines then cy = #lines end
+      cx = 1
+      modified = true
+      status_msg = "Riga tagliata"
+    elseif b == 21 then -- Ctrl+U uncut
+      if clipboard then
+        table.insert(lines, cy, clipboard)
+        cy = cy + 1
+        modified = true
+        status_msg = "Riga incollata"
+      end
+    elseif b == 23 then -- Ctrl+W search
+      local q = prompt_line("Cerca", last_search)
+      if q and q ~= "" then
+        last_search = q
+        local found = false
+        for offset = 0, #lines - 1 do
+          local idx = ((cy - 1 + offset) % #lines) + 1
+          local start_c = (offset == 0) and (cx + 1) or 1
+          local pos = lines[idx]:find(q, start_c, true)
+          if pos then cy = idx; cx = pos; found = true; break end
+        end
+        status_msg = found and ("Trovato: " .. q) or ("Non trovato: " .. q)
+      end
+    elseif b == 7 then -- Ctrl+G
+      status_msg = "^O Salva | ^X Esci | ^K Taglia | ^U Incolla | ^W Cerca"
+    elseif b == 1 then cx = 1 -- Ctrl+A
+    elseif b == 5 then cx = #lines[cy] + 1 -- Ctrl+E
+    elseif b == 13 or b == 10 then
+      local cur = lines[cy]
+      local before = cur:sub(1, cx - 1)
+      local after = cur:sub(cx)
+      lines[cy] = before
+      table.insert(lines, cy + 1, after)
+      cy = cy + 1
+      cx = 1
+      modified = true
+    elseif b == 9 then
+      local cur = lines[cy]
+      lines[cy] = cur:sub(1, cx - 1) .. "    " .. cur:sub(cx)
+      cx = cx + 4
+      modified = true
+    elseif b == 127 or b == 8 then
+      if cx > 1 then
+        local cur = lines[cy]
+        lines[cy] = cur:sub(1, cx - 2) .. cur:sub(cx)
+        cx = cx - 1
+        modified = true
+      elseif cy > 1 then
+        local prev_len = #lines[cy - 1]
+        lines[cy - 1] = lines[cy - 1] .. lines[cy]
+        table.remove(lines, cy)
+        cy = cy - 1
+        cx = prev_len + 1
+        modified = true
+      end
+    elseif b == 27 then
+      local c2 = io.stdin:read(1)
+      if c2 == "[" then
+        local c3 = io.stdin:read(1)
+        if c3 == "A" then cy = cy - 1
+        elseif c3 == "B" then cy = cy + 1
+        elseif c3 == "C" then cx = cx + 1
+        elseif c3 == "D" then cx = cx - 1
+        elseif c3 == "H" then cx = 1
+        elseif c3 == "F" then cx = #lines[cy] + 1
+        elseif c3 == "3" then
+          io.stdin:read(1)
+          local cur = lines[cy]
+          if cx <= #cur then
+            lines[cy] = cur:sub(1, cx - 1) .. cur:sub(cx + 1)
+            modified = true
+          elseif cy < #lines then
+            lines[cy] = cur .. lines[cy + 1]
+            table.remove(lines, cy + 1)
+            modified = true
+          end
+        elseif c3 == "1" then io.stdin:read(1); cx = 1
+        elseif c3 == "4" then io.stdin:read(1); cx = #lines[cy] + 1
+        elseif c3 == "5" then io.stdin:read(1); cy = math.max(1, cy - 12)
+        elseif c3 == "6" then io.stdin:read(1); cy = math.min(#lines, cy + 12)
+        end
+      elseif c2 == "O" then
+        local c3 = io.stdin:read(1)
+        if c3 == "H" then cx = 1 elseif c3 == "F" then cx = #lines[cy] + 1 end
+      end
+    elseif b >= 32 then
+      local cur = lines[cy]
+      lines[cy] = cur:sub(1, cx - 1) .. ch .. cur:sub(cx)
+      cx = cx + 1
+      modified = true
+    end
+  end
+end
+
+local ok, err = pcall(run_editor)
+os.execute("stty sane 2>/dev/null")
+write_out("\27[?25h\27[2J\27[H")
+if not ok then
+  io.stderr:write("nano: " .. tostring(err) .. "\n")
+  os.exit(1)
+end
+`;
+
+    const makeLua = String.raw`#!/usr/bin/lua
+local makefile = nil
+local dry_run = false
+local goals = {}
+
+local i = 1
+while i <= #arg do
+  local a = arg[i]
+  if a == "-f" and arg[i + 1] then
+    makefile = arg[i + 1]; i = i + 2
+  elseif a == "-n" then
+    dry_run = true; i = i + 1
+  elseif a == "--help" or a == "-h" then
+    print("Uso: make [-f Makefile] [-n] [target ...]")
+    os.exit(0)
+  elseif a:sub(1, 1) == "-" then
+    i = i + 1
+  else
+    goals[#goals + 1] = a; i = i + 1
+  end
+end
+
+if not makefile then
+  for _, cand in ipairs({ "Makefile", "makefile", "GNUmakefile" }) do
+    local f = io.open(cand, "r")
+    if f then f:close(); makefile = cand; break end
+  end
+end
+if not makefile then
+  io.stderr:write("make: *** Nessun target specificato e nessun makefile trovato. Arresto.\n")
+  os.exit(2)
+end
+
+local f = io.open(makefile, "r")
+if not f then
+  io.stderr:write("make: " .. makefile .. ": No such file or directory\n")
+  os.exit(2)
+end
+
+local vars = {}
+local rules = {}
+local rule_order = {}
+local phony = {}
+local cur_rule = nil
+
+local function expand(s, target, deps)
+  if not s then return "" end
+  local prev
+  for _ = 1, 10 do
+    prev = s
+    s = s:gsub("%$@", target or "")
+    s = s:gsub("%$<", (deps and deps[1]) or "")
+    s = s:gsub("%$%^", deps and table.concat(deps, " ") or "")
+    s = s:gsub("%$%(([%w_]+)%)", function(k) return vars[k] or os.getenv(k) or "" end)
+    s = s:gsub("%${([%w_]+)}", function(k) return vars[k] or os.getenv(k) or "" end)
+    if s == prev then break end
+  end
+  return s
+end
+
+for raw in f:lines() do
+  local line = raw:gsub("\r$", "")
+  if line:sub(1, 1) == "\t" and cur_rule then
+    cur_rule.cmds[#cur_rule.cmds + 1] = line:sub(2)
+  else
+    local clean = line:gsub("#.*$", "")
+    local k, op, v = clean:match("^%s*([%w_]+)%s*([:+?]?=)%s*(.-)%s*$")
+    if k then
+      if op == ":=" or op == "=" then vars[k] = expand(v)
+      elseif op == "?=" then if not vars[k] then vars[k] = expand(v) end
+      elseif op == "+=" then vars[k] = (vars[k] and (vars[k] .. " ") or "") .. expand(v) end
+      cur_rule = nil
+    else
+      local lhs, rhs = clean:match("^%s*([^:=]+):(.*)$")
+      if lhs then
+        lhs = expand(lhs):match("^%s*(.-)%s*$")
+        rhs = expand(rhs)
+        local deps = {}
+        for d in rhs:gmatch("%S+") do deps[#deps + 1] = d end
+        if lhs == ".PHONY" then
+          for _, d in ipairs(deps) do phony[d] = true end
+          cur_rule = nil
+        else
+          for t in lhs:gmatch("%S+") do
+            if not rules[t] then
+              rules[t] = { deps = deps, cmds = {} }
+              rule_order[#rule_order + 1] = t
+            else
+              rules[t].deps = deps
+            end
+            cur_rule = rules[t]
+          end
+        end
+      end
+    end
+  end
+end
+f:close()
+
+if #goals == 0 then
+  if rule_order[1] then goals[1] = rule_order[1]
+  else io.stderr:write("make: *** Nessun target.\n"); os.exit(2) end
+end
+
+local function mtime(path)
+  local p = io.popen('stat -c %Y "' .. path:gsub('"', '\\"') .. '" 2>/dev/null')
+  if not p then return nil end
+  local out = p:read("*a") or ""
+  p:close()
+  return tonumber(out:match("%d+"))
+end
+
+local built = {}
+local function build(target)
+  if built[target] then return false end
+  built[target] = true
+  local r = rules[target]
+  if not r then
+    if mtime(target) then return false end
+    io.stderr:write("make: *** Nessuna regola per generare l'obiettivo '" .. target .. "'. Arresto.\n")
+    os.exit(2)
+  end
+  local dep_rebuilt = false
+  for _, d in ipairs(r.deps) do
+    if build(d) then dep_rebuilt = true end
+  end
+  local t_mtime = mtime(target)
+  local needs = phony[target] or (not t_mtime) or dep_rebuilt
+  if not needs then
+    for _, d in ipairs(r.deps) do
+      local dm = mtime(d)
+      if dm and dm > t_mtime then needs = true; break end
+    end
+  end
+  if not needs then return false end
+  for _, raw_cmd in ipairs(r.cmds) do
+    local cmd = expand(raw_cmd, target, r.deps)
+    local silent = false
+    local ignore = false
+    while cmd:sub(1, 1) == "@" or cmd:sub(1, 1) == "-" do
+      if cmd:sub(1, 1) == "@" then silent = true end
+      if cmd:sub(1, 1) == "-" then ignore = true end
+      cmd = cmd:sub(2)
+    end
+    if not silent then print(cmd) end
+    if not dry_run then
+      local ok = os.execute(cmd)
+      if not ok and not ignore then
+        io.stderr:write("make: *** [" .. makefile .. ": " .. target .. "] Errore\n")
+        os.exit(2)
+      end
+    end
+  end
+  return true
+end
+
+local any = false
+for _, g in ipairs(goals) do
+  if build(g) then any = true end
+end
+if not any and #goals == 1 then
+  print("make: '" .. goals[1] .. "' è aggiornato.")
+end
+`;
+
+    const helpSh = String.raw`#!/bin/sh
+cat <<'EOF'
+FMOREA Laboratorio Linux (Buildroot Linux 6.8 + BusyBox ash)
+------------------------------------------------------------
+Compilazione e sviluppo C:
+  gcc file.c -o out          Compila un file C (supporta C99, puntatori, struct, math, fopen)
+  gcc a.c b.c -o app         Compila e collega piu file sorgente
+  gcc -c file.c              Compila oggetto (.o); gcc a.o b.o -o app collega
+  ./out [arg1 arg2 ...]      Esegue con supporto stdin, pipe e argc/argv
+  make [target]              Esegue Makefile (supporta variabili, dipendenze, clean)
+
+Editor e file in /mnt (sincronizzati con TTY 1):
+  nano <file>                Editor testuale interattivo (^O salva, ^X esci)
+  vi <file> / joe <file>     Editor classici da terminale
+  ls, cat, cp, mv, rm, mkdir, touch, head, tail, grep, find, tree, diff, wc
+
+Shell, scripting e sistema:
+  bash / ash / sh            Shell POSIX compatibili
+  lua <script.lua>           Interprete Lua 5.4.6
+  awk, sed, bc, xxd, tar, gzip, curl, wget, ps, top, free, df, uname, clear
+  man <comando>              Manuale rapido di un comando (es: man gcc, man nano)
+EOF
+`;
+
+    const manSh = String.raw`#!/bin/sh
+TOPIC="$1"
+if [ -z "$TOPIC" ]; then
+  echo "Quale pagina di manuale vuoi leggere? Esempio: man gcc"
+  echo "Disponibili: gcc cc make nano vi ls cd cat grep find chmod ps tar bash"
+  exit 1
+fi
+case "$TOPIC" in
+  gcc|cc|clang)
+    cat <<'EOF'
+GCC(1) - Compilatore C FMOREA
+
+SINTASSI
+  gcc [opzioni] file1.c [file2.c ...] [-o output]
+
+OPZIONI PRINCIPALI
+  -o <file>     Nome del programma eseguibile (default: a.out)
+  -c            Compila soltanto in file oggetto (.o) senza eseguire il linking
+  -Wall -Wextra Mostra avvisi di compilazione
+  -Werror       Trasforma gli avvisi in errori
+  -I<dir>       Aggiunge directory di ricerca per #include "..."
+  -D<M>[=val]   Definisce macro preprocessore
+  -std=c99      Standard C99
+  -lm           Collega la libreria matematica <math.h>
+EOF
+    ;;
+  make)
+    cat <<'EOF'
+MAKE(1) - Automazione compilazione
+
+SINTASSI
+  make [-f Makefile] [-n] [target]
+
+ESEMPIO MAKEFILE
+  CC = gcc
+  CFLAGS = -Wall -std=c99
+  app: main.o utils.o
+  	$(CC) main.o utils.o -o $@
+  clean:
+  	rm -f *.o app
+EOF
+    ;;
+  nano)
+    cat <<'EOF'
+NANO(1) - Editor di testo da terminale
+
+SINTASSI
+  nano [nomefile]
+
+SCORCIATOIE
+  Ctrl+O   Salva il file su disco (/mnt si sincronizza con TTY 1)
+  Ctrl+X   Esci dall'editor
+  Ctrl+K   Taglia la riga corrente
+  Ctrl+U   Incolla la riga tagliata
+  Ctrl+W   Cerca testo
+  Ctrl+A/E Inizio / Fine riga
+EOF
+    ;;
+  ls|cd|cat|cp|mv|rm|mkdir|grep|find|chmod|ps|tar|vi|bash|ash)
+    exec "$TOPIC" --help 2>&1 || echo "Usa '$TOPIC --help' o 'help' per una panoramica."
+    ;;
+  *)
+    echo "Nessuna voce manuale per '$TOPIC'. Digita 'help' per l'elenco comandi."
+    exit 1
+    ;;
+esac
+`;
+
+    const sudoSh = String.raw`#!/bin/sh
+if [ "$#" -eq 0 ]; then
+  echo "Sei già connesso come root. Uso: sudo <comando>" >&2
+  exit 1
+fi
+exec "$@"
 `;
 
     return ensureVmDir('.fmorea')
       .then(() => writeVmRawFile('/.fmorea/init.sh', initSh))
       .then(() => writeVmRawFile('/.fmorea/gcc.sh', gccSh))
       .then(() => writeVmRawFile('/.fmorea/run.sh', runSh))
+      .then(() => writeVmRawFile('/.fmorea/nano.lua', nanoLua))
+      .then(() => writeVmRawFile('/.fmorea/make.lua', makeLua))
+      .then(() => writeVmRawFile('/.fmorea/help.sh', helpSh))
+      .then(() => writeVmRawFile('/.fmorea/man.sh', manSh))
+      .then(() => writeVmRawFile('/.fmorea/sudo.sh', sudoSh))
       .then(() => { bridgeInstalled = true; });
   }
 
@@ -2608,6 +2552,10 @@ done
       const dirFound = fs9p.SearchPath('/.fmorea');
       if (!dirFound || dirFound.id === -1) return;
       const entries = fs9p.read_dir('/.fmorea') || [];
+      const entrySet = new Set(entries);
+      for (const old of handledBridgeReqs) {
+        if (!entrySet.has(old)) handledBridgeReqs.delete(old);
+      }
       let needsRetry = false;
 
       for (const name of entries) {
@@ -2623,18 +2571,61 @@ done
         isSyncingToVm = true;
         try {
           if (req.type === 'gcc' && req.id) {
-            const srcBytes = await linuxEmulator.read_file('/.fmorea/src_' + req.id + '.c');
-            const source = srcBytes ? textDecoder.decode(srcBytes) : '';
-            const errors = FMOREAC.check(source);
-            const realErrors = errors.filter(e => !e.msg.startsWith('warning'));
-            const warnings = errors.filter(e => e.msg.startsWith('warning'));
-            const srcLabel = req.src || 'main.c';
+            const srcCount = parseInt(req.src_count || '0', 10) || 0;
+            const hdrCount = parseInt(req.hdr_count || '0', 10) || 0;
+            const sourcesMap = Object.create(null);
+            const entryFiles = [];
+
+            for (const [fn, entry] of Object.entries(files)) {
+              sourcesMap[fn] = entry.code;
+            }
+            for (let i = 0; i < hdrCount; i++) {
+              const hName = req['hdr_' + i];
+              if (!hName) continue;
+              const hBytes = await linuxEmulator.read_file('/.fmorea/hdr_' + req.id + '_' + i + '.h');
+              if (hBytes) sourcesMap[hName] = textDecoder.decode(hBytes);
+            }
+            for (let i = 0; i < srcCount; i++) {
+              const sLabel = req['src_' + i] || ('src_' + i + '.c');
+              const sBytes = await linuxEmulator.read_file('/.fmorea/src_' + req.id + '_' + i + '.c');
+              if (sBytes) {
+                const sText = textDecoder.decode(sBytes);
+                sourcesMap[sLabel] = sText;
+                const base = sLabel.split('/').pop();
+                if (base && !sourcesMap[base]) sourcesMap[base] = sText;
+                entryFiles.push(sLabel);
+              }
+            }
+
+            const defines = Object.create(null);
+            if (req.defines_b64) {
+              for (const line of decodeB64Utf8(req.defines_b64).split('\n')) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+                const eq = trimmed.indexOf('=');
+                if (eq > 0) defines[trimmed.slice(0, eq)] = trimmed.slice(eq + 1);
+                else defines[trimmed] = '1';
+              }
+            }
+
+            const compileOnly = req.compile_only === '1';
+            const werror = req.werror === '1';
+            const compiled = FMOREAC.compile(sourcesMap, { entryFiles, defines, compileOnly });
+            const realErrors = [...compiled.errors];
+            const warnings = [...compiled.warnings];
+            if (werror && warnings.length) {
+              for (const w of warnings) {
+                realErrors.push({ ln: w.ln, file: w.file, msg: w.msg.replace(/^warning:\s*/, '') + ' [-Werror]' });
+              }
+              warnings.length = 0;
+            }
+
             const lines = [];
             for (const w of warnings) {
-              lines.push(srcLabel + ':' + w.ln + ': warning: ' + w.msg.replace(/^warning:\s*/, ''));
+              lines.push((w.file || entryFiles[0] || 'main.c') + ':' + w.ln + ': warning: ' + w.msg.replace(/^warning:\s*/, ''));
             }
             for (const err of realErrors) {
-              lines.push(srcLabel + ':' + err.ln + ': error: ' + err.msg);
+              lines.push((err.file || entryFiles[0] || 'main.c') + ':' + err.ln + ': error: ' + err.msg);
             }
             if (realErrors.length > 0) {
               lines.push('gcc: compilazione fallita (' + realErrors.length + ' errori).');
@@ -2642,32 +2633,105 @@ done
             if (lines.length) {
               await writeVmRawFileUnsafe(fs9p, '/.fmorea/msg_' + req.id + '.txt', lines.join('\n') + '\n');
             }
-            if (realErrors.length === 0) {
-              await writeVmRawFileUnsafe(fs9p, '/.fmorea/prog_' + req.id + '.c', source);
+            if (realErrors.length === 0 && !compileOnly) {
+              const bundle = JSON.stringify({ entryFiles, sourcesMap, defines });
+              await writeVmRawFileUnsafe(fs9p, '/.fmorea/prog_' + req.id + '.json', bundle);
             }
             await writeVmRawFileUnsafe(fs9p, '/.fmorea/res_' + req.id, (realErrors.length === 0 ? '0' : '1') + '\n');
           } else if (req.type === 'run' && req.run_id && req.step && req.prog) {
             const vmProgPath = req.prog.replace(/^\/mnt/, '');
             const progBytes = await linuxEmulator.read_file(vmProgPath);
-            const source = progBytes ? textDecoder.decode(progBytes) : '';
+            const rawBundle = progBytes ? textDecoder.decode(progBytes) : '';
+            let bundle;
+            try {
+              bundle = JSON.parse(rawBundle);
+            } catch (_) {
+              bundle = { entryFiles: ['main.c'], sourcesMap: { 'main.c': rawBundle }, defines: {} };
+            }
+
             const stdinBytes = await linuxEmulator.read_file('/.fmorea/stdin_' + req.run_id + '.txt').catch(() => null);
             const stdinText = stdinBytes ? textDecoder.decode(stdinBytes) : '';
-            const stdinLines = stdinText ? stdinText.split('\n') : [];
-            if (stdinLines.length && stdinLines[stdinLines.length - 1] === '') stdinLines.pop();
+            const argc = parseInt(req.argc || '0', 10) || 0;
+            const argv = [];
+            for (let i = 0; i < argc; i++) {
+              argv.push(decodeB64Utf8(req['argv_' + i] || ''));
+            }
 
             const prevLen = parseInt(req.prev_len || '0', 10) || 0;
+            const prevErrLen = parseInt(req.prev_err_len || '0', 10) || 0;
             const eof = req.eof === '1';
-            const result = interpret(source, stdinLines, {
+
+            let session = vmRunSessions.get(req.run_id);
+            if (!session) {
+              const initialFiles = Object.create(null);
+              const rootEntries = fs9p.read_dir('/') || [];
+              for (const fn of rootEntries) {
+                if (!fn || fn.startsWith('.')) continue;
+                const found = fs9p.SearchPath('/' + fn);
+                if (!found || found.id === -1) continue;
+                const inode = fs9p.GetInode(found.id);
+                if (!inode || (inode.mode & 61440) === 16384 || inode.size > 262144) continue;
+                const b = await linuxEmulator.read_file('/' + fn).catch(() => null);
+                if (b && isLikelyTextBytes(b)) initialFiles[fn] = textDecoder.decode(b);
+              }
+              session = { initialFiles, writtenFiles: new Map(), deletedFiles: new Set() };
+              vmRunSessions.set(req.run_id, session);
+            }
+
+            const pendingWrites = new Map();
+            const pendingDeletes = new Set();
+            const result = FMOREAC.interpret(bundle.sourcesMap, stdinText, {
+              entryFiles: bundle.entryFiles,
+              defines: bundle.defines,
               needInputThrows: !eof,
-              rng: createSeededRng(req.seed)
+              stdinTrailingNewline: false,
+              rng: createSeededRng(req.seed),
+              timeBase: parseInt(req.time_base || '0', 10) || undefined,
+              argv: argv.length ? argv : ['./out'],
+              initialFiles: session.initialFiles,
+              fs: {
+                readFile: p => session.initialFiles[p],
+                writeFile: (p, data) => { pendingWrites.set(p, data); },
+                deleteFile: p => { pendingDeletes.add(p); pendingWrites.delete(p); }
+              }
             });
+
+            if (result.status === 'done') {
+              for (const [p, data] of pendingWrites.entries()) {
+                const cleanP = normalizeVmFileName(p);
+                if (!cleanP) continue;
+                await writeVmRawFileUnsafe(fs9p, '/' + cleanP, data);
+                if (files[cleanP]) {
+                  files[cleanP].code = data;
+                  files[cleanP].lastSyncedCode = data;
+                  files[cleanP].modified = false;
+                } else {
+                  files[cleanP] = { code: data, modified: false, lastSyncedCode: data };
+                }
+              }
+              for (const p of pendingDeletes) {
+                const cleanP = normalizeVmFileName(p);
+                const found = cleanP ? fs9p.SearchPath('/' + cleanP) : null;
+                if (found && found.id !== -1 && found.parentid !== -1) {
+                  fs9p.Unlink(found.parentid, found.name);
+                }
+              }
+              if (pendingWrites.size || pendingDeletes.size) renderFileUI();
+              vmRunSessions.delete(req.run_id);
+            }
+
             const fullOut = result.rawOutput !== undefined ? result.rawOutput : result.output.join('\n');
             const deltaOut = fullOut.slice(prevLen);
+            const fullErr = [
+              ...(result.warnings || []),
+              ...(result.stderr ? [result.stderr] : [])
+            ].join('\n');
+            const deltaErr = fullErr.slice(prevErrLen);
             const prefix = '/.fmorea/r';
             const suffix = '_' + req.run_id + '_' + req.step;
 
-            if (prevLen === 0 && result.warnings && result.warnings.length) {
-              await writeVmRawFileUnsafe(fs9p, prefix + 'err' + suffix + '.txt', result.warnings.join('\n') + '\n');
+            if (deltaErr) {
+              await writeVmRawFileUnsafe(fs9p, prefix + 'err' + suffix + '.txt', deltaErr + (deltaErr.endsWith('\n') ? '' : '\n'));
             }
             if (deltaOut) {
               await writeVmRawFileUnsafe(fs9p, prefix + 'out' + suffix + '.txt', deltaOut);
@@ -2676,7 +2740,7 @@ done
             await writeVmRawFileUnsafe(
               fs9p,
               prefix + 'res' + suffix,
-              status + '\n' + String(result.exitCode || 0) + '\n' + String(fullOut.length) + '\n'
+              status + '\n' + String(result.exitCode || 0) + '\n' + String(fullOut.length) + '\n' + String(fullErr.length) + '\n'
             );
           }
         } finally {
@@ -2696,19 +2760,23 @@ done
   }
 
   function showLinuxSerialByte(byte) {
-    shellPromptTail = (shellPromptTail + String.fromCharCode(byte)).slice(-16);
+    shellPromptTail = (shellPromptTail + String.fromCharCode(byte)).slice(-24);
     if (!shellPromptConfigured && shellPromptTail.endsWith('~% ')) {
       shellPromptConfigured = true;
-      biosBootFinished = true;
-      maybeHideBiosOverlay();
       fitLinuxTerminal();
       const cols = linuxTerm ? linuxTerm.cols : 80;
       const rows = linuxTerm ? linuxTerm.rows : 24;
+      setBiosProgress(97, 'Configurazione shell & /mnt…', 'Installazione gcc, make, nano, bash…');
       Promise.all([installVmBridgeScripts(), syncAllFilesToVm()]).finally(() => {
         if (!linuxEmulator) return;
         linuxEmulator.serial0_send(
           'stty cols ' + cols + ' rows ' + rows + ' && . /mnt/.fmorea/init.sh\n'
         );
+        const finishTimer = setTimeout(() => {
+          biosBootFinished = true;
+          maybeHideBiosOverlay();
+        }, 450);
+        biosTimers.push(finishTimer);
       });
       setVmStatus('Shell Linux pronta (/mnt)', '#16a34a');
       document.getElementById('termStaticPrompt').textContent = 'TTY 2 · serial0 (ttyS0) · /mnt';
@@ -2793,7 +2861,6 @@ done
       linuxEmulator.add_listener('serial0-output-byte', showLinuxSerialByte);
       linuxEmulator.add_listener('emulator-ready', () => {
         vmReady = true;
-        biosBootFinished = true;
         updateNanoSyncBadge();
         if (linuxEmulator && linuxEmulator.fs9p) {
           linuxEmulator.fs9p.NotifyListeners = () => {
@@ -2805,10 +2872,17 @@ done
         }
         installVmBridgeScripts();
         syncAllFilesToVm();
+        setBiosProgress(94, 'Avvio kernel Linux 6.8…', 'Attendere prompt shell ttyS0…');
         setVmStatus('Avvio kernel Linux…', '#2563eb');
         document.getElementById('termStaticPrompt').textContent = 'TTY 2 · serial0 (ttyS0)';
         scheduleFitLinuxTerminal();
-        maybeHideBiosOverlay();
+        const bootFallback = setTimeout(() => {
+          if (!biosBootFinished) {
+            biosBootFinished = true;
+            maybeHideBiosOverlay();
+          }
+        }, 14000);
+        biosTimers.push(bootFallback);
       });
       linuxEmulator.add_listener('download-progress', event => {
         const fileName = event.file_name ? String(event.file_name).split('/').pop() : 'immagine Linux';
@@ -2898,12 +2972,6 @@ done
     }
   });
 
-  // Counts how many scanf calls need input
-  function countScanfCalls(code) {
-    const clean = code.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/\/\/[^\n]*/g,'');
-    return (clean.match(/\bscanf\s*\(/g) || []).length;
-  }
-
   async function compileAndRun(inputLines, { run = true, outputName = 'out', showCompileCommand = true } = {}) {
     const code = getActiveCode();
     const fname = activeFile || 'main.c';
@@ -2916,103 +2984,132 @@ done
 
     clearRunOutput();
     runPanel.hidden = false;
-    if (showCompileCommand) runLine('$ check & run /mnt/' + fname + ' (-Wall -std=c99)', 'prompt');
+    if (showCompileCommand) runLine('$ gcc /mnt/' + fname + ' -o ' + outputName + ' -Wall -std=c99', 'prompt');
 
-    // Type-check / lint
-    const errors = FMOREAC.check(code);
-    const realErrors = errors.filter(e => !e.msg.startsWith('warning'));
-    const warnings = errors.filter(e => e.msg.startsWith('warning'));
+    const sourcesMap = buildSourcesMap({ [fname]: code });
+    const compiled = FMOREAC.compile(sourcesMap, {
+      entryFiles: [fname],
+      compileOnly: !fname.endsWith('.c')
+    });
 
-    for (const w of warnings) {
-      runLine(fname + ':' + w.ln + ': warning: ' + w.msg.replace(/^warning:\s*/,''), 'warn');
+    for (const w of compiled.warnings) {
+      runLine((w.file || fname) + ':' + w.ln + ': warning: ' + w.msg.replace(/^warning:\s*/, ''), 'warn');
     }
 
-    if (realErrors.length > 0) {
-      for (const err of realErrors) {
-        runLine(fname + ':' + err.ln + ': error: ' + err.msg, 'err');
+    if (compiled.errors.length > 0) {
+      for (const err of compiled.errors) {
+        runLine((err.file || fname) + ':' + err.ln + ': error: ' + err.msg, 'err');
       }
-      runLine('Controllo fallito: ' + realErrors.length + ' error(i).', 'err');
+      runLine('Compilazione fallita: ' + compiled.errors.length + ' error(i).', 'err');
       compiledSuccessfully = false;
-      setRunStatus('✗ Errore sintassi', '#ef4444');
+      setRunStatus('✗ Errore compilazione', '#ef4444');
       return 1;
     }
 
-    runLine('Controllo superato (' + outputName + ', interprete C didattico · file salvato in /mnt/' + fname + ')', 'ok');
+    runLine('Compilazione completata (' + outputName + ' · file salvato in /mnt/' + fname + ')', 'ok');
     compiledSuccessfully = true;
     lastCompiledCode = code;
     setRunStatus('✓ Pronto', '#22c55e');
 
     if (!run) return 0;
-    return await runProgram(code, fname, Array.isArray(inputLines) ? inputLines : [], outputName);
+    return await runProgram(sourcesMap, fname, Array.isArray(inputLines) ? inputLines : [], outputName);
   }
 
-  async function runProgram(code, fname, inputLines = [], outputName = 'out', showCommand = true) {
-    const needsInput = countScanfCalls(code) > 0;
-    const stdinLines = Array.isArray(inputLines) ? inputLines : [];
-
-    if (needsInput && stdinLines.length === 0) {
-      if (showCommand) runLine('$ ./' + outputName + ' (input interattivo)', 'prompt');
-      runLine('[Programma in esecuzione — inserisci i valori nel campo sotto]', 'info');
-      return await runInteractive(code, fname);
+  function appendRunOutputDelta(text) {
+    if (!text) return;
+    runPanel.hidden = false;
+    let span = runOutput.lastElementChild;
+    if (!span || !span.classList.contains('term-stream')) {
+      span = document.createElement('div');
+      span.className = 'term-line term-stream';
+      runOutput.appendChild(span);
     }
+    span.textContent += text;
+    runOutput.scrollTop = runOutput.scrollHeight;
+  }
 
+  async function runProgram(sourcesMap, fname, inputLines = [], outputName = 'out', showCommand = true) {
+    const stdinLines = Array.isArray(inputLines) ? [...inputLines] : [];
+    const hasPresetInput = stdinLines.length > 0;
     if (showCommand) runLine('$ ./' + outputName, 'prompt');
+
+    const seed = Math.floor(Math.random() * 1000000) + 1;
+    const timeBase = Math.trunc(Date.now() / 1000);
+    let printedLen = 0;
+    let printedWarnCount = 0;
+    let eof = hasPresetInput;
     const t0 = performance.now();
-    const result = interpret(code, stdinLines);
-    const dt = (performance.now() - t0).toFixed(1);
 
-    for (const w of result.warnings) runLine(w, 'warn');
-    for (const line of result.output) {
-      if (line !== undefined) runLine(line, '');
-    }
-    const exitMsg = result.exitCode === 0 ? 'ok' : 'err';
-    runLine('[Terminato con codice ' + result.exitCode + ' in ' + dt + ' ms]', exitMsg);
-    setRunStatus(result.exitCode === 0 ? '✓ Exit 0 (' + dt + ' ms)' : '✗ Exit ' + result.exitCode, result.exitCode === 0 ? '#22c55e' : '#ef4444');
-    nanoMsg('Eseguito · exit ' + result.exitCode, 2500);
-    return result.exitCode;
-  }
-
-  async function runInteractive(code, fname) {
-    const scanfCount = countScanfCalls(code);
-    const inputs = [];
-
-    const lines = code.split('\n');
-    const prompts = [];
-    for (let i = 0; i < lines.length; i++) {
-      if (/\bscanf\s*\(/.test(lines[i])) {
-        let foundPrompt = '';
-        for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
-          const pM = lines[j].match(/printf\s*\([^"]*"([^"]+)"\s*\)/);
-          if (pM) {
-            foundPrompt = pM[1].replace(/\\n/g, '').replace(/%[a-z]/g, '').trim();
-            break;
+    while (true) {
+      const stdinText = stdinLines.length ? stdinLines.join('\n') + '\n' : '';
+      const result = FMOREAC.interpret(sourcesMap, stdinText, {
+        entryFiles: [fname],
+        needInputThrows: !eof,
+        stdinTrailingNewline: false,
+        rng: createSeededRng(seed),
+        timeBase,
+        argv: ['./' + outputName],
+        fs: {
+          readFile: p => (files[p] ? files[p].code : undefined),
+          writeFile: (p, data) => {
+            const cleanP = normalizeVmFileName(p);
+            if (!cleanP) return;
+            files[cleanP] = { code: data, modified: false, lastSyncedCode: data };
+            syncFileToVm(cleanP);
+            renderFileUI();
+          },
+          deleteFile: p => {
+            const cleanP = normalizeVmFileName(p);
+            if (cleanP && files[cleanP]) { delete files[cleanP]; deleteFileFromVm(cleanP); renderFileUI(); }
           }
         }
-        prompts.push(foundPrompt || ('Input scanf n.' + (prompts.length + 1) + ':'));
+      });
+
+      if (result.warnings && result.warnings.length > printedWarnCount) {
+        for (let i = printedWarnCount; i < result.warnings.length; i++) {
+          runLine(result.warnings[i], 'warn');
+        }
+        printedWarnCount = result.warnings.length;
       }
+
+      const fullOut = result.rawOutput || '';
+      const delta = fullOut.slice(printedLen);
+      if (delta) {
+        appendRunOutputDelta(delta);
+        printedLen = fullOut.length;
+      }
+
+      if (result.status === 'need_input') {
+        const tailLine = fullOut.split('\n').pop().trim();
+        const val = await askInput(tailLine || 'Input:');
+        stdinLines.push(val);
+        continue;
+      }
+
+      const dt = (performance.now() - t0).toFixed(1);
+      const exitMsg = result.exitCode === 0 ? 'ok' : 'err';
+      runLine('[Terminato con codice ' + result.exitCode + ' in ' + dt + ' ms]', exitMsg);
+      setRunStatus(result.exitCode === 0 ? '✓ Exit 0 (' + dt + ' ms)' : '✗ Exit ' + result.exitCode, result.exitCode === 0 ? '#22c55e' : '#ef4444');
+      nanoMsg('Eseguito · exit ' + result.exitCode, 2500);
+      return result.exitCode;
     }
+  }
 
-    for (let i = 0; i < scanfCount; i++) {
-      const prompt = prompts[i] || ('Input scanf n.' + (i + 1) + ':');
-      const val = await askInput(prompt);
-      inputs.push(val);
+  async function runInLinuxTerminal() {
+    const code = getActiveCode();
+    const fname = activeFile || 'main.c';
+    if (activeFile && files[activeFile]) {
+      files[activeFile].code = code;
+      files[activeFile].modified = false;
+      renderFileUI();
+      await syncFileToVm(activeFile);
     }
-
-    runLine('--- Output del programma ---', 'gray');
-
-    const t0 = performance.now();
-    const result = interpret(code, inputs);
-    const dt = (performance.now() - t0).toFixed(1);
-
-    for (const w of result.warnings) runLine(w, 'warn');
-    for (const line of result.output) {
-      if (line !== undefined) runLine(line, '');
+    if (!linuxEmulator || !shellPromptConfigured) {
+      return compileAndRun();
     }
-    const exitMsg = result.exitCode === 0 ? 'ok' : 'err';
-    runLine('[Terminato con codice ' + result.exitCode + ' in ' + dt + ' ms]', exitMsg);
-    setRunStatus(result.exitCode === 0 ? '✓ Exit 0 (' + dt + ' ms)' : '✗ Exit ' + result.exitCode, result.exitCode === 0 ? '#22c55e' : '#ef4444');
-    nanoMsg('Eseguito · exit ' + result.exitCode, 2500);
-    return result.exitCode;
+    const outName = fname.replace(/\.[^.]+$/, '') || 'out';
+    linuxEmulator.serial0_send('gcc ' + fname + ' -o ' + outName + ' -Wall -std=c99 && ./' + outName + '\n');
+    if (linuxTerm) linuxTerm.focus();
   }
 
   // ── Template picker ─────────────────────────────────────────────────────
@@ -3045,7 +3142,7 @@ done
 
   // ── Buttons ─────────────────────────────────────────────────────────────
   document.getElementById('btnCompile').addEventListener('click', () => compileAndRun());
-  document.getElementById('btnRun').addEventListener('click', () => compileAndRun());
+  document.getElementById('btnRun').addEventListener('click', () => runInLinuxTerminal());
   document.getElementById('btnClear').addEventListener('click', () => {
     clearRunOutput();
     runPanel.hidden = true;
