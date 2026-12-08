@@ -1802,9 +1802,9 @@ for ITEM in $INPUTS; do
           rm -f /mnt/.fmorea/src_"$ID"_* /mnt/.fmorea/hdr_"$ID"_*
           exit 1
         fi
-        cp "$OBJ_SRC" "/mnt/.fmorea/src_${ID}_${SRC_IDX}.c"
+        cp "$OBJ_SRC" "/mnt/.fmorea/src_${'$'}{ID}_${'$'}{SRC_IDX}.c"
         REQ_BODY="$REQ_BODY
-src_${SRC_IDX}=$OBJ_LABEL"
+src_${'$'}{SRC_IDX}=$OBJ_LABEL"
         SRC_IDX=$((SRC_IDX + 1))
       else
         IFS="$OLD_IFS"
@@ -1813,9 +1813,9 @@ src_${SRC_IDX}=$OBJ_LABEL"
       fi
       ;;
     *)
-      cp "$ITEM" "/mnt/.fmorea/src_${ID}_${SRC_IDX}.c"
+      cp "$ITEM" "/mnt/.fmorea/src_${'$'}{ID}_${'$'}{SRC_IDX}.c"
       REQ_BODY="$REQ_BODY
-src_${SRC_IDX}=$ITEM"
+src_${'$'}{SRC_IDX}=$ITEM"
       SRC_IDX=$((SRC_IDX + 1))
       SRC_DIR=$(dirname "$ITEM")
       INC_DIRS="$INC_DIRS $SRC_DIR"
@@ -1838,9 +1838,9 @@ for DIR in $INC_DIRS /mnt; do
       *"|$HB|"*) continue ;;
     esac
     SEEN_HDRS="$SEEN_HDRS|$HB|"
-    cp "$HF" "/mnt/.fmorea/hdr_${ID}_${HDR_IDX}.h"
+    cp "$HF" "/mnt/.fmorea/hdr_${'$'}{ID}_${'$'}{HDR_IDX}.h"
     REQ_BODY="$REQ_BODY
-hdr_${HDR_IDX}=$HB"
+hdr_${'$'}{HDR_IDX}=$HB"
     HDR_IDX=$((HDR_IDX + 1))
   done
 done
@@ -1872,8 +1872,8 @@ if [ "$CODE" = "0" ]; then
   if [ "$COMPILE_ONLY" -eq 1 ]; then
     rm -f "$PROG_FILE"
     if [ "$SRC_IDX" -eq 1 ] && [ -n "$OUT" ]; then
-      OBJ_COPY="/mnt/.fmorea/obj_${ID}_0.c"
-      mv "/mnt/.fmorea/src_${ID}_0.c" "$OBJ_COPY"
+      OBJ_COPY="/mnt/.fmorea/obj_${'$'}{ID}_0.c"
+      mv "/mnt/.fmorea/src_${'$'}{ID}_0.c" "$OBJ_COPY"
       cat <<EOF > "$OUT"
 # fmorea-obj: $FIRST_STEM
 LABEL=$FIRST_STEM.c
@@ -1888,8 +1888,8 @@ EOF
         [ -z "$ITEM" ] && continue
         OFILE=$(basename "$ITEM" | sed 's/\.[^.]*$//').o
         [ "$SRC_IDX" -eq 1 ] && [ -n "$OUT" ] && OFILE="$OUT"
-        OBJ_COPY="/mnt/.fmorea/obj_${ID}_${I}.c"
-        mv "/mnt/.fmorea/src_${ID}_${I}.c" "$OBJ_COPY"
+        OBJ_COPY="/mnt/.fmorea/obj_${'$'}{ID}_${'$'}{I}.c"
+        mv "/mnt/.fmorea/src_${'$'}{ID}_${'$'}{I}.c" "$OBJ_COPY"
         cat <<EOF > "$OFILE"
 # fmorea-obj: $ITEM
 LABEL=$ITEM
@@ -1957,10 +1957,10 @@ trap cleanup EXIT INT TERM
 
 while true; do
   STEP=$((STEP + 1))
-  REQ="/mnt/.fmorea/rreq_${RUN_ID}_${STEP}"
-  RES="/mnt/.fmorea/rres_${RUN_ID}_${STEP}"
-  OUT="/mnt/.fmorea/rout_${RUN_ID}_${STEP}.txt"
-  ERR="/mnt/.fmorea/rerr_${RUN_ID}_${STEP}.txt"
+  REQ="/mnt/.fmorea/rreq_${'$'}{RUN_ID}_${'$'}{STEP}"
+  RES="/mnt/.fmorea/rres_${'$'}{RUN_ID}_${'$'}{STEP}"
+  OUT="/mnt/.fmorea/rout_${'$'}{RUN_ID}_${'$'}{STEP}.txt"
+  ERR="/mnt/.fmorea/rerr_${'$'}{RUN_ID}_${'$'}{STEP}.txt"
   rm -f "$RES" "$OUT" "$ERR"
   printf 'type=run\nrun_id=%s\nstep=%s\nprog=%s\nseed=%s\ntime_base=%s\neof=%s\nprev_len=%s\nprev_err_len=%s\n%s\nEND\n' \
     "$RUN_ID" "$STEP" "$PROG" "$SEED" "$TIME_BASE" "$EOF_FLAG" "$PREV_LEN" "$PREV_ERR_LEN" "$ARG_LINES" > "$REQ"
@@ -1996,7 +1996,7 @@ while true; do
     continue
   fi
 
-  exit "${CODE:-0}"
+  exit "${'$'}{CODE:-0}"
 done
 `;
 
@@ -2321,7 +2321,7 @@ local function expand(s, target, deps)
     s = s:gsub("%$<", (deps and deps[1]) or "")
     s = s:gsub("%$%^", deps and table.concat(deps, " ") or "")
     s = s:gsub("%$%(([%w_]+)%)", function(k) return vars[k] or os.getenv(k) or "" end)
-    s = s:gsub("%${([%w_]+)}", function(k) return vars[k] or os.getenv(k) or "" end)
+    s = s:gsub("%${'$'}{([%w_]+)}", function(k) return vars[k] or os.getenv(k) or "" end)
     if s == prev then break end
   end
   return s
@@ -2815,6 +2815,10 @@ exec "$@"
           });
           linuxTerm = this;
           this.attachCustomKeyEventHandler(ev => {
+            if (ev.type === 'keydown' && ev.shiftKey && ev.key === 'Escape') {
+              if (this.textarea) this.textarea.blur();
+              return false;
+            }
             if (ev.type === 'keydown' && ev.ctrlKey && ev.shiftKey && (ev.key === 'C' || ev.key === 'c') && this.hasSelection()) {
               if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(this.getSelection()).catch(() => {});
@@ -2824,17 +2828,7 @@ exec "$@"
             return true;
           });
           if (typeof this.attachCustomWheelEventHandler === 'function') {
-            this.attachCustomWheelEventHandler(ev => {
-              if (!this.textarea || document.activeElement !== this.textarea) return false;
-              if (this.buffer && this.buffer.active && this.buffer.active.type === 'alternate') return false;
-              const vp = this.element && this.element.querySelector('.xterm-viewport');
-              if (!vp) return false;
-              const maxScroll = vp.scrollHeight - vp.clientHeight;
-              if (maxScroll <= 2) return false;
-              if (ev.deltaY < 0 && vp.scrollTop <= 1) return false;
-              if (ev.deltaY > 0 && vp.scrollTop >= maxScroll - 2) return false;
-              return true;
-            });
+            this.attachCustomWheelEventHandler(ev => shouldLinuxTermHandleWheel(ev));
           }
           requestAnimationFrame(scheduleFitLinuxTerminal);
         }
@@ -2855,6 +2849,8 @@ exec "$@"
           xterm_lib: LinuxTerminal
         },
         disable_keyboard: true,
+        disable_mouse: true,
+        disable_speaker: true,
         autostart: true
       });
 
@@ -2931,12 +2927,43 @@ exec "$@"
     }
   }
 
+  function canLinuxTermScroll() {
+    if (!linuxTerm || !linuxTerm.textarea || document.activeElement !== linuxTerm.textarea) return null;
+    if (linuxTerm.buffer && linuxTerm.buffer.active && linuxTerm.buffer.active.type === 'alternate') return null;
+    const vp = linuxTerm.element && linuxTerm.element.querySelector('.xterm-viewport');
+    if (!vp) return null;
+    const maxScroll = vp.scrollHeight - vp.clientHeight;
+    if (maxScroll <= 2) return null;
+    return { vp, maxScroll };
+  }
+
+  function shouldLinuxTermHandleWheel(ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.deltaY === 0) return false;
+    const scroll = canLinuxTermScroll();
+    if (!scroll) return false;
+    if (ev.deltaY < 0 && scroll.vp.scrollTop <= 1) return false;
+    if (ev.deltaY > 0 && scroll.vp.scrollTop >= scroll.maxScroll - 2) return false;
+    return true;
+  }
+
   if (typeof ResizeObserver === 'function') {
     linuxResizeObserver = new ResizeObserver(scheduleFitLinuxTerminal);
     linuxResizeObserver.observe(linuxTerminalHost);
   } else {
     window.addEventListener('resize', scheduleFitLinuxTerminal);
   }
+  linuxTerminalHost.addEventListener('wheel', ev => {
+    if (!shouldLinuxTermHandleWheel(ev)) {
+      ev.stopPropagation();
+    }
+  }, { capture: true, passive: true });
+  const guardLinuxTouch = ev => {
+    if (!canLinuxTermScroll()) {
+      ev.stopPropagation();
+    }
+  };
+  linuxTerminalHost.addEventListener('touchstart', guardLinuxTouch, { capture: true, passive: true });
+  linuxTerminalHost.addEventListener('touchmove', guardLinuxTouch, { capture: true, passive: true });
   linuxTerminalHost.addEventListener('click', () => {
     if (linuxTerm) linuxTerm.focus();
   });
