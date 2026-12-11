@@ -1352,7 +1352,39 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     ],
     "code": "void setup() {\n  pinMode(9, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int livello = analogRead(A0) / 4;\n  analogWrite(9, livello);\n  Serial.println(livello);\n  delay(200);\n}",
     "kind": "analog"
-  }
+  },
+{
+  "name": "Semaforo a chiamata pedonale",
+  "why": "Una richiesta resta in memoria fino al termine del verde minimo per le auto. millis() permette di leggere il pulsante durante ogni fase.",
+  "wires": "D2 legge il pulsante tra 5 V e ingresso, con pull-down da 10 kΩ verso GND. Per le auto usa D8 verde, D9 giallo e D10 rosso. Per i pedoni usa D11 verde e D12 rosso. Ogni LED ha una resistenza in serie da 330 Ω e il catodo verso GND.",
+  "watch": "Avvia, attiva il pulsante D2 e rilascialo dopo almeno 30 ms simulati. Allo scadere dei 5 s di verde minimo osserva 2 s di giallo auto, 5 s di verde pedoni e sei lampeggi in 3 s. Durante l’attraversamento le auto restano sul rosso.",
+  "challenge": "Cosa accade se premi dopo 8 s di verde auto? E se tieni premuto fino al ciclo successivo?",
+  "answer": "Dopo 8 s la richiesta avvia il giallo appena superato l’antirimbalzo. Un tasto mantenuto premuto vale una sola chiamata. Per riprenotare, rilascialo e premilo di nuovo durante il verde auto.",
+  "kind": "button",
+  "buttonPin": 2,
+  "pins": [
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "labels": [
+    "Auto verde",
+    "Auto giallo",
+    "Auto rosso",
+    "Pedoni verde",
+    "Pedoni rosso"
+  ],
+  "colors": [
+    "green",
+    "amber",
+    "red",
+    "green",
+    "red"
+  ],
+  "code": "// Semaforo a chiamata pedonale - Arduino Uno\nconst byte Pchiamata = 2;  // Pulsante verso 5 V, pull-down esterna da 10 kΩ\nconst byte verdeAuto = 8;\nconst byte gialloAuto = 9;\nconst byte rossoAuto = 10;\nconst byte verdePedoni = 11;\nconst byte rossoPedoni = 12;\n\nconst byte AUTO = 0;\nconst byte GIALLO = 1;\nconst byte ATTRAVERSAMENTO = 2;\nconst byte LAMPEGGIO = 3;\nbyte fase = AUTO;\nunsigned long inizioFase = 0;\n\nbool prenotazionePedone = false;\nbool letturaPrecedente = LOW;\nbool pulsanteStabile = LOW;\nunsigned long ultimoCambio = 0;\n\nvoid leggiPulsante(unsigned long ora) {\n  bool lettura = digitalRead(Pchiamata);\n  if (lettura != letturaPrecedente) {\n    letturaPrecedente = lettura;\n    ultimoCambio = ora;\n  }\n  // Accetta il nuovo livello dopo 30 ms di stabilità, anche al rilascio.\n  if (lettura != pulsanteStabile && ora - ultimoCambio >= 30) {\n    pulsanteStabile = lettura;\n    if (pulsanteStabile && fase == AUTO) {\n      prenotazionePedone = true;\n    }\n  }\n}\n\nvoid setup() {\n  pinMode(Pchiamata, INPUT);\n  pinMode(verdeAuto, OUTPUT);\n  pinMode(gialloAuto, OUTPUT);\n  pinMode(rossoAuto, OUTPUT);\n  pinMode(verdePedoni, OUTPUT);\n  pinMode(rossoPedoni, OUTPUT);\n  digitalWrite(rossoPedoni, HIGH);\n  digitalWrite(verdeAuto, HIGH);\n  inizioFase = millis();\n}\n\nvoid loop() {\n  unsigned long ora = millis();\n  unsigned long trascorso = ora - inizioFase;\n  leggiPulsante(ora);\n\n  switch (fase) {\n    case AUTO:\n      if (prenotazionePedone && trascorso >= 5000) {\n        prenotazionePedone = false;\n        digitalWrite(verdeAuto, LOW);\n        digitalWrite(gialloAuto, HIGH);\n        fase = GIALLO;\n        inizioFase = ora;\n      }\n      break;\n\n    case GIALLO:\n      if (trascorso >= 2000) {\n        digitalWrite(gialloAuto, LOW);\n        digitalWrite(rossoAuto, HIGH);\n        digitalWrite(rossoPedoni, LOW);\n        digitalWrite(verdePedoni, HIGH);\n        fase = ATTRAVERSAMENTO;\n        inizioFase = ora;\n      }\n      break;\n\n    case ATTRAVERSAMENTO:\n      if (trascorso >= 5000) {\n        digitalWrite(verdePedoni, LOW);\n        fase = LAMPEGGIO;\n        inizioFase = ora;\n      }\n      break;\n\n    case LAMPEGGIO:\n      if (trascorso >= 3000) {\n        digitalWrite(verdePedoni, LOW);\n        digitalWrite(rossoPedoni, HIGH);\n        digitalWrite(rossoAuto, LOW);\n        digitalWrite(verdeAuto, HIGH);\n        fase = AUTO;\n        inizioFase = ora;\n      } else {\n        // Sei lampeggi: 250 ms spento, 250 ms acceso.\n        digitalWrite(verdePedoni, (trascorso / 250) % 2);\n      }\n      break;\n  }\n}\n"
+}
 ];
 
     const $ = id => document.getElementById(id);
@@ -1640,7 +1672,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
           checkPin(p);
           if (io.modes[p] === 1) return io.pins[p] > 0 ? 1 : 0;
           const measured=nativeBoard.read('D'+p); if(measured!==null)return +(measured>=2.5);
-          const pressed = p === 12 && ['button','night'].includes(lesson.kind) ? false : p === 12 ? io.button : Boolean(io.pinInputs[p]);
+          const pressed = p === buttonPin(lesson) && ['button','night'].includes(lesson.kind) ? false : p === buttonPin(lesson) ? io.button : Boolean(io.pinInputs[p]);
           return io.modes[p] === 2 ? (pressed ? 0 : 1) : (pressed ? 1 : 0);
         },
         analogRead: (p) => {
@@ -1918,6 +1950,8 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       })();
     }
 
+    function buttonPin(l) { return l.buttonPin ?? 12; }
+
     function schematic(l, seriesOhms) {
       let rows=[];
       const W=(d)=>`<path d="${d}" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -1928,9 +1962,9 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       const row=(height,content)=>rows.push({height,content});
       const display=l.kind==='display',ca=display&&$('pol').selectedIndex===1;
       if(l.pins.includes(13)) row(78,T(10,12,'LED L integrato · schema funzionale')+T(10,38,'D13')+W('M39 34H58')+`<rect x="58" y="23" width="58" height="22" rx="3" fill="#fff" stroke="#334155"/>`+T(87,37,'Buffer','text-anchor="middle"')+W('M116 34H137 M183 34H211 M230 34H290')+R(137,34,'~1 kΩ')+D(221,34)+G(290,34)+T(221,56,'L','text-anchor="middle"'));
-      l.pins.forEach((p,i)=>{const label=display?['dp','a','b','c','d','e','f','g'][i]:l.pins.length===6?((i<3?'A ':'B ')+['rosso','giallo','verde'][i%3]):'LED';row(58,T(8,28,'D'+p)+W('M40 24H65 M111 24H144 M163 24H235')+R(65,24,formatOhms(seriesOhms))+D(154,24,ca)+T(178,16,label)+(ca?T(238,28,'5 V · comune'):G(235,24)+T(249,28,display?'GND · comune':'GND')));});
+      l.pins.forEach((p,i)=>{const label=l.labels?.[i] ?? (display?['dp','a','b','c','d','e','f','g'][i]:l.pins.length===6?((i<3?'A ':'B ')+['rosso','giallo','verde'][i%3]):'LED');row(58,T(8,28,'D'+p)+W('M40 24H65 M111 24H144 M163 24H235')+R(65,24,formatOhms(seriesOhms))+D(154,24,ca)+T(178,16,label)+(ca?T(238,28,'5 V · comune'):G(235,24)+T(249,28,display?'GND · comune':'GND')));});
       if(display)row(30,T(10,16,ca?'Anodo comune: LOW accende il segmento.':'Catodo comune: HIGH accende il segmento.'));
-      if(['button','night'].includes(l.kind))row(85,T(10,13,'Ingresso D12 · pull-down')+T(10,34,'5 V')+W('M36 30H65 M65 30L91 17 M96 30H145 M145 30H202 M145 30V50H166 M212 50H268')+`<circle cx="65" cy="30" r="2" fill="#334155"/><circle cx="96" cy="30" r="2" fill="#334155"/><circle cx="145" cy="30" r="3" fill="#334155"/>`+T(204,34,'D12')+R(166,50,'10 kΩ')+G(268,50)+T(280,54,'GND'));
+      if(['button','night'].includes(l.kind))row(85,T(10,13,'Ingresso D'+buttonPin(l)+' · pull-down')+T(10,34,'5 V')+W('M36 30H65 M65 30L91 17 M96 30H145 M145 30H202 M145 30V50H166 M212 50H268')+`<circle cx="65" cy="30" r="2" fill="#334155"/><circle cx="96" cy="30" r="2" fill="#334155"/><circle cx="145" cy="30" r="3" fill="#334155"/>`+T(204,34,'D'+buttonPin(l))+R(166,50,'10 kΩ')+G(268,50)+T(280,54,'GND'));
       if(l.kind==='analog')row(86,T(10,13,'Potenziometro 10 kΩ · partitore')+T(10,38,'5 V')+W('M36 34H70 M116 34H142 M188 34H264 M142 34V62H196')+R(70,34,'R alto')+R(142,34,'R basso')+`<circle cx="142" cy="34" r="3" fill="#334155"/>`+T(201,66,'A0')+G(264,34)+T(276,38,'GND')+T(70,78,'R alto + R basso = 10 kΩ'));
       let y=6;return '<svg role="img" aria-label="Schema elettrico della guida" viewBox="0 0 340 '+(rows.reduce((n,r)=>n+r.height,12))+'">'+rows.map(r=>{let g=`<g transform="translate(0 ${y})">${r.content}</g>`;y+=r.height;return g}).join('')+'</svg>';
     }
@@ -1962,7 +1996,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
           el.classList.add('interactive');
           el.onclick = () => {
             if (!io || io.modes[p.d] === 1) return;
-            if (p.d === 12) {
+            if (p.d === buttonPin(lesson)) {
               $('button').checked = !$('button').checked;
               io.button = $('button').checked;
             } else {
@@ -2101,7 +2135,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         }
       } else if (['button', 'night'].includes(lesson.kind)) {
         const iPd = (5 / 10000) * 1000;
-        $('elecReadout').textContent = 'Pull-down 10 kΩ verso GND · valore teorico a pulsante chiuso: 0,50 mA · '+(nativeBoard.peek('D12')===null?'D12 scollegato / non misurabile.':'V(D12) = '+fmt(nativeBoard.peek('D12'),2)+' V.');
+        $('elecReadout').textContent = 'Pull-down 10 kΩ verso GND · valore teorico a pulsante chiuso: 0,50 mA · '+(nativeBoard.peek('D'+buttonPin(lesson))===null?'D'+buttonPin(lesson)+' scollegato / non misurabile.':'V(D'+buttonPin(lesson)+') = '+fmt(nativeBoard.peek('D'+buttonPin(lesson)),2)+' V.');
         $('elecWarn').hidden = true;
       } else if (lesson.kind === 'analog') {
         const vA0 = nativeBoard.peek('A0');
@@ -2112,7 +2146,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         $('elecWarn').hidden = true;
       }
 
-      if(usesExt&&['button','night'].includes(lesson.kind)){const v=nativeBoard.peek('D12');$('elecReadout').textContent+=' · '+(v===null?'D12 scollegato':'V(D12) = '+fmt(v,2)+' V');}
+      if(usesExt&&['button','night'].includes(lesson.kind)){const v=nativeBoard.peek('D'+buttonPin(lesson));$('elecReadout').textContent+=' · '+(v===null?'D'+buttonPin(lesson)+' scollegato':'V(D'+buttonPin(lesson)+') = '+fmt(v,2)+' V');}
       if(usesExt&&lesson.kind==='analog'){const v=nativeBoard.peek('A0');$('elecReadout').textContent+=' · '+(v===null?'A0 scollegato':'V(A0) = '+fmt(v,3)+' V · ADC '+Math.round(v*1023/5));}
       const disconnectedOutputs=io.pins.flatMap((value,p)=>io.modes[p]===1&&value>0&&!jumpers.some(j=>j.pin==='D'+p)?[p]:[]);
       if(disconnectedOutputs.length){
@@ -2140,7 +2174,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         const {col,mid,end} = branchLayout(i);
         const tag = lesson.kind === 'display' ? '_' + labels[i] : '';
         const state = io?.modes[pin] === 1 && (Boolean(io.pins[pin]) !== commonAnode);
-        const color = road ? ['red','amber','green'][i % 3] : lesson.kind==='display'?'red':'green';
+        const color = lesson.colors?.[i] ?? (road ? ['red','amber','green'][i % 3] : lesson.kind==='display'?'red':'green');
         // Per l’anodo comune il ramo si chiude verso massa.
         const drive = commonAnode ? 'TG' : 'TV';
         const common = commonAnode ? 'TV' : 'TG';
@@ -2156,8 +2190,8 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       });
 
       if (lesson.kind === 'night' || lesson.kind === 'button') {
-        add('Ingresso_D12','button',['TV49','a60'],{on:io?.button??false});
-        add('PullDown_D12','resistor',['e60','TG50'],{bands:[1,0,3,10]});
+        add('Ingresso_D'+buttonPin(lesson),'button',['TV49','a60'],{on:io?.button??false});
+        add('PullDown_D'+buttonPin(lesson),'resistor',['e60','TG50'],{bands:[1,0,3,10]});
       }
       if (lesson.kind === 'analog') {
         const bottom = 10000 * (io?.adc??0) / 1023;
@@ -2181,12 +2215,12 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       for (const [i, p] of lesson.pins.entries()) {
         const node = $('lamp' + p), v = io.pins[p], pwm = lesson.name.includes('PWM');
         if(!node)continue;
-        const color = ['night', 'road'].includes(lesson.kind) ? colors[i % 3] : '#f59e0b';
+        const color = lesson.colors ? ({green:colors[2],amber:colors[1],red:colors[0]})[lesson.colors[i]] : ['night', 'road'].includes(lesson.kind) ? colors[i % 3] : '#f59e0b';
         const curMa = usesExt ? nativeBoard.ledCurrent(p)*1000 : 0;
         const lit=curMa>0.001;
         node.firstChild.style.background = lit ? color : '#64748b';
         node.firstChild.style.opacity = lit ? Math.min(1,.25+.75*curMa/8).toFixed(2) : 1;
-        node.lastChild.textContent = (lesson.pins.length === 6 ? (i < 3 ? 'A ' : 'B ') + ['rosso', 'giallo', 'verde'][i % 3] + ' · ' : '') +
+        node.lastChild.textContent = (lesson.labels ? lesson.labels[i]+' · ' : lesson.pins.length === 6 ? (i < 3 ? 'A ' : 'B ') + ['rosso', 'giallo', 'verde'][i % 3] + ' · ' : '') +
           'D' + p + ' ' + (pwm ? v + '/255' : v ? 'HIGH' : 'LOW') + (usesExt ? ' (' + fmt(curMa, 2) + ' mA nel LED)'  : '');
       }
 
@@ -2206,7 +2240,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         const measured = isOut?null:nativeBoard.peek('D'+p);
         const on = isOut
           ? io.pins[p] > 0
-          : measured!==null ? measured>=2.5 : (io.modes[p] === 2 ? !(p === 12 ? io.button : io.pinInputs[p]) : (p === 12 && ['button','night'].includes(lesson.kind)?false:p === 12 ? io.button : io.pinInputs[p]));
+          : measured!==null ? measured>=2.5 : (io.modes[p] === 2 ? !(p === buttonPin(lesson) ? io.button : io.pinInputs[p]) : (p === buttonPin(lesson) && ['button','night'].includes(lesson.kind)?false:p === buttonPin(lesson) ? io.button : io.pinInputs[p]));
         el.classList.toggle('on', on);
         el.classList.toggle('inpin', !isOut);
         el.title = 'D' + p + ' · ' + (isOut ? 'OUTPUT (' + io.pins[p] + '/255)' : (io.modes[p] === 2 ? 'INPUT_PULLUP' : 'INPUT') + ' (ingresso simulato)') + ' · ' + (on ? 'HIGH' : 'LOW');
@@ -2324,10 +2358,10 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         const sc=document.createElement('div');sc.className='guide-wiring-scroll';const table=document.createElement('table');table.className='guide-wiring-table';sc.append(table);container.append(sc);
         function tr(cells,header=false){const tr=document.createElement('tr');for(const text of cells){const el=document.createElement(header?'th':'td');el.textContent=text;tr.append(el)}table.append(tr)}
         tr(['Pin / carico','Jumper','R '+formatOhms(seriesOhms),'Anodo (+)','Catodo (−)','Ritorno'],true);
-        pins.forEach((pin,i)=>{const {col,mid,end}=branchLayout(i),label=display?['dp','a','b','c','d','e','f','g'][i]:pins.length===6?['A rosso','A giallo','A verde','B rosso','B giallo','B verde'][i]:'LED';tr(['D'+pin+' · '+label,'a'+col,'e'+col+'–e'+mid,'a'+(ca?end:mid),'a'+(ca?mid:end),'e'+end+' → '+(ca?'TV':'TG')+railColumn(end)])});
+        pins.forEach((pin,i)=>{const {col,mid,end}=branchLayout(i),label=lesson.labels?.[i] ?? (display?['dp','a','b','c','d','e','f','g'][i]:pins.length===6?['A rosso','A giallo','A verde','B rosso','B giallo','B verde'][i]:'LED');tr(['D'+pin+' · '+label,'a'+col,'e'+col+'–e'+mid,'a'+(ca?end:mid),'a'+(ca?mid:end),'e'+end+' → '+(ca?'TV':'TG')+railColumn(end)])});
         para('Inserisci prima i componenti nei fori indicati, poi i cavetti. Il valore della resistenza in serie può essere cambiato dal selettore del laboratorio.');
       }
-      if(['button','night'].includes(lesson.kind))para('Ingresso D12: pulsante/interruttore TV49–a60, jumper D12 → b60, pull-down 10 kΩ e60–TG50.');
+      if(['button','night'].includes(lesson.kind))para('Ingresso D'+buttonPin(lesson)+': pulsante/interruttore TV49–a60, jumper D'+buttonPin(lesson)+' → b60, pull-down 10 kΩ e60–TG50.');
       if(lesson.kind==='analog')para('Ingresso A0: ramo alto TV49–a60, ramo basso e60–TG50, jumper A0 → b60. I due rami equivalgono a un potenziometro da 10 kΩ e sono comandati dal cursore.');
       para('Il circuito qui descritto è già montato all’apertura dell’esperienza. Puoi modificarlo liberamente: il reset della Uno non cambia il cablaggio. Usa «Ripristina circuito guida» per tornare al montaggio di riferimento.');
     }
@@ -2338,12 +2372,12 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
       location.hash = 'guida-' + (i + 1);
       $('prevLesson').disabled = i === 0;
       $('nextLesson').disabled = i === lessons.length - 1;
-      $('ref').textContent = 'Appunti · ' + (lesson.pages.includes('–') ? 'pp. ' : 'p. ') + lesson.pages;
+      $('ref').textContent = !lesson.pages ? 'Laboratorio · Arduino Uno' : 'Appunti · ' + (lesson.pages.includes('–') ? 'pp. ' : 'p. ') + lesson.pages;
       for (const [id, key] of Object.entries({ title: 'name', why: 'why', wires: 'wires', watch: 'watch', question: 'challenge', answer: 'answer' })) {
         $(id).textContent = lesson[key];
       }
       $('buttonbox').hidden = !['button', 'night'].includes(lesson.kind);
-      $('buttonlabel').textContent = lesson.kind === 'night' ? 'Switch D12 · modalità notte' : 'Pulsante D12 premuto';
+      $('buttonlabel').textContent = lesson.kind === 'night' ? 'Switch D12 · modalità notte' : 'Pulsante D'+buttonPin(lesson)+' premuto';
       $('adcbox').hidden = lesson.kind !== 'analog';
       $('displaybox').hidden = lesson.kind !== 'display';
       $('button').checked = false;
@@ -2814,7 +2848,7 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
     }
 
     function refresh() {
-      const sw=parts.find(p=>p.id==='Ingresso_D12');
+      const sw=parts.find(p=>p.id==='Ingresso_D'+buttonPin(lesson));
       if(sw&&io){io.button=sw.on;document.getElementById('button').checked=sw.on;lastButton=sw.on}
 
       recalc();
@@ -3253,13 +3287,13 @@ main{padding:6px;min-height:0;border-radius:9px}.lesson-bar{margin:0 0 6px;paddi
         const needG = parts.some(p=>p.p.some(h=>/^TG|^BG/.test(h)));
         if(need5) jumpers.unshift({pin:'5V',h:'TV1',color:'red'});
         if(needG) jumpers.push({pin:'GND4',h:'TG1',color:'black'});
-        if(['button','night'].includes(lesson.kind))jumpers.push({pin:'D12',h:'b60',color:'blue'});
+        if(['button','night'].includes(lesson.kind))jumpers.push({pin:'D'+buttonPin(lesson),h:'b60',color:'blue'});
         if(lesson.kind==='analog')jumpers.push({pin:'A0',h:'b60',color:'green'});
         hist.length=0;future.length=0;active='';pending='';draft=[];probes=[];tool='select';hover='';drag=null;wiring=null;leads=[null,null];signature='';
         notice=parts.length?'Circuito guida precaricato: pronto per la simulazione.':'Circuito integrato nella Uno: breadboard libera per aggiungere componenti.';
       }
       if(changed||lastButton!==io.button){
-        const button=parts.find(p=>p.id==='Ingresso_D12');if(button)button.on=io.button;
+        const button=parts.find(p=>p.id==='Ingresso_D'+buttonPin(lesson));if(button)button.on=io.button;
       }
       if((changed||lastAdc!==io.adc)&&lesson.kind==='analog'){
         const bottom=10000*io.adc/1023;
