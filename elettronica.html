@@ -1250,6 +1250,10 @@
 
         <div class="stack">
           <div class="steps-grid" id="desSteps"></div>
+          <div class="panel white" id="desVerifyPanel">
+            <h2>Verifica punto di lavoro reale (con resistenze selezionate)</h2>
+            <div class="kpi-grid" id="desVerify"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1910,10 +1914,11 @@
           iPath.push(`${k ? 'L' : 'M'}${toX(fk).toFixed(1)} ${toYi(Ik).toFixed(1)}`);
           pPath.push(`${k ? 'L' : 'M'}${toX(fk).toFixed(1)} ${toYp(pk).toFixed(1)}`);
         }
-        const xFr = toX(Math.min(100, Math.max(10, fr / 1000)));
+        const frInPlot = fr >= 10e3 && fr <= 100e3;
+        const xFr = toX(fr / 1000);
         const xNow = toX(f / 1000);
         svg.innerHTML = g.join('') +
-          `<line x1="${xFr.toFixed(1)}" y1="${padT}" x2="${xFr.toFixed(1)}" y2="${H - padB}" stroke="#059669" stroke-dasharray="4 3" stroke-width="1.5"/>` +
+          (frInPlot ? `<line x1="${xFr.toFixed(1)}" y1="${padT}" x2="${xFr.toFixed(1)}" y2="${H - padB}" stroke="#059669" stroke-dasharray="4 3" stroke-width="1.5"/>` : '') +
           `<path d="${pPath.join(' ')}" fill="none" stroke="#9333ea" stroke-width="1.8" opacity="0.7"/>` +
           `<path d="${iPath.join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.6"/>` +
           `<circle cx="${xNow.toFixed(1)}" cy="${toYi(I * 1000).toFixed(1)}" r="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>` +
@@ -2263,22 +2268,12 @@
         updateBJT();
       });
 
-      function updateBJT() {
-        const Vcc = Math.max(1, Number($('bjtVcc').value) || 12);
-        const hFE = Math.max(5, Number($('bjtHfe').value) || 100);
-        const R1 = Math.max(10, Number($('bjtR1').value) || 10000);
-        const R2 = Math.max(10, Number($('bjtR2').value) || 2200);
-        const Rc = Math.max(1, Number($('bjtRc').value) || 1000);
-        const Re = Math.max(0, Number($('bjtRe').value) || 0);
-
+      function solveDividerBJT(Vcc, hFE, R1, R2, Rc, Re) {
         const RB = (R1 * R2) / (R1 + R2);
         const VBB = Vcc * (R2 / (R1 + R2));
         const VbeOn = 0.70, VbeSat = 0.80, VceSat = 0.20;
-
-        let zone = 'Zona attiva';
-        let zoneCls = 'green';
+        let zone = 'Zona attiva', zoneCls = 'green';
         let IB = 0, IC = 0, IE = 0, VCE = Vcc, VBE = VBB;
-
         if (VBB <= VbeOn) {
           zone = 'Interdizione (V_BB ≤ 0,7 V)';
           zoneCls = 'amber';
@@ -2287,21 +2282,30 @@
           const icAct = hFE * ibAct;
           const ieAct = icAct + ibAct;
           const vceAct = Vcc - Rc * icAct - Re * ieAct;
-
           if (vceAct > VceSat) {
             IB = ibAct; IC = icAct; IE = ieAct; VCE = vceAct; VBE = VbeOn;
           } else {
             zone = 'Saturazione (V_CE ≈ 0,2 V)';
             zoneCls = 'rose';
             VCE = VceSat; VBE = VbeSat;
-            // Solve 2-equation loop in saturation:
-            // Vcc - VceSat = Rc*IC + Re*(IC + IB) ; VBB - VbeSat = RB*IB + Re*(IC + IB)
             const det = (Rc + Re) * (RB + Re) - Re * Re;
             IC = ((Vcc - VceSat) * (RB + Re) - (VBB - VbeSat) * Re) / det;
             IB = ((Rc + Re) * (VBB - VbeSat) - Re * (Vcc - VceSat)) / det;
             IE = IC + IB;
           }
         }
+        return { RB, VBB, IB, IC, IE, VCE, VBE, zone, zoneCls, icSatMax: (Vcc - VceSat) / (Rc + Re) };
+      }
+
+      function updateBJT() {
+        const Vcc = Math.max(1, Number($('bjtVcc').value) || 12);
+        const hFE = Math.max(5, Number($('bjtHfe').value) || 100);
+        const R1 = Math.max(10, Number($('bjtR1').value) || 10000);
+        const R2 = Math.max(10, Number($('bjtR2').value) || 2200);
+        const Rc = Math.max(1, Number($('bjtRc').value) || 1000);
+        const Re = Math.max(0, Number($('bjtRe').value) || 0);
+
+        const { RB, VBB, IB, IC, IE, VCE, zone, zoneCls, icSatMax } = solveDividerBJT(Vcc, hFE, R1, R2, Rc, Re);
 
         const badge = $('bjtZoneBadge');
         badge.className = `badge ${zoneCls}`;
@@ -2427,6 +2431,14 @@
             <div class="s-val">${val}</div>
           </div>
         `).join('');
+
+        const qReal = solveDividerBJT(Vcc, hFE, round ? R1C : R1, round ? R2C : R2, round ? RcC : Rc, round ? ReC : Re);
+        $('desVerify').innerHTML = [
+          kpiHtml('Stato punto Q', qReal.zone.split(' ')[0] + ' ' + (qReal.zone.split(' ')[1] || ''), qReal.zoneCls),
+          kpiHtml('I_C effettiva', formatEng(qReal.IC, 'A'), 'blue'),
+          kpiHtml('V_CE effettiva', `${fmt(qReal.VCE, 2)} V`, qReal.zoneCls),
+          kpiHtml('V_E effettiva', `${fmt(qReal.IE * (round ? ReC : Re), 2)} V`)
+        ].join('');
       }
       ['desVcc', 'desIc', 'desHfe', 'desRatio', 'desRound'].forEach(id => $(id).addEventListener('input', updateDesign));
 
