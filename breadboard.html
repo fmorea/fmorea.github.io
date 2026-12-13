@@ -539,7 +539,7 @@
       <div class="lesson-nav">
         <button id="prevLesson" type="button" aria-label="Esperienza precedente" title="Esperienza precedente">←</button>
         <button id="nextLesson" type="button" aria-label="Esperienza successiva" title="Esperienza successiva">→</button>
-        <button class="primary" id="loadLessonCircuit" type="button">Carica circuito guida</button>
+        <button class="primary" id="loadLessonCircuit" type="button">Ripristina circuito guida</button>
         <a class="btn-link" href="#lessonGuide">Guida &amp; Schema ↓</a>
       </div>
     </div>
@@ -1995,7 +1995,7 @@
       $('lessonSelect').add(new Option(String(index + 1).padStart(2, '0') + ' · ' + lesson.name, String(index)));
     });
 
-    function selectLesson(index, updateHash = true) {
+    function selectLesson(index, { updateHash = true, loadCircuit = true } = {}) {
       currentLesson = Math.max(0, Math.min(lessons.length - 1, index));
       const lesson = lessons[currentLesson];
       $('lessonSelect').value = String(currentLesson);
@@ -2014,6 +2014,7 @@
       $('prevLesson').disabled = currentLesson === 0;
       $('nextLesson').disabled = currentLesson === lessons.length - 1;
       if (updateHash) history.replaceState(null, '', location.pathname + location.search + '#guida-' + (currentLesson + 1));
+      if (loadCircuit) loadPreset(lesson.preset);
     }
 
     function loadPreset(key) {
@@ -2034,7 +2035,6 @@
 
     function loadLessonCircuit() {
       const lesson = lessons[currentLesson];
-      if ((parts.length || leads.some(Boolean)) && !window.confirm('Caricare questo circuito guida? Il montaggio attuale verrà sostituito.')) return;
       loadPreset(lesson.preset);
     }
 
@@ -2047,6 +2047,8 @@
       const key = e.target.value;
       if (!key) return;
       loadPreset(key);
+      const matchIdx = lessons.findIndex(l => l.preset === key);
+      if (matchIdx >= 0) selectLesson(matchIdx, { updateHash: true, loadCircuit: false });
       e.target.value = '';
     };
 
@@ -2257,8 +2259,7 @@
       initialLesson = Number(guideMatch[1]) - 1;
     }
     currentLesson = 0;
-    selectLesson(initialLesson, false);
-    if (!importedCircuit && !importedResistor) loadPreset(lessons[currentLesson].preset);
+    selectLesson(initialLesson, { updateHash: false, loadCircuit: !importedCircuit && !importedResistor });
     refresh();
   </script>
 </body>
