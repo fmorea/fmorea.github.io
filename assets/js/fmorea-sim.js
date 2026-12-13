@@ -449,6 +449,13 @@
             const bandColor = band === 10 ? '#d5a928' : band === 11 ? '#bfc8d2' : scene.palette[band];
             lathe(bandStart, bandEnd, [[0, 7.65], [1, 7.65]], bandColor, 14);
           });
+        } else if (part.t === 'diode') {
+          const start = [center[0] - axis[0] * half, center[1] - axis[1] * half, height];
+          const end = [center[0] + axis[0] * half, center[1] + axis[1] * half, height];
+          lathe(start, end, [[0, 4.2], [.1, 6.4], [.9, 6.4], [1, 4.2]], '#ea580c', 16);
+          const bandStart = vec3.add(start, vec3.scale(vec3.subtract(end, start), .70));
+          const bandEnd = vec3.add(start, vec3.scale(vec3.subtract(end, start), .88));
+          lathe(bandStart, bandEnd, [[0, 6.6], [1, 6.6]], '#0f172a', 16);
         } else if (part.t === 'led') {
           const current = Math.max(0, scene.currents?.get(part.id) || 0);
           const led = scene.ledColors[part.color] || scene.ledColors.red;

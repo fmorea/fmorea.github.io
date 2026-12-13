@@ -496,6 +496,7 @@
       <a href="index.html">← Piattaforma</a>
       <a href="resistenze.html">Resistenze</a>
       <a href="breadboard.html" aria-current="page">Breadboard</a>
+      <a href="elettronica.html">Elettronica AC &amp; Lab</a>
       <a href="arduino.html">Arduino Uno</a>
       <a href="fibra.html">Fibra ottica</a>
       <a href="programmazione.html">Laboratorio C</a>
@@ -521,6 +522,11 @@
           <option value="divider">Partitore di tensione (4,5 V)</option>
           <option value="npn">Interruttore a transistor NPN</option>
           <option value="xor">Porta logica XOR (5 transistor)</option>
+          <option value="millman">Rete di Millman (3 rami in parallelo)</option>
+          <option value="diode_iv">LAB 6 · Diodo 1N4148 e retta di carico</option>
+          <option value="graetz_dc">LAB 7 · Ponte a 4 diodi in DC (Graetz)</option>
+          <option value="bjt_lab8">LAB 8 · BJT a partitore (12 V · 1,93 mA)</option>
+          <option value="bjt_lab9">LAB 9 · Progetto BJT 2N2222A (20 mA)</option>
         </select>
       </div>
     </header>
@@ -679,7 +685,7 @@
     </section>
 
     <p class="error" id="error" role="status"></p>
-    <small>Simulazione in continua con modelli semplificati per LED e transistor NPN (BC547/2N2222). I rail inferiori sono indipendenti dai superiori. CV = tensione costante.</small>
+    <small>Simulazione in continua con modelli semplificati per diodo al silicio (1N4148), LED e transistor NPN (BC547/2N2222A). I rail inferiori sono indipendenti dai superiori. CV = tensione costante.</small>
   </main>
 
   <script src="assets/js/fmorea-sim.js"></script>
@@ -769,13 +775,72 @@
           {"id":"LED_Y","t":"led","p":["e30","e29"],"on":false},
           {"id":"R_LY","t":"resistor","p":["TV30","a30"],"bands":[3,3,1,10],"on":false}
         ]
+      },
+      millman: {
+        supply: 9,
+        leads: ['TV1', 'TG1'],
+        parts: [
+          { id: 'R1', t: 'resistor', p: ['TV4', 'a8'], bands: [1, 0, 2, 10], on: false },
+          { id: 'R2', t: 'resistor', p: ['TV12', 'b8'], bands: [2, 2, 2, 10], on: false },
+          { id: 'R3', t: 'resistor', p: ['e8', 'e16'], bands: [4, 7, 2, 10], on: false },
+          { id: 'W1', t: 'wire', p: ['a16', 'TG16'], color: 'black', on: false }
+        ]
+      },
+      diode_iv: {
+        supply: 5,
+        leads: ['TV1', 'TG1'],
+        parts: [
+          { id: 'R1', t: 'resistor', p: ['TV5', 'a5'], bands: [3, 3, 1, 10], on: false },
+          { id: 'D1', t: 'diode', p: ['e5', 'e9'], on: false },
+          { id: 'W1', t: 'wire', p: ['a9', 'TG9'], color: 'black', on: false }
+        ]
+      },
+      graetz_dc: {
+        supply: 9,
+        leads: ['TV1', 'TG1'],
+        parts: [
+          { id: 'W_A', t: 'wire', p: ['TV2', 'a6'], color: 'red', on: false },
+          { id: 'W_B', t: 'wire', p: ['TG2', 'a18'], color: 'black', on: false },
+          { id: 'D1', t: 'diode', p: ['e6', 'f12'], on: false },
+          { id: 'D2', t: 'diode', p: ['e18', 'g12'], on: false },
+          { id: 'D3', t: 'diode', p: ['b24', 'b6'], on: false },
+          { id: 'D4', t: 'diode', p: ['c24', 'c18'], on: false },
+          { id: 'RL', t: 'resistor', p: ['j12', 'e24'], bands: [1, 0, 2, 10], on: false }
+        ]
+      },
+      bjt_lab8: {
+        supply: 12,
+        leads: ['TV1', 'TG1'],
+        parts: [
+          { id: 'Q1', t: 'transistor', p: ['d8', 'd9', 'd10'], on: false },
+          { id: 'R1', t: 'resistor', p: ['TV5', 'a9'], bands: [3, 3, 3, 10], on: false },
+          { id: 'R2', t: 'resistor', p: ['e9', 'e14'], bands: [6, 8, 2, 10], on: false },
+          { id: 'W_B', t: 'wire', p: ['a14', 'TG14'], color: 'black', on: false },
+          { id: 'RC', t: 'resistor', p: ['TV10', 'a10'], bands: [2, 7, 2, 10], on: false },
+          { id: 'RE', t: 'resistor', p: ['e8', 'e5'], bands: [6, 8, 1, 10], on: false },
+          { id: 'W_E', t: 'wire', p: ['a5', 'TG5'], color: 'black', on: false }
+        ]
+      },
+      bjt_lab9: {
+        supply: 12,
+        leads: ['TV1', 'TG1'],
+        parts: [
+          { id: 'Q1', t: 'transistor', p: ['d8', 'd9', 'd10'], on: false },
+          { id: 'R1', t: 'resistor', p: ['TV5', 'a9'], bands: [2, 7, 2, 10], on: false },
+          { id: 'R2', t: 'resistor', p: ['e9', 'e14'], bands: [5, 6, 1, 10], on: false },
+          { id: 'W_B', t: 'wire', p: ['a14', 'TG14'], color: 'black', on: false },
+          { id: 'RC', t: 'resistor', p: ['TV10', 'a10'], bands: [2, 4, 1, 10], on: false },
+          { id: 'RE', t: 'resistor', p: ['e8', 'e5'], bands: [6, 2, 0, 10], on: false },
+          { id: 'W_E', t: 'wire', p: ['a5', 'TG5'], color: 'black', on: false }
+        ]
       }
     };
 
     const lessons = [
       {
+        slug: 'led',
         name: 'LED in serie: il primo circuito',
-        level: 'Fondamenti · 1/6',
+        level: 'Fondamenti · 1/11',
         concept: 'La breadboard collega tra loro alcuni fori: nelle righe a–e ogni gruppo di cinque fori della stessa colonna è comune. La corrente del LED deve attraversare una resistenza in serie.',
         steps: [
           'Carica il circuito guida: alimentazione a 9 V, resistenza da 330 Ω e LED rosso.',
@@ -787,8 +852,9 @@
         preset: 'led'
       },
       {
+        slug: 'arduino_led',
         name: 'LED, polarità e alimentazione a 5 V',
-        level: 'Fondamenti · 2/6',
+        level: 'Fondamenti · 2/11',
         concept: 'Il LED è polarizzato: l’anodo va verso il potenziale positivo e il catodo verso quello più basso. Una resistenza in serie protegge il componente e imposta la corrente.',
         steps: [
           'Carica il circuito guida alimentato a 5 V con resistenza da 330 Ω.',
@@ -800,8 +866,9 @@
         preset: 'arduino_led'
       },
       {
+        slug: 'divider',
         name: 'Partitore di tensione',
-        level: 'Circuiti · 3/6',
+        level: 'Circuiti · 3/11',
         concept: 'Due resistenze in serie ripartiscono la tensione. Con due resistori uguali da 10 kΩ, il nodo centrale si trova circa a metà dell’alimentazione, se il carico collegato è trascurabile.',
         steps: [
           'Carica il partitore con alimentazione a 9 V e due resistenze da 10 kΩ.',
@@ -813,8 +880,9 @@
         preset: 'divider'
       },
       {
+        slug: 'arduino_btn',
         name: 'Pulsante e resistenza pull-down',
-        level: 'Circuiti · 4/6',
+        level: 'Circuiti · 4/11',
         concept: 'Un ingresso lasciato scollegato può assumere uno stato indefinito. La pull-down da 10 kΩ mantiene il nodo a 0 V quando il pulsante è aperto; premendolo, il nodo raggiunge i 5 V.',
         steps: [
           'Carica il circuito a 5 V: pulsante, pull-down da 10 kΩ e ramo LED di osservazione.',
@@ -826,8 +894,9 @@
         preset: 'arduino_btn'
       },
       {
+        slug: 'npn',
         name: 'Pilotare un LED con un transistor NPN',
-        level: 'Transistor · 5/6',
+        level: 'Transistor · 5/11',
         concept: 'Un NPN può funzionare da interruttore: una piccola corrente di base controlla la corrente tra collettore ed emettitore. La resistenza in serie continua a limitare la corrente del LED.',
         steps: [
           'Carica il circuito NPN: alimentazione, interruttore di comando, resistori e LED.',
@@ -839,8 +908,9 @@
         preset: 'npn'
       },
       {
+        slug: 'xor',
         name: 'Logica XOR con transistor',
-        level: 'Approfondimento · 6/6',
+        level: 'Approfondimento · 6/11',
         concept: 'Una porta XOR dà uscita HIGH quando i due ingressi hanno valori diversi. In questo montaggio i pulsanti rappresentano gli ingressi e il LED rappresenta l’uscita.',
         steps: [
           'Carica il circuito XOR completo a transistor.',
@@ -850,12 +920,82 @@
         question: 'In quali combinazioni si accende l’uscita XOR?',
         answer: 'L’uscita è HIGH solo per 01 e 10, cioè quando uno solo dei due ingressi è HIGH.',
         preset: 'xor'
+      },
+      {
+        slug: 'millman',
+        name: 'Teorema di Millman (3 rami in parallelo)',
+        level: 'Teoremi · 7/11',
+        concept: 'Con più rami generatori-resistenze collegati allo stesso nodo A (colonna 8), la tensione V_A si ricava con la somma delle correnti di cortocircuito divisa per la somma delle conduttanze: V_A = Σ(E_i / R_i) / Σ(1 / R_i).',
+        steps: [
+          'Carica la rete a 9 V con R1 = 1 kΩ (verso +9 V), R2 = 2,2 kΩ (verso +9 V) e R3 = 4,7 kΩ (verso 0 V).',
+          'Misura con il voltmetro la tensione fra il nodo comune (colonna 8) e massa (TG).',
+          'Verifica il valore teorico: (9/1000 + 9/2200 + 0) / (1/1000 + 1/2200 + 1/4700) ≈ 7,85 V.'
+        ],
+        question: 'Che cosa succede al nodo comune se colleghi un quarto resistore verso 0 V?',
+        answer: 'Aumenta il denominatore Σ(1/R_i) mentre il numeratore resta invariato, quindi la tensione V_A diminuisce.',
+        preset: 'millman'
+      },
+      {
+        slug: 'diodo1n4148',
+        name: 'LAB 6 · Diodo 1N4148 e retta di carico',
+        level: 'Semiconduttori · 8/11',
+        concept: 'Il diodo al silicio 1N4148 entra in conduzione intorno a Vγ ≈ 0,65–0,75 V. Variando la tensione di alimentazione E si ricava sperimentalmente la caratteristica I_D(V_D) lungo la retta di carico E = V_D + R·I_D.',
+        steps: [
+          'Carica il circuito con alimentatore a 5 V, resistenza R1 = 330 Ω e diodo 1N4148 (fascia nera sul catodo verso massa).',
+          'Varia la tensione dell’alimentatore tra 0,5 V e 9,5 V e annota V_D (voltmetro ai capi del diodo) e I_D (letta sul display alimentatore o cliccando D1).',
+          'Confronta i tuoi punti con le 28 misure sperimentali e la retta di carico nella pagina Elettronica AC & Lab (#diodi).'
+        ],
+        question: 'Perché oltre 1,5 V la tensione V_D cresce pochissimo mentre la corrente I_D sale quasi linearmente?',
+        answer: 'Per via della legge esponenziale del diodo: piccoli aumenti di V_D bastano a raddoppiare I_D, quindi quasi tutta la tensione extra di E cade sulla resistenza serie R.',
+        preset: 'diode_iv'
+      },
+      {
+        slug: 'raddrizzatore',
+        name: 'LAB 7 · Ponte di Graetz (4 diodi) in DC',
+        level: 'Semiconduttori · 9/11',
+        concept: 'Il ponte a 4 diodi indirizza sempre la corrente nello stesso verso sul carico R_L, anche scambiando la polarità in ingresso. Ad ogni istante conducono due diodi in serie, con una caduta totale di circa 2·Vγ ≈ 1,4–1,5 V.',
+        steps: [
+          'Carica il ponte di Graetz (D1–D4) con ingresso 9 V su colonne 6 e 18 e carico R_L = 1 kΩ fra j12 (+) ed e24 (−).',
+          'Usa il voltmetro con puntale rosso su j12 e nero su e24: leggi circa +7,5 V e controlla nello schema quali due diodi conducono.',
+          'Prova a invertire Va Rosso e Vb Nero fra TV2 e TG2: sul carico R_L la polarità (j12 positiva rispetto a e24) non cambia!'
+        ],
+        question: 'Qual è la caduta di tensione complessiva sui diodi rispetto al raddrizzatore a presa centrale?',
+        answer: 'Nel ponte di Graetz la corrente attraversa sempre due diodi in serie (caduta ~2·Vγ ≈ 1,4 V), contro un solo diodo (~0,7 V) nella presa centrale.',
+        preset: 'graetz_dc'
+      },
+      {
+        slug: 'bjt_lab8',
+        name: 'LAB 8 · Polarizzazione BJT a partitore (12 V)',
+        level: 'Transistor · 10/11',
+        concept: 'Il partitore R1–R2 fissa V_BB alla base mentre la resistenza di emettitore R_E stabilizza il punto di lavoro Q rispetto alle variazioni di h_FE e temperatura (reazione negativa di emettitore).',
+        steps: [
+          'Carica il circuito reale del LAB 8: V_CC = 12 V, R1 = 33 kΩ, R2 = 6,8 kΩ, R_C = 2,7 kΩ, R_E = 680 Ω.',
+          'Misura con il voltmetro V_B (colonna 9), V_E (colonna 8) e V_CE (tra collettore c10 ed emettitore c8).',
+          'Verifica che il transistor lavora in zona attiva (V_CE ≈ 5,5–5,7 V, lontano sia da 0,2 V di saturazione sia da 12 V di interdizione) e confronta con le misure del quaderno.'
+        ],
+        question: 'Come capisci dalle tensioni che il BJT è in zona attiva e non in saturazione?',
+        answer: 'V_BE vale circa 0,65–0,7 V (giunzione base-emettitore accesa) e V_CE è ben superiore a 0,2 V (circa metà di V_CC).',
+        preset: 'bjt_lab8'
+      },
+      {
+        slug: 'bjt_lab9',
+        name: 'LAB 9 · Progetto BJT 2N2222A (20 mA)',
+        level: 'Transistor · 11/11',
+        concept: 'Applicazione pratica del progetto in 10 passi (p. 80): fissati V_CC = 12 V, I_C = 20 mA e V_E = 1,2 V, si ricavano resistenze normalizzate E24 (R_E = 62 Ω, R_C = 240 Ω, R1 = 2,7 kΩ, R2 = 560 Ω).',
+        steps: [
+          'Carica il progetto LAB 9 alimentato a 12 V e seleziona RC = 240 Ω o RE = 62 Ω per leggere la corrente di collettore (~20 mA).',
+          'Controlla con il voltmetro che V_E ≈ 1,2 V (circa il 10% di V_CC) e V_CE ≈ 5,8 V.',
+          'Prova ad aprire il simulatore BJT nella pagina Elettronica AC & Lab (#bjt) per ricalcolare i valori con un altro h_FE o un’altra I_C.'
+        ],
+        question: 'Perché sul banco reale del LAB 9 si è misurata I_C = 24,5 mA invece di esattamente 20 mA?',
+        answer: 'L’arrotondamento delle resistenze calcolate ai valori commerciali E12/E24 e l’h_FE reale del singolo esemplare di 2N2222A spostano leggermente il punto di lavoro Q.',
+        preset: 'bjt_lab9'
       }
     ];
 
     const $ = id => document.getElementById(id);
     let currentLesson = 0;
-    const names = { wire:'Cavo', resistor:'Resistenza', button:'Interruttore', led:'LED', transistor:'NPN' };
+    const names = { wire:'Cavo', resistor:'Resistenza', diode:'Diodo 1N4148', button:'Interruttore', led:'LED', transistor:'NPN' };
     const rows = ['TV','TG',...'abcdefghij','BV','BG'];
     const ys = [30,55,96,119,142,165,188,238,261,284,307,330,365,390];
     const holes = rows.flatMap(r => Array.from({length:30}, (_, i) => r + (i + 1)));
@@ -908,6 +1048,7 @@
       const components = parts.flatMap(p => {
         const [u, w, c] = p.p.map(h => root(node(h)));
         if (p.t === 'resistor') return [{ type: 'resistor', id: p.id, from: u, to: w, resistance: resistance(p.bands) }];
+        if (p.t === 'diode') return [{ type: 'diode', id: p.id, from: u, to: w, saturationCurrent: 2.5e-9, thermalVoltage: .051 }];
         if (p.t === 'led') return [{ type: 'diode', id: p.id, from: u, to: w, saturationCurrent: 1e-17, thermalVoltage: .055 }];
         if (p.t === 'transistor') return [{ type: 'npn', emitter: u, base: w, collector: c }];
         return [];
@@ -939,6 +1080,7 @@
       resistor: ['Primo terminale', 'Secondo terminale'],
       button: ['Contatto 1', 'Contatto 2'],
       led: ['Anodo (+)', 'Catodo (−)'],
+      diode: ['Anodo (+)', 'Catodo (−)'],
       transistor: ['Emettitore', 'Base', 'Collettore']
     };
 
@@ -1082,6 +1224,18 @@
                stripes +
                '<path d="' + resBody + '" fill="none" stroke="#9a7441" stroke-width="0.9"/>' +
                '</g>';
+      }
+
+      if (p.t === 'diode') {
+        const cur = voltages ? (currents.get(p.id) || 0) : 0;
+        const cond = cur > 0.0001;
+        art += '<g transform="translate(' + x + ' ' + y + ') rotate(' + ang + ')" filter="url(#bbShadow)">' +
+               '<rect x="-15" y="-6.2" width="30" height="12.4" rx="3.2" fill="' + (cond ? '#f97316' : '#c2410c') + '" stroke="#431407" stroke-width="1.1"/>' +
+               '<rect x="7" y="-6.2" width="5" height="12.4" fill="#0f172a"/>' +
+               '<rect x="-12" y="-4.2" width="17" height="2.4" rx="1" fill="rgba(255,255,255,0.45)"/>' +
+               '</g>' +
+               label(a[0] - 8, a[1] - 5, 'A', 9.5, '#dc2626') +
+               label(b[0] + 8, b[1] - 5, 'K', 9.5, '#0f172a');
       }
 
       if (p.t === 'led') {
@@ -1279,6 +1433,7 @@
           line3d([[q[0],q[1],1],[q[0],q[1],8],[end[0],end[1],16]], '#475569', 3.2 * scale, '#e2e8f0');
         }
         if (p.t === 'resistor') tube(center, axis, bodyLength, 5.2, 17, 'resistor', p.bands);
+        if (p.t === 'diode') tube(center, axis, bodyLength, 4.5, 17, 'resistor', [3, 3, 0, 0]);
         if (p.t === 'led') {
           const color = ledColors[p.color] || ledColors.red, on = voltages && (currents.get(p.id) || 0) > .0001;
           disc(center[0], center[1], 5, 8.5, '#991b1b', '#475569');
@@ -1437,6 +1592,7 @@
         if (isSource) mark = '<circle r="19"/>' + path('M -13 0 h8 M -9 -4 v8 M 6 0 h8') + path('M -25 0 h6 M 19 0 h6');
         else if (p.t === 'resistor') mark = path('M -25 0 h6 M 19 0 h6') + '<rect x="-19" y="-7" width="38" height="14"/>';
         else if (p.t === 'button') mark = path('M -25 0 h10 M 15 0 h10 M -14 -1 L 14 ' + (p.on ? 0 : -12)) + '<circle cx="-15" r="2.7"/><circle cx="15" r="2.7"/>';
+        else if (p.t === 'diode') mark = path('M -25 0 h17 M -8 -9 L 8 0 L -8 9 Z M 8 -10 v20 M 8 0 h17');
         else mark = path('M -25 0 h17 M -8 -9 L 8 0 L -8 9 Z M 8 -10 v20 M 8 0 h17') + arrow(1, -12, 10, -21) + arrow(9, -12, 18, -21);
         const caption = isSource ? 'Alimentatore · ' + fmt(actualV) + ' V' : p.id + (p.t === 'resistor' ? ' · ' + fmt(resistance(p.bands)) + ' Ω' : '');
         symbols += '<g ' + (isSource ? '' : 'data-part="' + p.id + '"') + '>' + text(mid, y - 27, caption) + '<g transform="translate(' + mid + ' ' + y + ') scale(' + sign + ' 1)">' + mark + '</g></g>';
@@ -1672,7 +1828,7 @@
       draft.push(h);
       if (draft.length === terminals[tool].length) {
         checkpoint();
-        const prefix = { wire:'W', led:'LED', button:'S', transistor:'Q', resistor:'R' }[tool];
+        const prefix = { wire:'W', led:'LED', diode:'D', button:'S', transistor:'Q', resistor:'R' }[tool];
         let i = 1;
         while (parts.some(p => p.id === prefix + i)) i++;
         active = prefix + i;
@@ -1820,6 +1976,7 @@
       select: 'M5 2v14l4-4 4 6 3-2-4-6h6z',
       wire: 'M2 15h6l8-10h6',
       resistor: 'M1 10h5V6h12v8H6v-4m12 0h5',
+      diode: 'M1 11h7V5l8 6-8 6v-6m8-6v12m0-6h7',
       led: 'M1 11h6V5l9 6-9 6v-6m9-7v14m0-7h7m-8-7 4-3m0 5 4-3',
       button: 'M1 14h5l11-9m1 9h5',
       transistor: 'M2 10h7m0-7v14m0-8 10-6V1M9 12l10 5v2m-5-3 5 1-2-4'
@@ -2090,8 +2247,15 @@
 
     const importedCircuit = loadImportedCircuit();
     const importedResistor = importedCircuit ? false : loadImportedResistor();
+    const lessonParam = new URLSearchParams(location.search).get('lesson');
     const guideMatch = location.hash.match(/^#guida-(\d+)$/);
-    const initialLesson = guideMatch ? Number(guideMatch[1]) - 1 : 0;
+    let initialLesson = 0;
+    if (lessonParam) {
+      const idxBySlug = lessons.findIndex(l => l.slug === lessonParam || String(lessons.indexOf(l) + 1) === lessonParam);
+      if (idxBySlug >= 0) initialLesson = idxBySlug;
+    } else if (guideMatch) {
+      initialLesson = Number(guideMatch[1]) - 1;
+    }
     currentLesson = 0;
     selectLesson(initialLesson, false);
     if (!importedCircuit && !importedResistor) loadPreset(lessons[currentLesson].preset);

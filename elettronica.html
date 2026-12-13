@@ -1,0 +1,2569 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FMOREA · Laboratorio interattivo AC, Diodi, BJT e Trasformatore</title>
+  <meta name="description" content="Simulatori interattivi con formule, fasori, oscilloscopio virtuale RC/RLC, curva 1N4148, raddrizzatori, progetto BJT a partitore e trasformatore con i dati reali di laboratorio.">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    :root {
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --rule: #cbd5e1;
+      --soft: #f8fafc;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    body {
+      margin: 0;
+      padding: clamp(6px, 1.2vw, 16px);
+      background: #b00000;
+      color: var(--ink);
+      font: 15px/1.5 Averta, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    .mast {
+      background: #8e0000;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto 12px;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mast-brand {
+      color: #fff;
+      text-decoration: none;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+      line-height: 1.1;
+    }
+    .mast-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .mast-nav a {
+      color: rgba(255, 255, 255, .92);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      background: rgba(255, 255, 255, .08);
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .mast-nav a:hover {
+      background: rgba(255, 255, 255, .18);
+      border-color: rgba(255, 255, 255, .5);
+    }
+    .mast-nav a[aria-current="page"] {
+      background: #fff;
+      color: #8e0000;
+      border-color: #fff;
+    }
+    main {
+      width: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, .14);
+      padding: clamp(14px, 2vw, 26px);
+    }
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+    .page-head h1 {
+      margin: 0;
+      font-size: clamp(22px, 2.5vw, 31px);
+      font-weight: 900;
+      letter-spacing: -.025em;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 820px;
+    }
+    .head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .cta-bb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid var(--blue);
+    }
+    .cta-bb:hover { background: #1e40af; }
+
+    /* Module tabs */
+    .mod-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 6px;
+      background: var(--soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    .mod-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .mod-tab:hover { background: #e2e8f0; }
+    .mod-tab[aria-selected="true"] {
+      background: #fff;
+      color: var(--blue);
+      border-color: var(--blue-border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, .06);
+    }
+    .tab-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .mod-tab[aria-selected="true"] .tab-tag {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Subtabs & presets */
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sub-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sub-pill {
+      border: 1px solid var(--rule);
+      background: #fff;
+      color: var(--ink-2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sub-pill:hover { background: var(--soft); }
+    .sub-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .preset-btn, .mini-btn {
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn:hover, .mini-btn:hover { background: #dbeafe; }
+
+    /* Layout grid */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 14px; min-width: 0; }
+    .panel {
+      background: var(--soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .panel.white { background: #fff; border-color: var(--rule); }
+    .panel.blue { background: var(--blue-soft); border-color: var(--blue-border); }
+    .panel.amber { background: var(--amber-soft); border-color: #fde68a; }
+    .panel.green { background: var(--emerald-soft); border-color: #a7f3d0; }
+    .panel.rose { background: var(--rose-soft); border-color: #fecdd3; }
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel h3 {
+      margin: 12px 0 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-2);
+    }
+    .panel p { margin: 5px 0; font-size: 13px; color: var(--ink-2); }
+
+    /* Controls */
+    .ctrl-list { display: grid; gap: 10px; }
+    .ctrl-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 10px;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .ctrl-row input[type="range"] {
+      grid-column: 1 / -1;
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .ctrl-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      background: #fff;
+      border: 1px solid #dbeafe;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .field {
+      display: grid;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: 600 13px var(--mono);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-row input { width: 16px; height: 16px; accent-color: var(--blue); }
+
+    /* Formulas & KPI */
+    .formula-box {
+      margin: 8px 0;
+      padding: 9px 11px;
+      background: #fff;
+      border: 1px solid var(--blue-border);
+      border-radius: 9px;
+      color: #1e3a8a;
+      font: 700 13px/1.55 var(--mono);
+      overflow-x: auto;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 8px;
+    }
+    .kpi {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .kpi .k-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .kpi .k-val {
+      margin-top: 2px;
+      font: 800 15.5px/1.2 var(--mono);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi.blue .k-val { color: var(--blue); }
+    .kpi.green .k-val { color: var(--emerald); }
+    .kpi.amber .k-val { color: var(--amber); }
+    .kpi.rose .k-val { color: var(--rose); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .badge.blue { background: #dbeafe; color: #1e40af; }
+    .badge.green { background: #d1fae5; color: #065f46; }
+    .badge.amber { background: #fef3c7; color: #92400e; }
+    .badge.rose { background: #ffe4e6; color: #9f1239; }
+
+    /* Charts */
+    .chart-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .chart-wrap {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .chart-wrap.scope {
+      background: #0b1220;
+      border-color: #1e293b;
+      color: #e2e8f0;
+    }
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .lg-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    svg.plot {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+    }
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.data th, table.data td {
+      padding: 6px 9px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.data th {
+      background: var(--soft);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-2);
+    }
+    table.data td.mono { font-family: var(--mono); font-weight: 600; }
+    table.data tr.hl { background: #eff6ff; font-weight: 700; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .step-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .step-card .s-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+    .step-card .s-val {
+      font-family: var(--mono);
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 980px) {
+      .lab-grid { grid-template-columns: 1fr; }
+      .chart-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <a class="mast-brand" href="index.html">FMOREA</a>
+    <nav class="mast-nav" aria-label="Navigazione piattaforma">
+      <a href="index.html">← Piattaforma</a>
+      <a href="resistenze.html">Resistenze</a>
+      <a href="breadboard.html">Breadboard</a>
+      <a href="elettronica.html" aria-current="page">Elettronica AC &amp; Lab</a>
+      <a href="arduino.html">Arduino Uno</a>
+      <a href="fibra.html">Fibra ottica</a>
+      <a href="programmazione.html">Laboratorio C</a>
+    </nav>
+  </header>
+
+  <main>
+    <header class="page-head">
+      <div>
+        <h1>Laboratorio interattivo · Elettronica AC, Semiconduttori &amp; BJT</h1>
+        <p class="subtitle">Formule, simulatori grafici SVG in tempo reale e confronto diretto con i dati sperimentali di laboratorio (sinusoidi, fasori, rifasamento, filtro RC, risonanza RLC, diodo 1N4148, raddrizzatori, BJT a partitore e trasformatore).</p>
+      </div>
+      <div class="head-actions">
+        <a class="cta-bb" href="breadboard.html?lesson=diodo1n4148">Monta su Breadboard DC ↗</a>
+      </div>
+    </header>
+
+    <div class="mod-tabs" role="tablist" aria-label="Moduli di simulazione">
+      <button class="mod-tab" role="tab" id="tab-sinusoidi" aria-selected="true" aria-controls="panel-sinusoidi" data-tab="sinusoidi">
+        1 · Sinusoidi, Fasori &amp; Rifasamento <span class="tab-tag">Mod. 1–4</span>
+      </button>
+      <button class="mod-tab" role="tab" id="tab-oscilloscopio" aria-selected="false" aria-controls="panel-oscilloscopio" data-tab="oscilloscopio">
+        2 · Oscilloscopio RC &amp; RLC <span class="tab-tag">LAB 1–3</span>
+      </button>
+      <button class="mod-tab" role="tab" id="tab-diodi" aria-selected="false" aria-controls="panel-diodi" data-tab="diodi">
+        3 · Diodi, Raddrizzatori &amp; Zener <span class="tab-tag">LAB 6–7</span>
+      </button>
+      <button class="mod-tab" role="tab" id="tab-bjt" aria-selected="false" aria-controls="panel-bjt" data-tab="bjt">
+        4 · Transistor BJT NPN <span class="tab-tag">LAB 8–9</span>
+      </button>
+      <button class="mod-tab" role="tab" id="tab-trasformatore" aria-selected="false" aria-controls="panel-trasformatore" data-tab="trasformatore">
+        5 · Trasformatore &amp; Prove <span class="tab-tag">LAB 4–5</span>
+      </button>
+    </div>
+
+    <!-- =====================================================================
+         TAB 1: SINUSOIDI, FASORI & RIFASAMENTO
+         ===================================================================== -->
+    <section id="panel-sinusoidi" class="tab-panel" role="tabpanel" aria-labelledby="tab-sinusoidi">
+      <div class="sub-bar">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" data-sub="sin-rlc">Sinusoidi, Fasori &amp; RLC</button>
+          <button type="button" class="sub-pill" data-sub="sin-boucherot">Boucherot &amp; Rifasamento</button>
+        </div>
+        <div class="preset-row" id="sinPresets">
+          <button type="button" class="preset-btn" data-preset="rete230">Rete 230 V · 50 Hz (p. 2)</button>
+          <button type="button" class="preset-btn" data-preset="rlc1000">Esercizio ω=1000 rad/s (p. 14)</button>
+          <button type="button" class="preset-btn" data-preset="induttivo">Carico RL induttivo</button>
+          <button type="button" class="preset-btn" data-preset="capacitivo">Carico RC capacitivo</button>
+        </div>
+      </div>
+
+      <!-- SUB 1A -->
+      <div id="sub-sin-rlc" class="lab-grid">
+        <div class="stack">
+          <div class="panel">
+            <h2>Parametri circuito RLC serie</h2>
+            <div class="ctrl-list">
+              <label class="ctrl-row">
+                <span>Tensione efficace V<sub>eff</sub></span>
+                <span class="ctrl-val" id="acVeffOut">230 V</span>
+                <input id="acVeff" type="range" min="5" max="400" step="1" value="230">
+              </label>
+              <label class="ctrl-row">
+                <span>Frequenza f [Hz]</span>
+                <span class="ctrl-val" id="acFreqOut">50 Hz</span>
+                <input id="acFreq" type="range" min="10" max="1000" step="0.5" value="50">
+              </label>
+              <label class="ctrl-row">
+                <span>Resistenza R [Ω]</span>
+                <span class="ctrl-val" id="acROut">66,7 Ω</span>
+                <input id="acR" type="range" min="5" max="500" step="0.1" value="66.7">
+              </label>
+              <label class="ctrl-row">
+                <span>Induttanza L [mH] (0 = esclusa)</span>
+                <span class="ctrl-val" id="acLOut">80 mH</span>
+                <input id="acL" type="range" min="0" max="400" step="1" value="80">
+              </label>
+              <label class="ctrl-row">
+                <span>Capacità C [µF] (0 = cortocircuitata)</span>
+                <span class="ctrl-val" id="acCOut">0 µF</span>
+                <input id="acC" type="range" min="0" max="300" step="0.5" value="0">
+              </label>
+            </div>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span id="acRegimeBadge" class="badge blue">Regime induttivo</span>
+              <span style="font-size:11.5px;color:var(--muted)" id="acFrNote">f<sub>r</sub> = —</span>
+            </div>
+          </div>
+
+          <div class="panel blue">
+            <h2>Formule chiave (Moduli 1–3)</h2>
+            <div class="formula-box">
+              v(t) = V<sub>max</sub> sin(ωt) , &nbsp; V<sub>max</sub> = √2 · V<sub>eff</sub><br>
+              ω = 2πf , &nbsp; T = 1/f , &nbsp; X<sub>L</sub> = ωL , &nbsp; X<sub>C</sub> = 1/(ωC)<br>
+              Z̄ = R + j(X<sub>L</sub> − X<sub>C</sub>) , &nbsp; Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²)<br>
+              φ<sub>Z</sub> = arctg((X<sub>L</sub> − X<sub>C</sub>) / R) , &nbsp; I<sub>eff</sub> = V<sub>eff</sub> / Z
+            </div>
+            <p><strong>Nota fasoriale:</strong> i fasori si possono sommare solo a <em>isofrequenza</em> (stessa ω). Una parte reale negativa (es. −4 + 10j Ω) non rappresenta un'impedenza passiva.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="acKpis"></div>
+
+          <div class="chart-grid-2">
+            <div class="chart-wrap">
+              <div class="chart-head">
+                <span>Forme d’onda nel tempo (2 periodi)</span>
+                <div class="chart-legend">
+                  <span><i class="lg-dot" style="background:#2563eb"></i>v(t)</span>
+                  <span><i class="lg-dot" style="background:#dc2626"></i>i(t) scalata</span>
+                  <span><i class="lg-dot" style="background:#059669"></i>p(t)=v·i</span>
+                </div>
+              </div>
+              <svg id="acWaveSvg" class="plot" viewBox="0 0 560 280" role="img" aria-label="Forme d'onda v(t), i(t) e potenza istantanea p(t)"></svg>
+            </div>
+
+            <div class="chart-wrap">
+              <div class="chart-head">
+                <span>Diagramma fasoriale &amp; Triangolo impedenza</span>
+                <div class="chart-legend">
+                  <span><i class="lg-dot" style="background:#0f172a"></i>R</span>
+                  <span><i class="lg-dot" style="background:#7c3aed"></i>j(X<sub>L</sub>−X<sub>C</sub>)</span>
+                  <span><i class="lg-dot" style="background:#2563eb"></i>Z̄</span>
+                  <span><i class="lg-dot" style="background:#dc2626"></i>Ī (sfasata −φ)</span>
+                </div>
+              </div>
+              <svg id="acPhasorSvg" class="plot" viewBox="0 0 440 280" role="img" aria-label="Diagramma fasoriale V, I e triangolo delle impedenze"></svg>
+            </div>
+          </div>
+
+          <div class="panel white">
+            <h2>Potenze in regime sinusoidale</h2>
+            <div class="kpi-grid" id="acPowerKpis"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 1B: BOUCHEROT & RIFASAMENTO -->
+      <div id="sub-sin-boucherot" class="lab-grid" hidden>
+        <div class="stack">
+          <div class="panel">
+            <h2>Impianto e target rifasamento</h2>
+            <div class="num-grid">
+              <label class="field">V<sub>eff</sub> [V]
+                <input id="rifV" type="number" min="12" max="1000" step="1" value="230">
+              </label>
+              <label class="field">Frequenza f [Hz]
+                <input id="rifF" type="number" min="10" max="400" step="1" value="50">
+              </label>
+            </div>
+            <label class="ctrl-row" style="margin-top:10px">
+              <span>cos φ desiderato (target)</span>
+              <span class="ctrl-val" id="rifTargetOut">0,95</span>
+              <input id="rifTarget" type="range" min="0.80" max="1.00" step="0.01" value="0.95">
+            </label>
+            <div class="preset-row" style="margin-top:10px">
+              <button type="button" class="mini-btn" id="rifPreset1">Officina 230 V (U₁, U₂, U₃)</button>
+              <button type="button" class="mini-btn" id="rifPreset2">Industriale 1000 V (p. 28)</button>
+            </div>
+
+            <h3>Utenze collegate in parallelo</h3>
+            <div class="table-scroll">
+              <table class="data">
+                <thead>
+                  <tr><th>Carico</th><th>P [W]</th><th>cos φ</th><th>Natura</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><b>U₁</b></td>
+                    <td><input id="u1P" type="number" min="0" step="50" value="1200" style="width:76px;padding:3px 5px"></td>
+                    <td><input id="u1Cos" type="number" min="0.2" max="1" step="0.01" value="1.00" style="width:60px;padding:3px 5px"></td>
+                    <td><select id="u1Type" style="padding:3px 4px"><option value="res" selected>Resistivo</option><option value="ind">Induttivo</option><option value="cap">Capacitivo</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><b>U₂</b></td>
+                    <td><input id="u2P" type="number" min="0" step="50" value="2500" style="width:76px;padding:3px 5px"></td>
+                    <td><input id="u2Cos" type="number" min="0.2" max="1" step="0.01" value="0.72" style="width:60px;padding:3px 5px"></td>
+                    <td><select id="u2Type" style="padding:3px 4px"><option value="res">Resistivo</option><option value="ind" selected>Induttivo</option><option value="cap">Capacitivo</option></select></td>
+                  </tr>
+                  <tr>
+                    <td><b>U₃</b></td>
+                    <td><input id="u3P" type="number" min="0" step="50" value="1800" style="width:76px;padding:3px 5px"></td>
+                    <td><input id="u3Cos" type="number" min="0.2" max="1" step="0.01" value="0.80" style="width:60px;padding:3px 5px"></td>
+                    <td><select id="u3Type" style="padding:3px 4px"><option value="res">Resistivo</option><option value="ind" selected>Induttivo</option><option value="cap">Capacitivo</option></select></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel blue">
+            <h2>Teorema di Boucherot &amp; Rifasamento</h2>
+            <div class="formula-box">
+              P<sub>tot</sub> = Σ P<sub>i</sub> , &nbsp; Q<sub>tot</sub> = Σ Q<sub>i</sub> , &nbsp; A<sub>tot</sub> = √(P<sub>tot</sub>² + Q<sub>tot</sub>²)<br>
+              Q<sub>C</sub> = P<sub>tot</sub> · (tg φ<sub>iniz</sub> − tg φ<sub>fin</sub>)<br>
+              C = Q<sub>C</sub> / (ω · V<sub>eff</sub>²)
+            </div>
+            <p>Il condensatore in parallelo assorbe potenza reattiva negativa (−Q<sub>C</sub>), riducendo la corrente di linea senza cambiare la potenza attiva P<sub>tot</sub> utile ai carichi.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="rifKpis"></div>
+          <div class="chart-wrap">
+            <div class="chart-head">
+              <span>Triangolo delle Potenze (prima vs dopo rifasamento)</span>
+              <div class="chart-legend">
+                <span><i class="lg-dot" style="background:#dc2626"></i>Prima (A<sub>tot</sub>)</span>
+                <span><i class="lg-dot" style="background:#059669"></i>Dopo (A<sub>fin</sub>)</span>
+                <span><i class="lg-dot" style="background:#2563eb"></i>Batteria −Q<sub>C</sub></span>
+              </div>
+            </div>
+            <svg id="rifSvg" class="plot" viewBox="0 0 640 310" role="img" aria-label="Triangolo delle potenze prima e dopo il rifasamento"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: OSCILLOSCOPIO VIRTUALE RC & RLC (LAB 1, 2, 3)
+         ===================================================================== -->
+    <section id="panel-oscilloscopio" class="tab-panel" role="tabpanel" aria-labelledby="tab-oscilloscopio" hidden>
+      <div class="sub-bar">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" data-sub="osc-lab3">LAB 3 · Transitorio RC (onda quadra)</button>
+          <button type="button" class="sub-pill" data-sub="osc-lab1">LAB 1 · Filtro RC passa-basso (10 misure)</button>
+          <button type="button" class="sub-pill" data-sub="osc-lab2">LAB 2 · Risonanza RLC serie</button>
+        </div>
+      </div>
+
+      <!-- LAB 3: TRANSITORIO RC -->
+      <div id="sub-osc-lab3" class="lab-grid">
+        <div class="stack">
+          <div class="panel">
+            <h2>Generatore quadro + Rete RC <button type="button" class="mini-btn" id="lab3Reset">Reset LAB 3</button></h2>
+            <div class="ctrl-list">
+              <label class="ctrl-row">
+                <span>Resistenza R [kΩ]</span>
+                <span class="ctrl-val" id="rc3ROut">15 kΩ</span>
+                <input id="rc3R" type="range" min="1" max="100" step="0.5" value="15">
+              </label>
+              <label class="ctrl-row">
+                <span>Capacità C [nF]</span>
+                <span class="ctrl-val" id="rc3COut">10 nF</span>
+                <input id="rc3C" type="range" min="1" max="100" step="0.5" value="10">
+              </label>
+              <label class="ctrl-row">
+                <span>Frequenza onda quadra f [Hz]</span>
+                <span class="ctrl-val" id="rc3FOut">666,7 Hz</span>
+                <input id="rc3F" type="range" min="50" max="4000" step="1" value="667">
+              </label>
+              <label class="ctrl-row">
+                <span>Ampiezza V<sub>pp</sub> [V] (0 → V<sub>pp</sub>)</span>
+                <span class="ctrl-val" id="rc3VOut">5,0 V</span>
+                <input id="rc3V" type="range" min="1" max="12" step="0.5" value="5">
+              </label>
+            </div>
+            <div style="margin-top:10px">
+              <span id="rc3Badge" class="badge green">Carica/scarica completa (T/2 ≥ 5τ)</span>
+            </div>
+          </div>
+
+          <div class="panel blue">
+            <h2>Calcolo LAB 3 (p. 33 del quaderno)</h2>
+            <div class="formula-box">
+              τ = R · C = 15 kΩ · 10 nF = 150 µs = 0,15 ms<br>
+              t<sub>c</sub> = 5τ = 0,75 ms = 7,5 · 10<sup>−4</sup> s<br>
+              T<sub>s</sub> = t<sub>c</sub> → f = 1 / (2 · t<sub>c</sub>) = 666,67 Hz
+            </div>
+            <p>Prova ad aumentare <b>f</b> oltre 1000 Hz: il semiperiodo T/2 scende sotto 5τ e il condensatore non riesce né a caricarsi al 100% né a scaricarsi a 0 V (regime periodico ridotto).</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="rc3Kpis"></div>
+          <div class="chart-wrap scope">
+            <div class="chart-head">
+              <span>Oscilloscopio CH1 / CH2 · Transitorio v<sub>C</sub>(t)</span>
+              <div class="chart-legend">
+                <span><i class="lg-dot" style="background:#f59e0b"></i>CH1 v<sub>in</sub>(t) quadra</span>
+                <span><i class="lg-dot" style="background:#38bdf8"></i>CH2 v<sub>C</sub>(t) condensatore</span>
+                <span><i class="lg-dot" style="background:#34d399"></i>Marker τ e 5τ</span>
+              </div>
+            </div>
+            <svg id="rc3Svg" class="plot" viewBox="0 0 640 310" role="img" aria-label="Oscillogramma carica e scarica RC con onda quadra"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 1: FILTRO RC IN FREQUENZA -->
+      <div id="sub-osc-lab1" class="lab-grid" hidden>
+        <div class="stack">
+          <div class="panel">
+            <h2>Filtro RC passa-basso <button type="button" class="mini-btn" id="lab1Reset">Reset LAB 1</button></h2>
+            <div class="ctrl-list">
+              <label class="ctrl-row">
+                <span>Resistenza R [kΩ]</span>
+                <span class="ctrl-val" id="rc1ROut">15 kΩ</span>
+                <input id="rc1R" type="range" min="1" max="50" step="0.5" value="15">
+              </label>
+              <label class="ctrl-row">
+                <span>Capacità C [nF]</span>
+                <span class="ctrl-val" id="rc1COut">2,2 nF</span>
+                <input id="rc1C" type="range" min="0.5" max="22" step="0.1" value="2.2">
+              </label>
+              <label class="ctrl-row">
+                <span>V<sub>in,picco</sub> generatore [mV]</span>
+                <span class="ctrl-val" id="rc1VinOut">200 mV</span>
+                <input id="rc1Vin" type="range" min="50" max="1000" step="10" value="200">
+              </label>
+              <label class="ctrl-row">
+                <span>Frequenza cursore f [kHz]</span>
+                <span class="ctrl-val" id="rc1FOut">4,82 kHz</span>
+                <input id="rc1F" type="range" min="0.1" max="20" step="0.05" value="4.82">
+              </label>
+            </div>
+            <div class="num-grid" style="margin-top:10px">
+              <label class="field">Unità grafico
+                <select id="rc1Unit">
+                  <option value="vpk">V picco [mV]</option>
+                  <option value="veff">V efficace [mV]</option>
+                  <option value="db">Guadagno [dB]</option>
+                </select>
+              </label>
+              <label class="toggle-row" style="align-self:end;padding-bottom:6px">
+                <input id="rc1ShowExp" type="checkbox" checked> Misure reali LAB 1
+              </label>
+            </div>
+          </div>
+
+          <div class="panel blue">
+            <h2>Modello filtro passa-basso RC</h2>
+            <div class="formula-box">
+              f<sub>c</sub> = 1 / (2π · R · C) ≈ 4,82 kHz<br>
+              |H(f)| = V<sub>out</sub> / V<sub>in</sub> = 1 / √(1 + (f / f<sub>c</sub>)²)<br>
+              φ(f) = −arctg(f / f<sub>c</sub>)
+            </div>
+            <p>I pallini arancioni mostrano le <b>10 misure reali</b> raccolte all'oscilloscopio il 01.10.2025 con R = 15 kΩ, C = 2,2 nF e V<sub>in,pk</sub> = 200 mV (V<sub>eff</sub> ≈ 141 mV).</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="rc1Kpis"></div>
+          <div class="chart-wrap">
+            <div class="chart-head">
+              <span>Risposta in frequenza V<sub>out</sub>(f) · Teoria vs Misure sperimentali</span>
+              <div class="chart-legend">
+                <span><i class="lg-dot" style="background:#2563eb"></i>Curva teorica</span>
+                <span><i class="lg-dot" style="background:#ea580c"></i>10 punti LAB 1 (p. 13)</span>
+                <span><i class="lg-dot" style="background:#059669"></i>Taglio f<sub>c</sub> (−3 dB)</span>
+              </div>
+            </div>
+            <svg id="rc1Svg" class="plot" viewBox="0 0 640 270" role="img" aria-label="Curva di risposta in frequenza RC e punti sperimentali LAB 1"></svg>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data" id="rc1Table">
+              <thead>
+                <tr><th>f [kHz]</th><th>V<sub>eff</sub> mis. [V]</th><th>V<sub>eff</sub> teor. [V]</th><th>V<sub>pic</sub> mis. [V]</th><th>V<sub>pic</sub> teor. [V]</th><th>Scarto</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 2: RISONANZA RLC SERIE -->
+      <div id="sub-osc-lab2" class="lab-grid" hidden>
+        <div class="stack">
+          <div class="panel">
+            <h2>Circuito RLC serie (LAB 2)</h2>
+            <div class="preset-row" style="margin-bottom:10px">
+              <button type="button" class="mini-btn" id="lab2CapLab">C banco: 10 nF (50,33 kHz)</button>
+              <button type="button" class="mini-btn" id="lab2CapTeo">C teorica: 10,13 nF (50,0 kHz)</button>
+            </div>
+            <div class="ctrl-list">
+              <label class="ctrl-row">
+                <span>Resistenza serie R (+ R<sub>shunt</sub> 1 Ω)</span>
+                <span class="ctrl-val" id="rlc2ROut">100 Ω</span>
+                <input id="rlc2R" type="range" min="20" max="400" step="1" value="100">
+              </label>
+              <label class="ctrl-row">
+                <span>Induttanza L [mH]</span>
+                <span class="ctrl-val" id="rlc2LOut">1,00 mH</span>
+                <input id="rlc2L" type="range" min="0.2" max="5" step="0.05" value="1">
+              </label>
+              <label class="ctrl-row">
+                <span>Capacità C [nF]</span>
+                <span class="ctrl-val" id="rlc2COut">10,0 nF</span>
+                <input id="rlc2C" type="range" min="2" max="47" step="0.1" value="10">
+              </label>
+              <label class="ctrl-row">
+                <span>Frequenza generatore f [kHz]</span>
+                <span class="ctrl-val" id="rlc2FOut">50,3 kHz</span>
+                <input id="rlc2F" type="range" min="10" max="100" step="0.1" value="50.3">
+              </label>
+              <label class="ctrl-row">
+                <span>Generatore E [V]</span>
+                <span class="ctrl-val" id="rlc2EOut">2,0 V</span>
+                <input id="rlc2E" type="range" min="0.5" max="10" step="0.5" value="2">
+              </label>
+            </div>
+          </div>
+
+          <div class="panel amber">
+            <h2>Nota di verifica sul calcolo manuale (p. 17)</h2>
+            <div class="formula-box">
+              f<sub>r</sub> = 1 / (2π √(LC))<br>
+              Con L = 1 mH e C = 10 nF → f<sub>r</sub> = 50 329 Hz ≈ 50,33 kHz
+            </div>
+            <p>Negli appunti a p. 17 un calcolo di verifica aveva usato per errore <b>500 Hz</b> al posto di <b>50 kHz</b> nel ricavare C. Qui il simulatore calcola la risonanza fisica corretta: sotto f<sub>r</sub> il circuito è capacitivo (I in anticipo), sopra f<sub>r</sub> è induttivo (I in ritardo) e a f<sub>r</sub> la corrente è massima e in fase con E.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="rlc2Kpis"></div>
+          <div class="chart-grid-2">
+            <div class="chart-wrap">
+              <div class="chart-head">
+                <span>Curva di risonanza I(f) e sfasamento φ(f)</span>
+                <div class="chart-legend">
+                  <span><i class="lg-dot" style="background:#2563eb"></i>I(f) [mA]</span>
+                  <span><i class="lg-dot" style="background:#9333ea"></i>φ(f) [°]</span>
+                </div>
+              </div>
+              <svg id="rlc2BodeSvg" class="plot" viewBox="0 0 500 270" role="img" aria-label="Curva di risonanza RLC serie"></svg>
+            </div>
+            <div class="chart-wrap scope">
+              <div class="chart-head">
+                <span>Oscilloscopio: e(t) vs v<sub>shunt</sub>(t) ∝ i(t)</span>
+                <div class="chart-legend">
+                  <span><i class="lg-dot" style="background:#f59e0b"></i>CH1 E(t)</span>
+                  <span><i class="lg-dot" style="background:#38bdf8"></i>CH2 I(t) su R<sub>shunt</sub></span>
+                </div>
+              </div>
+              <svg id="rlc2ScopeSvg" class="plot" viewBox="0 0 460 270" role="img" aria-label="Oscilloscopio sfasamento tra tensione E e corrente I su shunt"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: DIODO 1N4148, RADDRIZZATORI & ZENER (LAB 6, LAB 7)
+         ===================================================================== -->
+    <section id="panel-diodi" class="tab-panel" role="tabpanel" aria-labelledby="tab-diodi" hidden>
+      <div class="sub-bar">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" data-sub="dio-lab6">LAB 6 · 1N4148 &amp; Retta di carico</button>
+          <button type="button" class="sub-pill" data-sub="dio-lab7">LAB 7 · Raddrizzatori, Filtro C &amp; Sonda</button>
+          <button type="button" class="sub-pill" data-sub="dio-zener">Diodo Zener stabilizzatore</button>
+        </div>
+      </div>
+
+      <!-- SUB 3A: 1N4148 & RETTA DI CARICO -->
+      <div id="sub-dio-lab6" class="lab-grid">
+        <div class="stack">
+          <div class="panel">
+            <h2>Circuito serie E – R – 1N4148 <button type="button" class="mini-btn" id="dio6Mid">Punto E = 5 V</button></h2>
+            <div class="ctrl-list">
+              <label class="ctrl-row">
+                <span>Tensione alimentatore E [V]</span>
+                <span class="ctrl-val" id="dio6EOut">5,0 V</span>
+                <input id="dio6E" type="range" min="0.5" max="12" step="0.1" value="5">
+              </label>
+              <label class="ctrl-row">
+                <span>Resistenza serie R [Ω]</span>
+                <span class="ctrl-val" id="dio6ROut">330 Ω</span>
+                <input id="dio6R" type="range" min="47" max="1000" step="1" value="330">
+              </label>
+            </div>
+            <div class="num-grid" style="margin-top:10px">
+              <label class="field">Modello del diodo
+                <select id="dio6Model">
+                  <option value="exp">Esponenziale 1N4148 (Shockley)</option>
+                  <option value="lin">Linearizzato Vγ=0,65 V + Rd=6 Ω</option>
+                  <option value="thr">Soglia costante Vγ = 0,70 V</option>
+                  <option value="ideal">Diodo ideale (Vγ = 0 V)</option>
+                </select>
+              </label>
+              <label class="toggle-row" style="align-self:end;padding-bottom:6px">
+                <input id="dio6ShowExp" type="checkbox" checked> 28 misure quaderno
+              </label>
+            </div>
+            <div style="margin-top:12px">
+              <a class="cta-bb" href="breadboard.html?lesson=diodo1n4148" style="width:100%;justify-content:center">Monta 1N4148 su Breadboard DC ↗</a>
+            </div>
+          </div>
+
+          <div class="panel blue">
+            <h2>Retta di carico e 3 modelli (pp. 55–58)</h2>
+            <div class="formula-box">
+              E = V<sub>D</sub> + R · I<sub>D</sub> &nbsp; ⇒ &nbsp; I<sub>D</sub> = (E − V<sub>D</sub>) / R<br>
+              I<sub>cc</sub> (per V<sub>D</sub>=0) = E / R , &nbsp; V<sub>ca</sub> (per I<sub>D</sub>=0) = E
+            </div>
+            <p>La tabella reale del <b>LAB 6</b> (p. 58) riporta 28 coppie misurate da E = 0,5 V a 9,5 V su diodo 1N4148. Confronta la pendenza reale (~330 Ω netti sul circuito misurato) con il modello teorico al variare di E ed R.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="dio6Kpis"></div>
+          <div class="chart-wrap">
+            <div class="chart-head">
+              <span>Caratteristica I<sub>D</sub>(V<sub>D</sub>) e Retta di Carico · Punto Q</span>
+              <div class="chart-legend">
+                <span><i class="lg-dot" style="background:#2563eb"></i>Modello diodo</span>
+                <span><i class="lg-dot" style="background:#dc2626"></i>Retta di carico</span>
+                <span><i class="lg-dot" style="background:#059669"></i>Punto di lavoro Q</span>
+                <span><i class="lg-dot" style="background:#ea580c"></i>28 misure LAB 6</span>
+              </div>
+            </div>
+            <svg id="dio6Svg" class="plot" viewBox="0 0 640 310" role="img" aria-label="Curva caratteristica del diodo 1N4148 e retta di carico"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3B: RADDRIZZATORI & RIPPLE (LAB 7) -->
+      <div id="sub-dio-lab7" class="lab-grid" hidden>
+        <div class="stack">
+          <div class="panel">
+            <h2>Configurazione raddrizzatore</h2>
+            <div class="num-grid">
+              <label class="field">Topologia
+                <select id="rectTopo">
+                  <option value="half">1 · Semionda (1 diodo)</option>
+                  <option value="center">2 · Presa centrale (2 diodi)</option>
+                  <option value="bridge" selected>3 · Ponte di Graetz (4 diodi)</option>
+                </select>
+              </label>
+              <label class="field">Frequenza f [Hz]
+                <select id="rectFreq">
+                  <option value="50">50 Hz (rete)</option>
+                  <option value="1000" selected>1000 Hz (LAB 7)</option>
+                  <option value="2000">2000 Hz (LAB 7)</option>
+                </select>
+              </label>
+            </div>
+            <div class="ctrl-list" style="margin-top:10px">
+              <label class="ctrl-row">
+                <span>Ampiezza picco V<sub>S,max</sub> [V]</span>
+                <span class="ctrl-val" id="rectVOut">5,0 V</span>
+                <input id="rectV" type="range" min="2" max="24" step="0.5" value="5">
+              </label>
+              <label class="ctrl-row">
+                <span>Carico R<sub>L</sub> [Ω]</span>
+                <span class="ctrl-val" id="rectROut">1000 Ω</span>
+                <input id="rectR" type="range" min="100" max="5000" step="50" value="1000">
+              </label>
+              <label class="ctrl-row">
+                <span>Condensatore filtro C [µF] (0 = nessun filtro)</span>
+                <span class="ctrl-val" id="rectCOut">0 µF</span>
+                <input id="rectC" type="range" min="0" max="220" step="1" value="0">
+              </label>
+            </div>
+            <div style="display:grid;gap:6px;margin-top:10px">
+              <label class="toggle-row"><input id="rectDrop" type="checkbox" checked> Considera caduta diodo reale (Vγ = 0,7 V)</label>
+              <label class="toggle-row" style="color:var(--rose)"><input id="rectProbeErr" type="checkbox"> Simula errore massa sonda LAB 7 (R prima del diodo)</label>
+            </div>
+            <div class="preset-row" style="margin-top:10px">
+              <button type="button" class="mini-btn" id="rectPresetRipple">Esercizio p. 63 (50 Hz · 1 kΩ · 38 µF)</button>
+            </div>
+          </div>
+
+          <div class="panel amber" id="rectProbeNote">
+            <h2>Nota pratica di laboratorio (LAB 7, pp. 63–64)</h2>
+            <p>Con l'oscilloscopio bisogna mettere la resistenza di carico <b>R<sub>L</sub> dopo il diodo</b> verso la massa comune, altrimenti il morsetto negativo della sonda (collegato a terra) cortocircuita il ramo o visualizza la sola caduta sul diodo (+0,7 V bloccati in diretta e semionda negativa integra).</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="rectKpis"></div>
+          <div class="chart-wrap scope">
+            <div class="chart-head">
+              <span>Forme d’onda v<sub>S</sub>(t) e v<sub>out</sub>(t) su R<sub>L</sub></span>
+              <div class="chart-legend">
+                <span><i class="lg-dot" style="background:#94a3b8"></i>v<sub>S</sub>(t) ingresso AC</span>
+                <span><i class="lg-dot" style="background:#34d399"></i>v<sub>out</sub>(t) raddrizzata / filtrata</span>
+              </div>
+            </div>
+            <svg id="rectSvg" class="plot" viewBox="0 0 640 265" role="img" aria-label="Forme d'onda raddrizzatore e filtro capacitivo"></svg>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data" id="rectTable">
+              <thead>
+                <tr><th>Grandezza</th><th>1 Diodo (semionda)</th><th>2 Diodi (presa centrale)</th><th>Ponte di Graetz (4 diodi)</th><th>Valore attuale</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3C: DIODO ZENER -->
+      <div id="sub-dio-zener" class="lab-grid" hidden>
+        <div class="stack">
+          <div class="panel">
+            <h2>Stabilizzatore a Zener (p. 65)</h2>
+            <div class="ctrl-list">
+              <label class="ctrl-row">
+                <span>Tensione ingresso V<sub>in</sub> [V]</span>
+                <span class="ctrl-val" id="zenVinOut">12,0 V</span>
+                <input id="zenVin" type="range" min="3" max="24" step="0.2" value="12">
+              </label>
+              <label class="ctrl-row">
+                <span>Resistenza serie R<sub>S</sub> [Ω]</span>
+                <span class="ctrl-val" id="zenRsOut">220 Ω</span>
+                <input id="zenRs" type="range" min="47" max="1000" step="1" value="220">
+              </label>
+              <label class="ctrl-row">
+                <span>Carico R<sub>L</sub> [Ω]</span>
+                <span class="ctrl-val" id="zenRlOut">1000 Ω</span>
+                <input id="zenRl" type="range" min="100" max="5000" step="50" value="1000">
+              </label>
+            </div>
+            <div style="margin-top:10px">
+              <label class="field">Tensione nominale V<sub>Z</sub> [V]
+                <select id="zenVz">
+                  <option value="3.3">3,3 V</option>
+                  <option value="4.7">4,7 V</option>
+                  <option value="5.1" selected>5,1 V</option>
+                  <option value="5.6">5,6 V</option>
+                  <option value="6.8">6,8 V</option>
+                  <option value="9.1">9,1 V</option>
+                </select>
+              </label>
+            </div>
+            <div style="margin-top:10px"><span id="zenBadge" class="badge green">Stabilizzazione attiva</span></div>
+          </div>
+
+          <div class="panel blue">
+            <h2>Condizione di funzionamento</h2>
+            <div class="formula-box">
+              V<sub>th</sub> = V<sub>in</sub> · R<sub>L</sub> / (R<sub>S</sub> + R<sub>L</sub>)<br>
+              Se V<sub>th</sub> ≥ V<sub>Z</sub> → V<sub>out</sub> ≈ V<sub>Z</sub> , &nbsp; I<sub>S</sub> = (V<sub>in</sub> − V<sub>Z</sub>)/R<sub>S</sub> , &nbsp; I<sub>Z</sub> = I<sub>S</sub> − I<sub>L</sub><br>
+              Se V<sub>th</sub> &lt; V<sub>Z</sub> → Zener spento (V<sub>out</sub> = V<sub>th</sub> , I<sub>Z</sub> = 0)
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="zenKpis"></div>
+          <div class="chart-wrap">
+            <div class="chart-head">
+              <span>Caratteristica di trasferimento V<sub>out</sub>(V<sub>in</sub>)</span>
+              <div class="chart-legend">
+                <span><i class="lg-dot" style="background:#2563eb"></i>V<sub>out</sub> vs V<sub>in</sub></span>
+                <span><i class="lg-dot" style="background:#059669"></i>Punto attuale</span>
+              </div>
+            </div>
+            <svg id="zenSvg" class="plot" viewBox="0 0 640 280" role="img" aria-label="Caratteristica di trasferimento stabilizzatore a diodo Zener"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: TRANSISTOR BJT NPN (LAB 8, LAB 9)
+         ===================================================================== -->
+    <section id="panel-bjt" class="tab-panel" role="tabpanel" aria-labelledby="tab-bjt" hidden>
+      <div class="sub-bar">
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" data-sub="bjt-lab8">LAB 8 · Analisi partitore &amp; Retta di carico</button>
+          <button type="button" class="sub-pill" data-sub="bjt-lab9">LAB 9 · Progetto guidato 10 passi (2N2222A)</button>
+        </div>
+      </div>
+
+      <!-- SUB 4A: ANALISI BJT -->
+      <div id="sub-bjt-lab8" class="lab-grid">
+        <div class="stack">
+          <div class="panel">
+            <h2>Polarizzazione a partitore <button type="button" class="mini-btn" id="bjtLoadLab8">LAB 8</button><button type="button" class="mini-btn" id="bjtLoadLab9">LAB 9</button></h2>
+            <div class="num-grid">
+              <label class="field">V<sub>CC</sub> [V] <input id="bjtVcc" type="number" min="3" max="30" step="0.5" value="12"></label>
+              <label class="field">h<sub>FE</sub> (β) <input id="bjtHfe" type="number" min="20" max="500" step="5" value="290"></label>
+              <label class="field">R₁ [Ω] <input id="bjtR1" type="number" min="100" step="100" value="33000"></label>
+              <label class="field">R₂ [Ω] <input id="bjtR2" type="number" min="100" step="10" value="6800"></label>
+              <label class="field">R<sub>C</sub> [Ω] <input id="bjtRc" type="number" min="47" step="10" value="2700"></label>
+              <label class="field">R<sub>E</sub> [Ω] <input id="bjtRe" type="number" min="0" step="10" value="680"></label>
+            </div>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span id="bjtZoneBadge" class="badge green">Zona attiva</span>
+              <a class="mini-btn" style="text-decoration:none" href="breadboard.html?lesson=bjt_lab8">Apri LAB 8 su Breadboard ↗</a>
+            </div>
+          </div>
+
+          <div class="panel green">
+            <h2>Confronto misure al banco (LAB 8 · p. 74)</h2>
+            <p>Con R₁=33 kΩ, R₂=6,8 kΩ, R<sub>C</sub>=2,7 kΩ, R<sub>E</sub>=680 Ω e h<sub>FE</sub>=290:</p>
+            <div class="formula-box" style="border-color:#a7f3d0;color:#065f46">
+              Quaderno (teoria): I<sub>B</sub> = 6,66 µA · I<sub>C</sub> = 1,93 mA · V<sub>CE</sub> = 5,48 V<br>
+              Misure al banco: &nbsp;&nbsp;I<sub>B</sub> = 4,0 µA &nbsp;· I<sub>C</sub> = 1,988 mA · V<sub>CE</sub> = 5,34 V · V<sub>BE</sub> = 0,63 V
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="bjtKpis"></div>
+          <div class="chart-wrap">
+            <div class="chart-head">
+              <span>Caratteristica I<sub>C</sub>(V<sub>CE</sub>) e Retta di Carico Statica</span>
+              <div class="chart-legend">
+                <span><i class="lg-dot" style="background:#94a3b8"></i>Curve I<sub>B</sub></span>
+                <span><i class="lg-dot" style="background:#dc2626"></i>Retta di carico</span>
+                <span><i class="lg-dot" style="background:#059669"></i>Punto di lavoro Q</span>
+              </div>
+            </div>
+            <svg id="bjtSvg" class="plot" viewBox="0 0 640 310" role="img" aria-label="Caratteristica di uscita BJT e retta di carico statica"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 4B: PROGETTO 10 PASSI -->
+      <div id="sub-bjt-lab9" class="lab-grid" hidden>
+        <div class="stack">
+          <div class="panel">
+            <h2>Specifiche progetto (LAB 9 · p. 80)</h2>
+            <div class="num-grid">
+              <label class="field">V<sub>CC</sub> [V] <input id="desVcc" type="number" min="5" max="24" step="0.5" value="12"></label>
+              <label class="field">I<sub>C</sub> progetto [mA] <input id="desIc" type="number" min="1" max="100" step="1" value="20"></label>
+              <label class="field">h<sub>FE</sub> transistor <input id="desHfe" type="number" min="20" max="400" step="5" value="90"></label>
+              <label class="field">Rapporto R<sub>B</sub>/R<sub>E</sub> (5÷10) <input id="desRatio" type="number" min="3" max="15" step="0.5" value="7.5"></label>
+            </div>
+            <label class="toggle-row" style="margin-top:10px">
+              <input id="desRound" type="checkbox" checked> Mostra valori commerciali normalizzati (serie E24)
+            </label>
+            <div style="margin-top:12px">
+              <a class="cta-bb" href="breadboard.html?lesson=bjt_lab9" style="width:100%;justify-content:center">Monta progetto 2N2222A su Breadboard ↗</a>
+            </div>
+          </div>
+
+          <div class="panel green">
+            <h2>Misure al banco LAB 9 (2N2222A · p. 81)</h2>
+            <div class="formula-box" style="border-color:#a7f3d0;color:#065f46">
+              V<sub>BE</sub> = 0,69 V &nbsp;·&nbsp; V<sub>CE</sub> = 5,35 V<br>
+              I<sub>B</sub> = 71,9 µA · I<sub>C</sub> = 24,5 mA
+            </div>
+            <p>Lo scarto fra progetto teorico (20 mA) e banco (24,5 mA) nasce dall'arrotondamento delle resistenze alla serie commerciale (es. R<sub>E</sub> ≈ 56–62 Ω, R<sub>C</sub> = 240 Ω / 220 Ω) e dall'h<sub>FE</sub> reale del singolo 2N2222A.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="steps-grid" id="desSteps"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 5: TRASFORMATORE & PROVE DI LABORATORIO (LAB 4, LAB 5)
+         ===================================================================== -->
+    <section id="panel-trasformatore" class="tab-panel" role="tabpanel" aria-labelledby="tab-trasformatore" hidden>
+      <div class="lab-grid">
+        <div class="stack">
+          <div class="panel">
+            <h2>Dati nominali e prove (LAB 4)</h2>
+            <div class="num-grid">
+              <label class="field">V<sub>1n</sub> primario [V] <input id="trV1" type="number" min="12" max="1000" step="1" value="230"></label>
+              <label class="field">V<sub>2n</sub> secondario [V] <input id="trV2" type="number" min="3" max="400" step="1" value="24"></label>
+              <label class="field">Potenza A<sub>n</sub> [VA] <input id="trAn" type="number" min="10" max="5000" step="10" value="120"></label>
+              <label class="field">I₀ a vuoto [mA] <input id="trI0" type="number" min="5" max="1000" step="5" value="55"></label>
+              <label class="field">P₀ a vuoto [W] <input id="trP0" type="number" min="0.2" max="100" step="0.2" value="3.6"></label>
+              <label class="field">V<sub>cc</sub> in c.to c.to [V] <input id="trVcc" type="number" min="1" max="100" step="0.2" value="14.5"></label>
+              <label class="field">P<sub>cc</sub> in c.to c.to [W] <input id="trPcc" type="number" min="0.2" max="200" step="0.2" value="5.2"></label>
+              <label class="field">cos φ₂ carico <input id="trCosphi" type="number" min="0.5" max="1" step="0.02" value="0.90"></label>
+            </div>
+            <label class="ctrl-row" style="margin-top:10px">
+              <span>Fattore di carico α = I₂ / I₂n</span>
+              <span class="ctrl-val" id="trAlphaOut">75%</span>
+              <input id="trAlpha" type="range" min="0.10" max="1.25" step="0.05" value="0.75">
+            </label>
+          </div>
+
+          <div class="panel amber">
+            <h2>LAB 5 · Misura avvolgimenti AT vs BT (p. 51)</h2>
+            <div class="formula-box">
+              V<sub>AT</sub> = 24,3 V, I<sub>AT</sub> = 7,7 mA → R<sub>AT</sub> = 3155,8 Ω<br>
+              V<sub>BT</sub> = 24,3 V, I<sub>BT</sub> = 205 mA → R<sub>BT</sub> = 118,5 Ω
+            </div>
+            <p>In bassa tensione (BT) le spire hanno <b>sezione maggiore</b> perché devono sopportare correnti più elevate con basse perdite Joule (I<sub>BT</sub> ≫ I<sub>AT</sub>).</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpi-grid" id="trKpis"></div>
+          <div class="chart-grid-2">
+            <div class="chart-wrap">
+              <div class="chart-head">
+                <span>Circuito equivalente riportato al primario</span>
+              </div>
+              <svg id="trEqSvg" class="plot" viewBox="0 0 500 250" role="img" aria-label="Circuito equivalente del trasformatore riportato al primario"></svg>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-head">
+                <span>Curva del rendimento η(α) al variare del carico</span>
+                <div class="chart-legend">
+                  <span><i class="lg-dot" style="background:#2563eb"></i>η(α) [%]</span>
+                  <span><i class="lg-dot" style="background:#059669"></i>η max (P<sub>Cu</sub>=P<sub>Fe</sub>)</span>
+                </div>
+              </div>
+              <svg id="trEffSvg" class="plot" viewBox="0 0 500 250" role="img" aria-label="Curva rendimento trasformatore"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const fmt = (n, d = 2) => Number(n).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+      const fmtAuto = (n) => Number(n).toLocaleString('it-IT', { maximumSignificantDigits: 4 });
+      const kpiHtml = (label, value, cls = '') => `<div class="kpi ${cls}"><div class="k-lbl">${label}</div><div class="k-val">${value}</div></div>`;
+
+      function formatEng(val, unit) {
+        const a = Math.abs(val);
+        if (a === 0) return `0 ${unit}`;
+        if (a >= 1e6) return `${fmt(val / 1e6, 2)} M${unit}`;
+        if (a >= 1e3) return `${fmt(val / 1e3, 2)} k${unit}`;
+        if (a >= 1) return `${fmt(val, 2)} ${unit}`;
+        if (a >= 1e-3) return `${fmt(val * 1e3, 2)} m${unit}`;
+        if (a >= 1e-6) return `${fmt(val * 1e6, 2)} µ${unit}`;
+        return `${fmt(val * 1e9, 2)} n${unit}`;
+      }
+
+      /* ---------------- TAB & SUBTAB NAVIGATION ---------------- */
+      const tabs = Array.from(document.querySelectorAll('.mod-tab'));
+      const panels = Array.from(document.querySelectorAll('.tab-panel'));
+
+      function switchTab(name, pushHash = true) {
+        tabs.forEach(t => {
+          const active = t.dataset.tab === name;
+          t.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach(p => { p.hidden = p.id !== `panel-${name}`; });
+        if (pushHash) history.replaceState(null, '', '#' + name);
+      }
+
+      tabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        const pills = Array.from(panel.querySelectorAll('.sub-pill'));
+        pills.forEach(pill => {
+          pill.addEventListener('click', () => {
+            pills.forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            pills.forEach(p => {
+              const target = document.getElementById('sub-' + p.dataset.sub);
+              if (target) target.hidden = p !== pill;
+            });
+          });
+        });
+      });
+
+      /* ===========================================================
+         MODULE 1A: SINUSOIDI, FASORI & RLC SERIE
+         =========================================================== */
+      const sinPresets = {
+        rete230: { v: 230, f: 50, r: 50, l: 0, c: 0 },
+        rlc1000: { v: 212.1, f: 159.15, r: 66.7, l: 42, c: 29.15 },
+        induttivo: { v: 230, f: 50, r: 24, l: 95, c: 0 },
+        capacitivo: { v: 230, f: 50, r: 30, l: 0, c: 80 }
+      };
+
+      document.querySelectorAll('#sinPresets .preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = sinPresets[btn.dataset.preset];
+          $('acVeff').value = p.v;
+          $('acFreq').value = p.f;
+          $('acR').value = p.r;
+          $('acL').value = p.l;
+          $('acC').value = p.c;
+          updateAC();
+        });
+      });
+
+      function updateAC() {
+        const V = Number($('acVeff').value);
+        const f = Number($('acFreq').value);
+        const R = Number($('acR').value);
+        const LmH = Number($('acL').value);
+        const CuF = Number($('acC').value);
+        const L = LmH * 1e-3;
+        const C = CuF * 1e-6;
+        const w = 2 * Math.PI * f;
+        const T = 1 / f;
+        const Vmax = V * Math.SQRT2;
+        const XL = w * L;
+        const XC = C > 0 ? 1 / (w * C) : 0;
+        const X = XL - XC;
+        const Z = Math.hypot(R, X);
+        const phiRad = Math.atan2(X, R);
+        const phiDeg = phiRad * 180 / Math.PI;
+        const I = V / Z;
+        const Imax = I * Math.SQRT2;
+        const P = R * I * I;
+        const Q = X * I * I;
+        const A = V * I;
+        const cosphi = Math.cos(phiRad);
+        const fr = (L > 0 && C > 0) ? 1 / (2 * Math.PI * Math.sqrt(L * C)) : null;
+
+        $('acVeffOut').textContent = `${fmt(V, 1)} V`;
+        $('acFreqOut').textContent = `${fmt(f, f % 1 ? 2 : 0)} Hz`;
+        $('acROut').textContent = `${fmt(R, 1)} Ω`;
+        $('acLOut').textContent = LmH === 0 ? '0 mH (esclusa)' : `${fmt(LmH, 0)} mH`;
+        $('acCOut').textContent = CuF === 0 ? '0 µF (esclusa)' : `${fmt(CuF, 1)} µF`;
+
+        const badge = $('acRegimeBadge');
+        if (Math.abs(phiDeg) < 1.2) {
+          badge.className = 'badge green';
+          badge.textContent = 'Risonanza / Puramente resistivo (φ ≈ 0°)';
+        } else if (X > 0) {
+          badge.className = 'badge blue';
+          badge.textContent = 'Induttivo · V in anticipo su I';
+        } else {
+          badge.className = 'badge amber';
+          badge.textContent = 'Capacitivo · I in anticipo su V';
+        }
+        $('acFrNote').innerHTML = fr ? `f<sub>r</sub> = ${fmt(fr, 1)} Hz` : 'f<sub>r</sub> = —';
+
+        $('acKpis').innerHTML = [
+          kpiHtml('Pulsazione ω', `${fmt(w, 1)} rad/s`),
+          kpiHtml('V max / T', `${fmt(Vmax, 1)} V · ${fmt(T * 1000, 2)} ms`),
+          kpiHtml('X_L − X_C', `${fmt(XL, 1)} − ${fmt(XC, 1)} = ${fmt(X, 1)} Ω`),
+          kpiHtml('Impedenza Z', `${fmt(Z, 2)} Ω`, 'blue'),
+          kpiHtml('Sfasamento φ_Z', `${fmt(phiDeg, 1)}°`, Math.abs(phiDeg) < 1.2 ? 'green' : ''),
+          kpiHtml('Corrente I_eff', `${formatEng(I, 'A')}`, 'rose')
+        ].join('');
+
+        $('acPowerKpis').innerHTML = [
+          kpiHtml('Attiva P', `${fmt(P, 1)} W`, 'green'),
+          kpiHtml('Reattiva Q', `${fmt(Q, 1)} VAR`, Q >= 0 ? 'blue' : 'amber'),
+          kpiHtml('Apparente A', `${fmt(A, 1)} VA`),
+          kpiHtml('Fatt. potenza cos φ', fmt(cosphi, 3))
+        ].join('');
+
+        // Draw waveform SVG (2 cycles)
+        const svg = $('acWaveSvg');
+        const W = 560, H = 280, padL = 46, padR = 16, padT = 22, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB, cy = padT + ph / 2;
+        const grid = [];
+        for (let i = 0; i <= 4; i++) {
+          const x = padL + pw * i / 4;
+          grid.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#e2e8f0" stroke-dasharray="${i === 2 ? '' : '3 3'}"/>`);
+          grid.push(`<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#64748b">${fmt(i * 0.5, 1)}T</text>`);
+        }
+        grid.push(`<line x1="${padL}" y1="${cy}" x2="${W - padR}" y2="${cy}" stroke="#94a3b8" stroke-width="1.2"/>`);
+
+        let vPts = [], iPts = [], pPts = [];
+        const ampV = ph * 0.42;
+        const ampI = ph * 0.32;
+        const ampP = ph * 0.36;
+        const N = 180;
+        for (let k = 0; k <= N; k++) {
+          const theta = (k / N) * 4 * Math.PI;
+          const x = padL + pw * (k / N);
+          const sv = Math.sin(theta);
+          const si = Math.sin(theta - phiRad);
+          const sp = sv * si; // normalized between -1 and 1
+          vPts.push(`${k ? 'L' : 'M'}${x.toFixed(1)} ${(cy - sv * ampV).toFixed(1)}`);
+          iPts.push(`${k ? 'L' : 'M'}${x.toFixed(1)} ${(cy - si * ampI).toFixed(1)}`);
+          pPts.push(`${k ? 'L' : 'M'}${x.toFixed(1)} ${(cy - sp * ampP).toFixed(1)}`);
+        }
+        svg.innerHTML = grid.join('') +
+          `<path d="${pPts.join(' ')}" fill="none" stroke="#10b981" stroke-width="1.6" opacity="0.65"/>` +
+          `<path d="${vPts.join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.4"/>` +
+          `<path d="${iPts.join(' ')}" fill="none" stroke="#dc2626" stroke-width="2.2"/>` +
+          `<text x="${padL + 6}" y="${padT + 12}" font-size="11" font-weight="700" fill="#2563eb">Vmax = ${fmt(Vmax, 1)} V</text>` +
+          `<text x="${padL + 6}" y="${padT + 27}" font-size="11" font-weight="700" fill="#dc2626">Imax = ${formatEng(Imax, 'A')} (φ = ${fmt(phiDeg, 1)}°)</text>`;
+
+        // Draw Phasor + Impedance Triangle SVG
+        const pSvg = $('acPhasorSvg');
+        const ox = 120, oy = 148;
+        const maxZ = Math.max(Z, R, Math.abs(X), 1);
+        const scale = 95 / maxZ;
+        const rx = ox + R * scale;
+        const zy = oy - X * scale;
+        // Phasor V along +x (len 105), I rotated by -phiRad (in SVG y goes down so -sin(-phi) = +sin(phi))
+        const pox = 325, poy = 148;
+        const ix = pox + 85 * Math.cos(-phiRad);
+        const iy = poy - 85 * Math.sin(-phiRad);
+
+        pSvg.innerHTML = `
+          <defs>
+            <marker id="arrB" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#2563eb"/></marker>
+            <marker id="arrR" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#dc2626"/></marker>
+            <marker id="arrP" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#7c3aed"/></marker>
+          </defs>
+          <text x="110" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">Triangolo Impedenze</text>
+          <line x1="25" y1="${oy}" x2="225" y2="${oy}" stroke="#e2e8f0"/>
+          <line x1="${ox}" y1="36" x2="${ox}" y2="255" stroke="#e2e8f0"/>
+          <line x1="${ox}" y1="${oy}" x2="${rx}" y2="${oy}" stroke="#0f172a" stroke-width="2.5"/>
+          <line x1="${rx}" y1="${oy}" x2="${rx}" y2="${zy}" stroke="#7c3aed" stroke-width="2.3" marker-end="url(#arrP)"/>
+          <line x1="${ox}" y1="${oy}" x2="${rx}" y2="${zy}" stroke="#2563eb" stroke-width="2.8" marker-end="url(#arrB)"/>
+          <text x="${(ox + rx) / 2}" y="${oy + (X >= 0 ? 15 : -8)}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">R = ${fmt(R, 1)}Ω</text>
+          <text x="${rx + 6}" y="${(oy + zy) / 2}" font-size="11" font-weight="700" fill="#7c3aed">X = ${fmt(X, 1)}Ω</text>
+          <text x="${(ox + rx) / 2 - 14}" y="${(oy + zy) / 2 - 8}" font-size="11" font-weight="800" fill="#2563eb">Z = ${fmt(Z, 1)}Ω</text>
+
+          <text x="330" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">Fasori V̄ e Ī</text>
+          <circle cx="${pox}" cy="${poy}" r="88" fill="none" stroke="#f1f5f9" stroke-width="1.5"/>
+          <line x1="${pox - 95}" y1="${poy}" x2="${pox + 95}" y2="${poy}" stroke="#e2e8f0"/>
+          <line x1="${pox}" y1="${poy - 95}" x2="${pox}" y2="${poy + 95}" stroke="#e2e8f0"/>
+          <line x1="${pox}" y1="${poy}" x2="${pox + 90}" y2="${poy}" stroke="#2563eb" stroke-width="2.8" marker-end="url(#arrB)"/>
+          <line x1="${pox}" y1="${poy}" x2="${ix.toFixed(1)}" y2="${iy.toFixed(1)}" stroke="#dc2626" stroke-width="2.6" marker-end="url(#arrR)"/>
+          <text x="${pox + 76}" y="${poy - 10}" font-size="12" font-weight="800" fill="#2563eb">V̄ (0°)</text>
+          <text x="${ix.toFixed(1)}" y="${(iy + (phiDeg >= 0 ? 15 : -8)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">Ī (${fmt(-phiDeg, 1)}°)</text>
+        `;
+      }
+
+      ['acVeff', 'acFreq', 'acR', 'acL', 'acC'].forEach(id => $(id).addEventListener('input', updateAC));
+
+      /* ===========================================================
+         MODULE 1B: BOUCHEROT & RIFASAMENTO
+         =========================================================== */
+      $('rifPreset1').addEventListener('click', () => {
+        $('rifV').value = 230; $('rifF').value = 50; $('rifTarget').value = 0.95;
+        $('u1P').value = 1200; $('u1Cos').value = 1.00; $('u1Type').value = 'res';
+        $('u2P').value = 2500; $('u2Cos').value = 0.72; $('u2Type').value = 'ind';
+        $('u3P').value = 1800; $('u3Cos').value = 0.80; $('u3Type').value = 'ind';
+        updateRif();
+      });
+      $('rifPreset2').addEventListener('click', () => {
+        $('rifV').value = 1000; $('rifF').value = 50; $('rifTarget').value = 0.92;
+        $('u1P').value = 8000; $('u1Cos').value = 1.00; $('u1Type').value = 'res';
+        $('u2P').value = 15000; $('u2Cos').value = 0.70; $('u2Type').value = 'ind';
+        $('u3P').value = 6000; $('u3Cos').value = 0.85; $('u3Type').value = 'ind';
+        updateRif();
+      });
+
+      function updateRif() {
+        const V = Math.max(1, Number($('rifV').value) || 230);
+        const f = Math.max(1, Number($('rifF').value) || 50);
+        const cosFin = Math.min(1, Math.max(0.5, Number($('rifTarget').value)));
+        $('rifTargetOut').textContent = fmt(cosFin, 2);
+
+        const loads = [1, 2, 3].map(i => {
+          const P = Math.max(0, Number($(`u${i}P`).value) || 0);
+          const c = Math.min(1, Math.max(0.1, Number($(`u${i}Cos`).value) || 1));
+          const tp = $(`u${i}Type`).value;
+          const phi = Math.acos(c);
+          const qAbs = P * Math.tan(phi);
+          const Q = tp === 'res' ? 0 : (tp === 'ind' ? qAbs : -qAbs);
+          return { P, Q };
+        });
+
+        const Ptot = loads.reduce((s, l) => s + l.P, 0);
+        const Qtot = loads.reduce((s, l) => s + l.Q, 0);
+        const Atot = Math.hypot(Ptot, Qtot);
+        const cosInit = Atot > 0 ? Ptot / Atot : 1;
+        const tgInit = Ptot > 0 ? Qtot / Ptot : 0;
+        const tgFin = Math.tan(Math.acos(cosFin));
+        const Qc = Math.max(0, Ptot * (tgInit - tgFin));
+        const Qfin = Qtot - Qc;
+        const Afin = Math.hypot(Ptot, Qfin);
+        const w = 2 * Math.PI * f;
+        const C = Qc / (w * V * V);
+        const I1 = Atot / V;
+        const I2 = Afin / V;
+        const saving = I1 > 0 ? (1 - I2 / I1) * 100 : 0;
+
+        $('rifKpis').innerHTML = [
+          kpiHtml('P totale', `${fmt(Ptot, 0)} W`),
+          kpiHtml('Q totale iniz.', `${fmt(Qtot, 0)} VAR`),
+          kpiHtml('cos φ iniziale', fmt(cosInit, 3), cosInit < 0.9 ? 'amber' : 'green'),
+          kpiHtml('Potenza reattiva Q_C', `${fmt(Qc, 0)} VAR`, 'blue'),
+          kpiHtml('Capacità C rif.', `${fmt(C * 1e6, 2)} µF`, 'blue'),
+          kpiHtml('Corrente I₁ → I₂', `${fmt(I1, 1)} → ${fmt(I2, 1)} A (−${fmt(saving, 1)}%)`, 'green')
+        ].join('');
+
+        // Draw Power Triangle SVG
+        const svg = $('rifSvg');
+        const ox = 70, oy = 250;
+        const maxP = Math.max(Ptot, 100);
+        const maxQ = Math.max(Math.abs(Qtot), Math.abs(Qfin), maxP * 0.55, 100);
+        const sc = Math.min(440 / maxP, 195 / maxQ);
+        const px = ox + Ptot * sc;
+        const qy1 = oy - Qtot * sc;
+        const qy2 = oy - Qfin * sc;
+
+        svg.innerHTML = `
+          <defs>
+            <marker id="tR" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#dc2626"/></marker>
+            <marker id="tG" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#059669"/></marker>
+            <marker id="tB" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#2563eb"/></marker>
+          </defs>
+          <polygon points="${ox},${oy} ${px},${oy} ${px},${qy1}" fill="#fee2e2" opacity="0.45"/>
+          <polygon points="${ox},${oy} ${px},${oy} ${px},${qy2}" fill="#d1fae5" opacity="0.65"/>
+          <line x1="${ox}" y1="${oy}" x2="${px}" y2="${oy}" stroke="#0f172a" stroke-width="3"/>
+          <line x1="${px + 10}" y1="${oy}" x2="${px + 10}" y2="${qy1}" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="${ox}" y1="${oy}" x2="${px}" y2="${qy1}" stroke="#dc2626" stroke-width="2.6" marker-end="url(#tR)"/>
+          <line x1="${ox}" y1="${oy}" x2="${px}" y2="${qy2}" stroke="#059669" stroke-width="2.8" marker-end="url(#tG)"/>
+          ${Qc > 1 ? `<line x1="${px}" y1="${qy1}" x2="${px}" y2="${qy2}" stroke="#2563eb" stroke-width="3.2" marker-end="url(#tB)"/>` : ''}
+          <text x="${(ox + px) / 2}" y="${oy + 20}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">P_tot = ${fmt(Ptot, 0)} W</text>
+          <text x="${(ox + px) / 2 - 20}" y="${(oy + qy1) / 2 - 8}" font-size="12" font-weight="800" fill="#dc2626">A_iniz = ${fmt(Atot, 0)} VA (cos φ = ${fmt(cosInit, 2)})</text>
+          <text x="${(ox + px) / 2 + 12}" y="${(oy + qy2) / 2 + 14}" font-size="12" font-weight="800" fill="#059669">A_fin = ${fmt(Afin, 0)} VA (cos φ = ${fmt(cosFin, 2)})</text>
+          ${Qc > 1 ? `<text x="${px + 14}" y="${(qy1 + qy2) / 2}" font-size="12" font-weight="800" fill="#2563eb">−Q_C = ${fmt(Qc, 0)} VAR</text>` : ''}
+        `;
+      }
+
+      ['rifV', 'rifF', 'rifTarget', 'u1P', 'u1Cos', 'u1Type', 'u2P', 'u2Cos', 'u2Type', 'u3P', 'u3Cos', 'u3Type']
+        .forEach(id => $(id).addEventListener('input', updateRif));
+
+      /* ===========================================================
+         MODULE 2A: LAB 3 TRANSITORIO RC
+         =========================================================== */
+      $('lab3Reset').addEventListener('click', () => {
+        $('rc3R').value = 15; $('rc3C').value = 10; $('rc3F').value = 667; $('rc3V').value = 5;
+        updateRC3();
+      });
+
+      function updateRC3() {
+        const Rk = Number($('rc3R').value);
+        const Cn = Number($('rc3C').value);
+        const f = Number($('rc3F').value);
+        const Vpp = Number($('rc3V').value);
+        const tau = Rk * 1e3 * Cn * 1e-9; // seconds
+        const fiveTau = 5 * tau;
+        const T = 1 / f;
+        const halfT = T / 2;
+        const flim = 1 / (2 * fiveTau);
+
+        $('rc3ROut').textContent = `${fmt(Rk, 1)} kΩ`;
+        $('rc3COut').textContent = `${fmt(Cn, 1)} nF`;
+        $('rc3FOut').textContent = `${fmt(f, 0)} Hz`;
+        $('rc3VOut').textContent = `${fmt(Vpp, 1)} V`;
+
+        const complete = halfT >= fiveTau * 0.98;
+        const b = $('rc3Badge');
+        b.className = complete ? 'badge green' : 'badge amber';
+        b.textContent = complete ? 'Carica e scarica complete (T/2 ≥ 5τ)' : 'Regime incompleto (T/2 < 5τ): il condensatore non raggiunge i limiti';
+
+        const a = Math.exp(-halfT / tau);
+        const vMin = Vpp * a / (1 + a);
+        const vMax = Vpp / (1 + a);
+
+        $('rc3Kpis').innerHTML = [
+          kpiHtml('Costante τ = RC', formatEng(tau, 's'), 'blue'),
+          kpiHtml('Tempo 5τ', formatEng(fiveTau, 's')),
+          kpiHtml('Semiperiodo T/2', formatEng(halfT, 's')),
+          kpiHtml('f limite (T/2 = 5τ)', `${fmt(flim, 1)} Hz`),
+          kpiHtml('V_C min / max', `${fmt(vMin, 2)} / ${fmt(vMax, 2)} V`, complete ? 'green' : 'amber')
+        ].join('');
+
+        // Plot 2 full periods on dark CRT oscilloscope
+        const svg = $('rc3Svg');
+        const W = 640, H = 310, padL = 48, padR = 20, padT = 22, padB = 34;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const y0 = padT + ph * 0.85, yTop = padT + ph * 0.12, ampPx = y0 - yTop;
+        const totalT = 2 * T;
+
+        let grid = [];
+        for (let i = 0; i <= 10; i++) {
+          const x = padL + pw * i / 10;
+          grid.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#1e293b" stroke-width="1"/>`);
+          if (i % 2 === 0) grid.push(`<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#94a3b8">${fmt((totalT * i / 10) * 1000, 2)} ms</text>`);
+        }
+        for (let j = 0; j <= 4; j++) {
+          const y = yTop + ampPx * j / 4;
+          grid.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-width="1"/>`);
+          const vTick = Vpp * (1 - j / 4);
+          grid.push(`<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${fmt(vTick, 1)}V</text>`);
+        }
+
+        // Square wave CH1 and exponential CH2
+        let sq = [], cap = [];
+        const samples = 360;
+        for (let k = 0; k <= samples; k++) {
+          const t = totalT * k / samples;
+          const x = padL + pw * (k / samples);
+          const cyc = Math.floor(t / halfT);
+          const dt = t - cyc * halfT;
+          const high = (cyc % 2) === 0;
+          const vin = high ? Vpp : 0;
+          const vc = high ? (Vpp - (Vpp - vMin) * Math.exp(-dt / tau)) : (vMax * Math.exp(-dt / tau));
+          const yVin = y0 - (vin / Vpp) * ampPx;
+          const yVc = y0 - (vc / Vpp) * ampPx;
+          sq.push(`${k ? 'L' : 'M'}${x.toFixed(1)} ${yVin.toFixed(1)}`);
+          cap.push(`${k ? 'L' : 'M'}${x.toFixed(1)} ${yVc.toFixed(1)}`);
+        }
+
+        const xTau = padL + pw * Math.min(1, tau / totalT);
+        const x5Tau = padL + pw * Math.min(1, fiveTau / totalT);
+        let markers = '';
+        if (tau < totalT) {
+          markers += `<line x1="${xTau.toFixed(1)}" y1="${padT}" x2="${xTau.toFixed(1)}" y2="${y0}" stroke="#34d399" stroke-dasharray="4 3"/>`;
+          markers += `<text x="${(xTau + 4).toFixed(1)}" y="${padT + 14}" font-size="11" font-weight="700" fill="#34d399">τ (63,2%)</text>`;
+        }
+        if (fiveTau < totalT) {
+          markers += `<line x1="${x5Tau.toFixed(1)}" y1="${padT}" x2="${x5Tau.toFixed(1)}" y2="${y0}" stroke="#34d399" stroke-dasharray="4 3"/>`;
+          markers += `<text x="${(x5Tau + 4).toFixed(1)}" y="${padT + 28}" font-size="11" font-weight="700" fill="#34d399">5τ (99,3%)</text>`;
+        }
+
+        svg.innerHTML = grid.join('') + markers +
+          `<path d="${sq.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.85"/>` +
+          `<path d="${cap.join(' ')}" fill="none" stroke="#38bdf8" stroke-width="2.8"/>`;
+      }
+      ['rc3R', 'rc3C', 'rc3F', 'rc3V'].forEach(id => $(id).addEventListener('input', updateRC3));
+
+      /* ===========================================================
+         MODULE 2B: LAB 1 FILTRO RC IN FREQUENZA (10 MISURE REALI)
+         =========================================================== */
+      const lab1Measurements = [
+        { f: 0.10, veff: 0.140, vpk: 0.198 },
+        { f: 0.50, veff: 0.138, vpk: 0.195 },
+        { f: 1.00, veff: 0.136, vpk: 0.192 },
+        { f: 2.00, veff: 0.127, vpk: 0.180 },
+        { f: 3.00, veff: 0.116, vpk: 0.164 },
+        { f: 4.00, veff: 0.104, vpk: 0.147 },
+        { f: 5.00, veff: 0.093, vpk: 0.132 },
+        { f: 10.00, veff: 0.052, vpk: 0.074 },
+        { f: 15.00, veff: 0.033, vpk: 0.047 },
+        { f: 20.00, veff: 0.030, vpk: 0.042 }
+      ];
+
+      $('lab1Reset').addEventListener('click', () => {
+        $('rc1R').value = 15; $('rc1C').value = 2.2; $('rc1Vin').value = 200; $('rc1F').value = 4.82;
+        updateRC1();
+      });
+
+      function updateRC1() {
+        const R = Number($('rc1R').value) * 1e3;
+        const C = Number($('rc1C').value) * 1e-9;
+        const vinPkMv = Number($('rc1Vin').value);
+        const vinEffMv = vinPkMv / Math.SQRT2;
+        const fK = Number($('rc1F').value);
+        const f = fK * 1e3;
+        const unit = $('rc1Unit').value;
+        const showExp = $('rc1ShowExp').checked;
+
+        const fc = 1 / (2 * Math.PI * R * C);
+        const fcK = fc / 1000;
+        const gain = 1 / Math.hypot(1, f / fc);
+        const gainDb = 20 * Math.log10(gain);
+        const phiDeg = -Math.atan(f / fc) * 180 / Math.PI;
+
+        $('rc1ROut').textContent = `${fmt(R / 1000, 1)} kΩ`;
+        $('rc1COut').textContent = `${fmt(C * 1e9, 1)} nF`;
+        $('rc1VinOut').textContent = `${fmt(vinPkMv, 0)} mV`;
+        $('rc1FOut').textContent = `${fmt(fK, 2)} kHz`;
+
+        $('rc1Kpis').innerHTML = [
+          kpiHtml('Frequenza taglio f_c', `${fmt(fcK, 2)} kHz`, 'green'),
+          kpiHtml('V_out,pk @ f', `${fmt(vinPkMv * gain, 1)} mV`, 'blue'),
+          kpiHtml('V_out,eff @ f', `${fmt(vinEffMv * gain, 1)} mV`),
+          kpiHtml('Guadagno |H|', `${fmt(gainDb, 2)} dB (${fmt(gain * 100, 1)}%)`),
+          kpiHtml('Sfasamento φ', `${fmt(phiDeg, 1)}°`)
+        ].join('');
+
+        // Plot SVG linear frequency 0..20 kHz
+        const svg = $('rc1Svg');
+        const W = 640, H = 270, padL = 54, padR = 20, padT = 20, padB = 34;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const maxF = 20;
+
+        const toX = fk => padL + pw * (fk / maxF);
+        let yMax, yMin, toY, yLabel;
+        if (unit === 'db') {
+          yMax = 0; yMin = -20; yLabel = v => `${fmt(v, 0)} dB`;
+          toY = db => padT + ph * (0 - Math.max(yMin, db)) / (yMax - yMin);
+        } else {
+          yMax = unit === 'vpk' ? vinPkMv : vinEffMv;
+          yMin = 0;
+          yLabel = v => `${fmt(v, 0)} mV`;
+          toY = v => padT + ph * (1 - v / yMax);
+        }
+
+        let grid = [];
+        for (let fk = 0; fk <= 20; fk += 2.5) {
+          const x = toX(fk);
+          grid.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#f1f5f9"/>`);
+          if (fk % 5 === 0) grid.push(`<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="#64748b">${fmt(fk, 0)} kHz</text>`);
+        }
+        for (let j = 0; j <= 4; j++) {
+          const val = yMin + (yMax - yMin) * j / 4;
+          const y = toY(val);
+          grid.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0"/>`);
+          grid.push(`<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${yLabel(val)}</text>`);
+        }
+
+        let pts = [];
+        for (let i = 0; i <= 160; i++) {
+          const fk = 0.05 + (maxF - 0.05) * i / 160;
+          const g = 1 / Math.hypot(1, fk / fcK);
+          const yVal = unit === 'db' ? 20 * Math.log10(g) : (unit === 'vpk' ? vinPkMv * g : vinEffMv * g);
+          pts.push(`${i ? 'L' : 'M'}${toX(fk).toFixed(1)} ${toY(yVal).toFixed(1)}`);
+        }
+
+        let expDots = '';
+        if (showExp) {
+          expDots = lab1Measurements.map(m => {
+            const val = unit === 'db'
+              ? 20 * Math.log10((m.vpk * 1000) / vinPkMv)
+              : (unit === 'vpk' ? m.vpk * 1000 : m.veff * 1000);
+            return `<circle cx="${toX(m.f).toFixed(1)}" cy="${toY(val).toFixed(1)}" r="4.3" fill="#ea580c" stroke="#fff" stroke-width="1.3"><title>${fmt(m.f, 2)} kHz: ${fmt(val, 1)}</title></circle>`;
+          }).join('');
+        }
+
+        const xFc = toX(Math.min(maxF, fcK));
+        const fcMarker = fcK <= maxF
+          ? `<line x1="${xFc.toFixed(1)}" y1="${padT}" x2="${xFc.toFixed(1)}" y2="${H - padB}" stroke="#059669" stroke-dasharray="5 3" stroke-width="1.5"/>` +
+            `<text x="${(xFc + 5).toFixed(1)}" y="${padT + 14}" font-size="11" font-weight="800" fill="#059669">f_c = ${fmt(fcK, 2)} kHz</text>`
+          : '';
+
+        const curVal = unit === 'db' ? gainDb : (unit === 'vpk' ? vinPkMv * gain : vinEffMv * gain);
+        const curDot = `<circle cx="${toX(fK).toFixed(1)}" cy="${toY(curVal).toFixed(1)}" r="5" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>`;
+
+        svg.innerHTML = grid.join('') + fcMarker +
+          `<path d="${pts.join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.6"/>` +
+          expDots + curDot;
+
+        // Fill table
+        const tbody = $('rc1Table').querySelector('tbody');
+        tbody.innerHTML = lab1Measurements.map(m => {
+          const g = 1 / Math.hypot(1, m.f / fcK);
+          const teoPk = (vinPkMv / 1000) * g;
+          const teoEff = (vinEffMv / 1000) * g;
+          const err = ((m.vpk - teoPk) / teoPk) * 100;
+          return `<tr>
+            <td class="mono">${fmt(m.f, 2)}</td>
+            <td class="mono">${fmt(m.veff, 3)}</td>
+            <td class="mono">${fmt(teoEff, 3)}</td>
+            <td class="mono">${fmt(m.vpk, 3)}</td>
+            <td class="mono">${fmt(teoPk, 3)}</td>
+            <td class="mono">${err >= 0 ? '+' : ''}${fmt(err, 1)}%</td>
+          </tr>`;
+        }).join('');
+      }
+      ['rc1R', 'rc1C', 'rc1Vin', 'rc1F', 'rc1Unit', 'rc1ShowExp'].forEach(id => $(id).addEventListener('input', updateRC1));
+
+      /* ===========================================================
+         MODULE 2C: LAB 2 RISONANZA RLC SERIE
+         =========================================================== */
+      $('lab2CapLab').addEventListener('click', () => {
+        $('rlc2R').value = 100; $('rlc2L').value = 1; $('rlc2C').value = 10; $('rlc2F').value = 50.3; $('rlc2E').value = 2;
+        updateRLC2();
+      });
+      $('lab2CapTeo').addEventListener('click', () => {
+        $('rlc2R').value = 100; $('rlc2L').value = 1; $('rlc2C').value = 10.1; $('rlc2F').value = 50.0; $('rlc2E').value = 2;
+        updateRLC2();
+      });
+
+      function updateRLC2() {
+        const R = Number($('rlc2R').value);
+        const Rtot = R + 1; // + R_shunt 1 Ohm
+        const L = Number($('rlc2L').value) * 1e-3;
+        const C = Number($('rlc2C').value) * 1e-9;
+        const f = Number($('rlc2F').value) * 1e3;
+        const E = Number($('rlc2E').value);
+
+        const fr = 1 / (2 * Math.PI * Math.sqrt(L * C));
+        const wr = 2 * Math.PI * fr;
+        const Q = (wr * L) / Rtot;
+        const bw = fr / Q;
+        const w = 2 * Math.PI * f;
+        const X = w * L - 1 / (w * C);
+        const Z = Math.hypot(Rtot, X);
+        const I = E / Z;
+        const phiRad = Math.atan2(X, Rtot);
+        const phiDeg = phiRad * 180 / Math.PI;
+
+        $('rlc2ROut').textContent = `${fmt(R, 0)} Ω (tot ${fmt(Rtot, 0)})`;
+        $('rlc2LOut').textContent = `${fmt(L * 1e3, 2)} mH`;
+        $('rlc2COut').textContent = `${fmt(C * 1e9, 1)} nF`;
+        $('rlc2FOut').textContent = `${fmt(f / 1000, 1)} kHz`;
+        $('rlc2EOut').textContent = `${fmt(E, 1)} V`;
+
+        $('rlc2Kpis').innerHTML = [
+          kpiHtml('Freq. risonanza f_r', `${fmt(fr / 1000, 2)} kHz`, 'green'),
+          kpiHtml('Fattore di merito Q', fmt(Q, 2)),
+          kpiHtml('Banda Δf (−3 dB)', `${fmt(bw / 1000, 2)} kHz`),
+          kpiHtml('Impedenza Z @ f', `${fmt(Z, 1)} Ω`, 'blue'),
+          kpiHtml('Corrente I @ f', `${fmt(I * 1000, 2)} mA`, 'rose'),
+          kpiHtml('Sfasamento φ_Z', `${fmt(phiDeg, 1)}°`)
+        ].join('');
+
+        // Bode-like linear sweep 10..100 kHz
+        const svg = $('rlc2BodeSvg');
+        const W = 500, H = 270, padL = 48, padR = 42, padT = 20, padB = 34;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const iMaxPeak = (E / Rtot) * 1000;
+        const toX = fk => padL + pw * (fk - 10) / 90;
+        const toYi = imA => padT + ph * (1 - imA / (iMaxPeak * 1.1));
+        const toYp = deg => padT + ph * (0.5 - deg / 180);
+
+        let g = [];
+        for (let fk = 10; fk <= 100; fk += 15) {
+          const x = toX(fk);
+          g.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#f1f5f9"/>`);
+          g.push(`<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#64748b">${fk}k</text>`);
+        }
+        g.push(`<line x1="${padL}" y1="${toYp(0)}" x2="${W - padR}" y2="${toYp(0)}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`);
+
+        let iPath = [], pPath = [];
+        for (let k = 0; k <= 180; k++) {
+          const fk = 10 + 90 * k / 180;
+          const wk = 2 * Math.PI * fk * 1000;
+          const Xk = wk * L - 1 / (wk * C);
+          const Zk = Math.hypot(Rtot, Xk);
+          const Ik = (E / Zk) * 1000;
+          const pk = Math.atan2(Xk, Rtot) * 180 / Math.PI;
+          iPath.push(`${k ? 'L' : 'M'}${toX(fk).toFixed(1)} ${toYi(Ik).toFixed(1)}`);
+          pPath.push(`${k ? 'L' : 'M'}${toX(fk).toFixed(1)} ${toYp(pk).toFixed(1)}`);
+        }
+        const xFr = toX(Math.min(100, Math.max(10, fr / 1000)));
+        const xNow = toX(f / 1000);
+        svg.innerHTML = g.join('') +
+          `<line x1="${xFr.toFixed(1)}" y1="${padT}" x2="${xFr.toFixed(1)}" y2="${H - padB}" stroke="#059669" stroke-dasharray="4 3" stroke-width="1.5"/>` +
+          `<path d="${pPath.join(' ')}" fill="none" stroke="#9333ea" stroke-width="1.8" opacity="0.7"/>` +
+          `<path d="${iPath.join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.6"/>` +
+          `<circle cx="${xNow.toFixed(1)}" cy="${toYi(I * 1000).toFixed(1)}" r="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>` +
+          `<text x="${padL + 6}" y="${padT + 14}" font-size="11" font-weight="700" fill="#2563eb">I max = ${fmt(iMaxPeak, 1)} mA</text>` +
+          `<text x="${W - padR - 4}" y="${padT + 14}" text-anchor="end" font-size="10.5" font-weight="700" fill="#9333ea">+90° / −90°</text>`;
+
+        // Scope phase comparison e(t) vs i(t)
+        const scSvg = $('rlc2ScopeSvg');
+        const SW = 460, SH = 270, spL = 24, spR = 20, spT = 22, spB = 26;
+        const spw = SW - spL - spR, sph = SH - spT - spB, scy = spT + sph / 2;
+        let ePts = [], iPts = [];
+        const iRatio = I * Rtot / E; // relative amplitude compared to resonance peak
+        for (let k = 0; k <= 140; k++) {
+          const th = 4 * Math.PI * k / 140;
+          const x = spL + spw * k / 140;
+          const ye = scy - Math.sin(th) * (sph * 0.40);
+          const yi = scy - Math.sin(th - phiRad) * (sph * 0.36 * Math.max(0.12, iRatio));
+          ePts.push(`${k ? 'L' : 'M'}${x.toFixed(1)} ${ye.toFixed(1)}`);
+          iPts.push(`${k ? 'L' : 'M'}${x.toFixed(1)} ${yi.toFixed(1)}`);
+        }
+        scSvg.innerHTML = `<line x1="${spL}" y1="${scy}" x2="${SW - spR}" y2="${scy}" stroke="#334155"/>` +
+          `<path d="${ePts.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2.3"/>` +
+          `<path d="${iPts.join(' ')}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>` +
+          `<text x="${spL + 6}" y="${spT + 14}" font-size="11" font-weight="700" fill="#e2e8f0">${phiDeg > 2 ? 'Induttivo: I in ritardo di ' + fmt(phiDeg, 1) + '°' : (phiDeg < -2 ? 'Capacitivo: I in anticipo di ' + fmt(-phiDeg, 1) + '°' : 'In risonanza: E e I in fase (φ ≈ 0°)')}</text>`;
+      }
+      ['rlc2R', 'rlc2L', 'rlc2C', 'rlc2F', 'rlc2E'].forEach(id => $(id).addEventListener('input', updateRLC2));
+
+      /* ===========================================================
+         MODULE 3A: DIODO 1N4148 & RETTA DI CARICO (LAB 6)
+         =========================================================== */
+      // 28 real points measured on 1N4148 from notebook p. 58 (E, Vd, Id_mA)
+      const lab6Points = [
+        [0.5,0.256,0.0],[0.7,0.350,0.0],[0.9,0.463,0.0],[1.1,0.546,0.1],
+        [1.3,0.595,0.4],[1.5,0.631,0.9],[1.7,0.657,1.5],[1.9,0.674,2.1],
+        [2.1,0.686,2.7],[2.3,0.696,3.2],[2.5,0.703,3.7],[2.7,0.712,4.3],
+        [2.9,0.719,5.0],[3.1,0.726,5.7],[3.3,0.733,6.5],[3.5,0.739,7.2],
+        [4.0,0.750,8.8],[4.5,0.759,10.2],[5.0,0.767,11.6],[5.5,0.774,13.1],
+        [6.0,0.782,14.8],[6.5,0.790,16.8],[7.0,0.797,18.7],[7.5,0.803,20.5],
+        [8.0,0.809,22.2],[8.5,0.813,23.8],[9.0,0.817,25.2],[9.5,0.821,26.6]
+      ];
+
+      $('dio6Mid').addEventListener('click', () => { $('dio6E').value = 5; $('dio6R').value = 330; updateDio6(); });
+
+      function diodeId_mA(vd, model) {
+        if (model === 'ideal') return vd > 0 ? 1e4 : 0;
+        if (model === 'thr') return vd > 0.70 ? 1e4 : 0;
+        if (model === 'lin') return vd > 0.65 ? ((vd - 0.65) / 6) * 1000 : 0;
+        // Exponential 1N4148 calibrated near lab points: Is ~ 2.5e-9 A, n*Vt ~ 0.051 V, Rs ~ 2.2 Ohm approx via bisection or direct Shockley
+        const Is = 2.5e-6; // mA
+        const nVt = 0.051;
+        return Math.min(200, Is * (Math.exp(Math.min(vd, 1.2) / nVt) - 1));
+      }
+
+      function solveDio6(E, R, model) {
+        if (model === 'ideal') return { vd: 0, id: (E / R) * 1000 };
+        if (model === 'thr') {
+          if (E <= 0.7) return { vd: E, id: 0 };
+          return { vd: 0.70, id: ((E - 0.70) / R) * 1000 };
+        }
+        if (model === 'lin') {
+          if (E <= 0.65) return { vd: E, id: 0 };
+          const idA = (E - 0.65) / (R + 6);
+          return { vd: 0.65 + 6 * idA, id: idA * 1000 };
+        }
+        // Bisection on f(vd) = vd + R*(Id_mA(vd)/1000) - E = 0
+        let lo = 0, hi = Math.min(1.2, E);
+        for (let k = 0; k < 50; k++) {
+          const mid = (lo + hi) / 2;
+          const lhs = mid + R * (diodeId_mA(mid, 'exp') / 1000);
+          if (lhs < E) lo = mid; else hi = mid;
+        }
+        const vd = (lo + hi) / 2;
+        return { vd, id: ((E - vd) / R) * 1000 };
+      }
+
+      function updateDio6() {
+        const E = Number($('dio6E').value);
+        const R = Number($('dio6R').value);
+        const model = $('dio6Model').value;
+        const showExp = $('dio6ShowExp').checked;
+
+        $('dio6EOut').textContent = `${fmt(E, 1)} V`;
+        $('dio6ROut').textContent = `${fmt(R, 0)} Ω`;
+
+        const q = solveDio6(E, R, model);
+        const pDiss = q.vd * q.id; // mW
+
+        $('dio6Kpis').innerHTML = [
+          kpiHtml('Tensione V_D (punto Q)', `${fmt(q.vd, 3)} V`, 'green'),
+          kpiHtml('Corrente I_D (punto Q)', `${fmt(q.id, 2)} mA`, 'blue'),
+          kpiHtml('Corrente c.c. E / R', `${fmt((E / R) * 1000, 1)} mA`),
+          kpiHtml('Potenza diodo P_D', `${fmt(pDiss, 1)} mW`)
+        ].join('');
+
+        // Plot Vd in [0..1.05 V], Id in [0..maxY]
+        const svg = $('dio6Svg');
+        const W = 640, H = 310, padL = 52, padR = 22, padT = 20, padB = 34;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const maxV = 1.05;
+        const maxI = Math.max(30, Math.min(80, Math.ceil(Math.max(q.id * 1.25, 30) / 10) * 10));
+        const toX = v => padL + pw * Math.max(0, Math.min(maxV, v)) / maxV;
+        const toY = imA => padT + ph * (1 - Math.max(0, Math.min(maxI, imA)) / maxI);
+
+        let g = [];
+        for (let v = 0; v <= 1.01; v += 0.2) {
+          const x = toX(v);
+          g.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#f1f5f9"/>`);
+          g.push(`<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="#64748b">${fmt(v, 1)} V</text>`);
+        }
+        for (let j = 0; j <= 5; j++) {
+          const imA = maxI * j / 5;
+          const y = toY(imA);
+          g.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0"/>`);
+          g.push(`<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${fmt(imA, 0)} mA</text>`);
+        }
+
+        // Characteristic curve
+        let dPts = [];
+        if (model === 'exp') {
+          for (let k = 0; k <= 120; k++) {
+            const v = maxV * k / 120;
+            const imA = diodeId_mA(v, 'exp');
+            dPts.push(`${k ? 'L' : 'M'}${toX(v).toFixed(1)} ${toY(imA).toFixed(1)}`);
+          }
+        } else if (model === 'lin') {
+          dPts = [`M${toX(0)} ${toY(0)}`, `L${toX(0.65)} ${toY(0)}`, `L${toX(Math.min(maxV, 0.65 + 6 * maxI / 1000)).toFixed(1)} ${toY(maxI).toFixed(1)}`];
+        } else {
+          const vth = model === 'ideal' ? 0 : 0.70;
+          dPts = [`M${toX(0)} ${toY(0)}`, `L${toX(vth)} ${toY(0)}`, `L${toX(vth)} ${toY(maxI)}`];
+        }
+
+        // Load line I = (E - Vd)/R inside viewport Vd in [0..maxV]
+        const iAt0 = (E / R) * 1000;
+        const iAtEnd = ((E - maxV) / R) * 1000;
+        let lx1 = 0, ly1 = iAt0, lx2 = maxV, ly2 = iAtEnd;
+        if (ly1 > maxI) { ly1 = maxI; lx1 = E - (maxI / 1000) * R; }
+        if (ly2 < 0) { ly2 = 0; lx2 = E; }
+        const loadLine = (lx1 <= maxV && lx2 >= 0)
+          ? `<line x1="${toX(Math.max(0, lx1)).toFixed(1)}" y1="${toY(Math.max(0, ly1)).toFixed(1)}" x2="${toX(Math.min(maxV, lx2)).toFixed(1)}" y2="${toY(Math.max(0, ly2)).toFixed(1)}" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6 3"/>`
+          : '';
+
+        const expDots = showExp ? lab6Points.map(pt =>
+          `<circle cx="${toX(pt[1]).toFixed(1)}" cy="${toY(pt[2]).toFixed(1)}" r="3.4" fill="#ea580c" stroke="#fff" stroke-width="1"><title>E=${fmt(pt[0],1)}V → Vd=${fmt(pt[1],3)}V, Id=${fmt(pt[2],1)}mA</title></circle>`
+        ).join('') : '';
+
+        const qx = toX(q.vd), qy = toY(q.id);
+        svg.innerHTML = g.join('') +
+          `<path d="${dPts.join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.6"/>` +
+          loadLine + expDots +
+          `<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="6" fill="#059669" stroke="#fff" stroke-width="2"/>` +
+          `<text x="${Math.min(W - 120, qx + 10).toFixed(1)}" y="${Math.max(padT + 15, qy - 10).toFixed(1)}" font-size="11.5" font-weight="800" fill="#059669">Q (${fmt(q.vd, 2)} V · ${fmt(q.id, 1)} mA)</text>`;
+      }
+      ['dio6E', 'dio6R', 'dio6Model', 'dio6ShowExp'].forEach(id => $(id).addEventListener('input', updateDio6));
+
+      /* ===========================================================
+         MODULE 3B: RADDRIZZATORI, FILTRO C & SONDA LAB 7
+         =========================================================== */
+      $('rectPresetRipple').addEventListener('click', () => {
+        $('rectTopo').value = 'bridge';
+        $('rectFreq').value = '50';
+        $('rectV').value = 12;
+        $('rectR').value = 1000;
+        $('rectC').value = 38;
+        $('rectProbeErr').checked = false;
+        updateRect();
+      });
+
+      function updateRect() {
+        const topo = $('rectTopo').value;
+        const f = Number($('rectFreq').value);
+        const Vsm = Number($('rectV').value);
+        const RL = Number($('rectR').value);
+        const CuF = Number($('rectC').value);
+        const useDrop = $('rectDrop').checked;
+        const probeErr = $('rectProbeErr').checked;
+
+        $('rectVOut').textContent = `${fmt(Vsm, 1)} V`;
+        $('rectROut').textContent = `${fmt(RL, 0)} Ω`;
+        $('rectCOut').textContent = CuF === 0 ? '0 µF (OFF)' : `${fmt(CuF, 0)} µF`;
+
+        const drops = useDrop ? (topo === 'bridge' ? 1.4 : 0.7) : 0;
+        const VpeakOut = Math.max(0, Vsm - drops);
+        const pulses = topo === 'half' ? 1 : 2;
+
+        // Realistic simulation over 2.5 periods at steady state to measure ripple & average
+        const T = 1 / f;
+        const C = CuF * 1e-6;
+        const N = 600;
+        const dt = (2 * T) / N;
+        let vc = 0;
+        // Pre-warm 2 cycles if C > 0
+        const stepsWarm = C > 0 ? N * 2 : 0;
+        const evalTarget = (theta) => {
+          const s = Math.sin(theta);
+          const raw = topo === 'half' ? Math.max(0, Vsm * s) : Math.abs(Vsm * s);
+          return Math.max(0, raw - drops);
+        };
+        for (let k = 0; k < stepsWarm; k++) {
+          const vTgt = evalTarget(2 * Math.PI * f * k * dt);
+          if (vTgt >= vc) vc = vTgt;
+          else vc = vc * Math.exp(-dt / (RL * C));
+        }
+
+        const outVals = [];
+        const inVals = [];
+        for (let k = 0; k <= N; k++) {
+          const theta = 4 * Math.PI * k / N;
+          const vin = Vsm * Math.sin(theta);
+          inVals.push(vin);
+          if (probeErr) {
+            // Oscilloscope CH2 referenced across diode before R: clamps positive at +0.7V (or drops) and lets negative half pass!
+            const vg = useDrop ? 0.7 : 0;
+            outVals.push(vin > vg ? vg : vin);
+          } else {
+            const vTgt = evalTarget(theta);
+            if (C > 0) {
+              if (vTgt >= vc) vc = vTgt;
+              else vc = vc * Math.exp(-dt / (RL * C));
+              outVals.push(vc);
+            } else {
+              outVals.push(vTgt);
+            }
+          }
+        }
+
+        // Compute stats from second half of buffer (steady state)
+        const slice = outVals.slice(Math.floor(N / 2));
+        const vMin = Math.min(...slice);
+        const vMax = Math.max(...slice);
+        const vAvg = slice.reduce((a, b) => a + b, 0) / slice.length;
+        const dv = vMax - vMin;
+        // Theoretical ripple factor formula from notebook p. 62: r = 1 / (4 sqrt(3) f C RL) for full wave, or 2x for half wave
+        const rTeo = C > 0 ? (topo === 'half' ? 1 / (2 * Math.sqrt(3) * f * C * RL) : 1 / (4 * Math.sqrt(3) * f * C * RL)) : null;
+
+        const v0dcTeo = topo === 'half' ? VpeakOut / Math.PI : (2 * VpeakOut) / Math.PI;
+        const ifm = VpeakOut / RL;
+        const ifav = ifm / Math.PI; // per diode!
+        const vrrm = topo === 'center' ? 2 * Vsm : Vsm;
+
+        $('rectKpis').innerHTML = [
+          kpiHtml('Picco uscita V_out,max', `${fmt(vMax, 2)} V`, 'green'),
+          kpiHtml('Valore medio V_0DC', `${fmt(C > 0 ? vAvg : v0dcTeo, 2)} V`, 'blue'),
+          kpiHtml('Ripple picco-picco ΔV₀', C > 0 ? `${fmt(dv, 2)} V (${rTeo ? fmt(Math.min(100, rTeo * 100), 1) + '% teo' : ''})` : 'Non filtrato'),
+          kpiHtml('Tensione inversa V_RRM', `${fmt(vrrm, 1)} V`, 'amber')
+        ].join('');
+
+        // Draw SVG
+        const svg = $('rectSvg');
+        const W = 640, H = 265, padL = 44, padR = 16, padT = 18, padB = 24;
+        const pw = W - padL - padR, ph = H - padT - padB, cy = padT + ph / 2;
+        const scaleY = (ph * 0.43) / Math.max(Vsm, 1);
+
+        let grid = `<line x1="${padL}" y1="${cy}" x2="${W - padR}" y2="${cy}" stroke="#334155" stroke-width="1.2"/>`;
+        for (let i = 0; i <= 4; i++) {
+          const x = padL + pw * i / 4;
+          grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#1e293b"/>`;
+        }
+        const inPath = inVals.map((v, k) => `${k ? 'L' : 'M'}${(padL + pw * k / N).toFixed(1)} ${(cy - v * scaleY).toFixed(1)}`).join(' ');
+        const outPath = outVals.map((v, k) => `${k ? 'L' : 'M'}${(padL + pw * k / N).toFixed(1)} ${(cy - v * scaleY).toFixed(1)}`).join(' ');
+
+        svg.innerHTML = grid +
+          `<path d="${inPath}" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>` +
+          `<path d="${outPath}" fill="none" stroke="${probeErr ? '#fb7185' : '#34d399'}" stroke-width="2.8"/>` +
+          `<text x="${padL + 6}" y="${padT + 14}" font-size="11" font-weight="800" fill="${probeErr ? '#fda4af' : '#6ee7b7'}">${probeErr ? 'ERRORE SONDA: leggi il diodo (+0,7 V bloccati, semionda negativa integra!)' : (C > 0 ? 'Uscita raddrizzata + filtro C (scarica su RL)' : 'Uscita raddrizzata senza condensatore')}</text>`;
+
+        // Comparative table from notebook p. 61
+        const tbody = $('rectTable').querySelector('tbody');
+        const selCol = topo === 'half' ? 1 : (topo === 'center' ? 2 : 3);
+        const rows = [
+          ['V_0DC (senza C)', 'V_Sm / π', '2·V_Sm / π', '2·V_Sm / π', `${fmt(v0dcTeo, 2)} V`],
+          ['I_FM (picco diodo)', 'V_Sm / R_L', 'V_Sm / R_L', 'V_Sm / R_L', `${fmt(ifm * 1000, 1)} mA`],
+          ['I_F(AV) (media diodo)', 'V_Sm / (π R_L)', 'V_Sm / (π R_L)', 'V_Sm / (π R_L)', `${fmt(ifav * 1000, 1)} mA`],
+          ['V_RRM (inversa max)', 'V_Sm', '2·V_Sm', 'V_Sm', `${fmt(vrrm, 1)} V`]
+        ];
+        tbody.innerHTML = rows.map(r => `<tr>${r.map((c, idx) => `<td class="${idx === selCol ? 'hl' : ''} ${idx === 4 ? 'mono' : ''}">${c}</td>`).join('')}</tr>`).join('');
+      }
+      ['rectTopo', 'rectFreq', 'rectV', 'rectR', 'rectC', 'rectDrop', 'rectProbeErr'].forEach(id => $(id).addEventListener('input', updateRect));
+
+      /* ===========================================================
+         MODULE 3C: DIODO ZENER
+         =========================================================== */
+      function updateZener() {
+        const Vin = Number($('zenVin').value);
+        const Rs = Number($('zenRs').value);
+        const RL = Number($('zenRl').value);
+        const Vz = Number($('zenVz').value);
+
+        $('zenVinOut').textContent = `${fmt(Vin, 1)} V`;
+        $('zenRsOut').textContent = `${fmt(Rs, 0)} Ω`;
+        $('zenRlOut').textContent = `${fmt(RL, 0)} Ω`;
+
+        const Vth = Vin * RL / (Rs + RL);
+        const active = Vth >= Vz;
+        const Vout = active ? Vz : Vth;
+        const Is = (Vin - Vout) / Rs;
+        const IL = Vout / RL;
+        const Iz = Math.max(0, Is - IL);
+        const Pz = Vz * Iz;
+
+        const b = $('zenBadge');
+        b.className = active ? 'badge green' : 'badge amber';
+        b.textContent = active ? `Zener ON · stabilizza a ${fmt(Vz, 1)} V` : `Zener OFF (V_th = ${fmt(Vth, 2)} V < V_Z)`;
+
+        $('zenKpis').innerHTML = [
+          kpiHtml('Tensione uscita V_out', `${fmt(Vout, 2)} V`, active ? 'green' : 'amber'),
+          kpiHtml('Corrente serie I_S', `${fmt(Is * 1000, 1)} mA`),
+          kpiHtml('Corrente carico I_L', `${fmt(IL * 1000, 1)} mA`),
+          kpiHtml('Corrente Zener I_Z', `${fmt(Iz * 1000, 1)} mA`, 'blue'),
+          kpiHtml('Potenza Zener P_Z', `${fmt(Pz * 1000, 1)} mW`)
+        ].join('');
+
+        const svg = $('zenSvg');
+        const W = 640, H = 280, padL = 50, padR = 20, padT = 20, padB = 34;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const maxVin = 24, maxVout = 14;
+        const toX = v => padL + pw * v / maxVin;
+        const toY = v => padT + ph * (1 - Math.min(maxVout, v) / maxVout);
+        let g = [];
+        for (let v = 0; v <= 24; v += 4) {
+          g.push(`<line x1="${toX(v)}" y1="${padT}" x2="${toX(v)}" y2="${H - padB}" stroke="#f1f5f9"/>`);
+          g.push(`<text x="${toX(v)}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="#64748b">${v}V</text>`);
+        }
+        for (let v = 0; v <= maxVout; v += 2) {
+          g.push(`<line x1="${padL}" y1="${toY(v)}" x2="${W - padR}" y2="${toY(v)}" stroke="#e2e8f0"/>`);
+          g.push(`<text x="${padL - 7}" y="${toY(v) + 4}" text-anchor="end" font-size="10" fill="#64748b">${v}V</text>`);
+        }
+        const vKnee = Vz * (Rs + RL) / RL;
+        const pts = [[0, 0], [Math.min(maxVin, vKnee), Math.min(Vz, maxVin * RL / (Rs + RL))]];
+        if (vKnee < maxVin) pts.push([maxVin, Vz]);
+        const path = pts.map((p, i) => `${i ? 'L' : 'M'}${toX(p[0]).toFixed(1)} ${toY(p[1]).toFixed(1)}`).join(' ');
+        svg.innerHTML = g.join('') +
+          `<path d="${path}" fill="none" stroke="#2563eb" stroke-width="2.8"/>` +
+          `<circle cx="${toX(Vin).toFixed(1)}" cy="${toY(Vout).toFixed(1)}" r="5.5" fill="#059669" stroke="#fff" stroke-width="2"/>` +
+          `<text x="${Math.min(W - 140, toX(Vin) + 8).toFixed(1)}" y="${Math.max(padT + 14, toY(Vout) - 8).toFixed(1)}" font-size="11" font-weight="800" fill="#059669">(${fmt(Vin, 1)}V → ${fmt(Vout, 2)}V)</text>`;
+      }
+      ['zenVin', 'zenRs', 'zenRl', 'zenVz'].forEach(id => $(id).addEventListener('input', updateZener));
+
+      /* ===========================================================
+         MODULE 4A: TRANSISTOR BJT ANALISI PARTITORE (LAB 8)
+         =========================================================== */
+      $('bjtLoadLab8').addEventListener('click', () => {
+        $('bjtVcc').value = 12; $('bjtHfe').value = 290; $('bjtR1').value = 33000; $('bjtR2').value = 6800; $('bjtRc').value = 2700; $('bjtRe').value = 680;
+        updateBJT();
+      });
+      $('bjtLoadLab9').addEventListener('click', () => {
+        $('bjtVcc').value = 12; $('bjtHfe').value = 90; $('bjtR1').value = 2700; $('bjtR2').value = 560; $('bjtRc').value = 240; $('bjtRe').value = 62;
+        updateBJT();
+      });
+
+      function updateBJT() {
+        const Vcc = Math.max(1, Number($('bjtVcc').value) || 12);
+        const hFE = Math.max(5, Number($('bjtHfe').value) || 100);
+        const R1 = Math.max(10, Number($('bjtR1').value) || 10000);
+        const R2 = Math.max(10, Number($('bjtR2').value) || 2200);
+        const Rc = Math.max(1, Number($('bjtRc').value) || 1000);
+        const Re = Math.max(0, Number($('bjtRe').value) || 0);
+
+        const RB = (R1 * R2) / (R1 + R2);
+        const VBB = Vcc * (R2 / (R1 + R2));
+        const VbeOn = 0.70, VbeSat = 0.80, VceSat = 0.20;
+
+        let zone = 'Zona attiva';
+        let zoneCls = 'green';
+        let IB = 0, IC = 0, IE = 0, VCE = Vcc, VBE = VBB;
+
+        if (VBB <= VbeOn) {
+          zone = 'Interdizione (V_BB ≤ 0,7 V)';
+          zoneCls = 'amber';
+        } else {
+          const ibAct = (VBB - VbeOn) / (RB + (hFE + 1) * Re);
+          const icAct = hFE * ibAct;
+          const ieAct = icAct + ibAct;
+          const vceAct = Vcc - Rc * icAct - Re * ieAct;
+
+          if (vceAct > VceSat) {
+            IB = ibAct; IC = icAct; IE = ieAct; VCE = vceAct; VBE = VbeOn;
+          } else {
+            zone = 'Saturazione (V_CE ≈ 0,2 V)';
+            zoneCls = 'rose';
+            VCE = VceSat; VBE = VbeSat;
+            // Solve 2-equation loop in saturation:
+            // Vcc - VceSat = Rc*IC + Re*(IC + IB) ; VBB - VbeSat = RB*IB + Re*(IC + IB)
+            const det = (Rc + Re) * (RB + Re) - Re * Re;
+            IC = ((Vcc - VceSat) * (RB + Re) - (VBB - VbeSat) * Re) / det;
+            IB = ((Rc + Re) * (VBB - VbeSat) - Re * (Vcc - VceSat)) / det;
+            IE = IC + IB;
+          }
+        }
+
+        const badge = $('bjtZoneBadge');
+        badge.className = `badge ${zoneCls}`;
+        badge.textContent = zone;
+
+        const icSatMax = (Vcc - VceSat) / (Rc + Re);
+
+        $('bjtKpis').innerHTML = [
+          kpiHtml('Equiv. Thevenin V_BB / R_B', `${fmt(VBB, 2)} V · ${formatEng(RB, 'Ω')}`),
+          kpiHtml('Corrente base I_B', formatEng(IB, 'A')),
+          kpiHtml('Corrente collettore I_C', formatEng(IC, 'A'), 'blue'),
+          kpiHtml('Tensione V_CE', `${fmt(VCE, 2)} V`, zoneCls),
+          kpiHtml('I_C saturazione (retta)', formatEng(icSatMax, 'A'))
+        ].join('');
+
+        // Draw Collector Output Characteristic + Static Load Line
+        const svg = $('bjtSvg');
+        const W = 640, H = 310, padL = 54, padR = 22, padT = 20, padB = 34;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const maxV = Vcc * 1.05;
+        const maxI = Math.max(icSatMax * 1.15, IC * 1.25, 0.001);
+        const toX = v => padL + pw * Math.max(0, Math.min(maxV, v)) / maxV;
+        const toY = i => padT + ph * (1 - Math.max(0, Math.min(maxI, i)) / maxI);
+
+        let g = [];
+        for (let k = 0; k <= 4; k++) {
+          const v = (Vcc * k) / 4;
+          g.push(`<line x1="${toX(v)}" y1="${padT}" x2="${toX(v)}" y2="${H - padB}" stroke="#f1f5f9"/>`);
+          g.push(`<text x="${toX(v)}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="#64748b">${fmt(v, 1)}V</text>`);
+        }
+        for (let j = 0; j <= 4; j++) {
+          const i = (maxI * j) / 4;
+          g.push(`<line x1="${padL}" y1="${toY(i)}" x2="${W - padR}" y2="${toY(i)}" stroke="#e2e8f0"/>`);
+          g.push(`<text x="${padL - 7}" y="${toY(i) + 4}" text-anchor="end" font-size="10" fill="#64748b">${fmt(i * 1000, 1)} mA</text>`);
+        }
+
+        // Family of collector curves (0.5 IB, 1.0 IB, 1.5 IB)
+        const baseLevels = IB > 0 ? [0.5 * IB, IB, 1.5 * IB] : [icSatMax / (2 * hFE), icSatMax / hFE];
+        const curves = baseLevels.map((ibL, idx) => {
+          const icPlat = hFE * ibL;
+          if (icPlat > maxI) return '';
+          let pts = [];
+          for (let k = 0; k <= 60; k++) {
+            const v = (maxV * k) / 60;
+            const satEnv = 1 - Math.exp(-v / 0.14);
+            const icCurve = icPlat * satEnv * (1 + v / 80);
+            pts.push(`${k ? 'L' : 'M'}${toX(v).toFixed(1)} ${toY(icCurve).toFixed(1)}`);
+          }
+          const isMain = IB > 0 && idx === 1;
+          return `<path d="${pts.join(' ')}" fill="none" stroke="${isMain ? '#2563eb' : '#94a3b8'}" stroke-width="${isMain ? 2 : 1.3}" opacity="${isMain ? 0.9 : 0.65}"/>`;
+        }).join('');
+
+        // Static load line: Vce = Vcc - (Rc+Re)*Ic (approx IE ~ IC)
+        const ic0 = Vcc / (Rc + Re);
+        const loadLine = `<line x1="${toX(0).toFixed(1)}" y1="${toY(Math.min(maxI, ic0)).toFixed(1)}" x2="${toX(Vcc).toFixed(1)}" y2="${toY(0).toFixed(1)}" stroke="#dc2626" stroke-width="2.5"/>`;
+
+        const qx = toX(VCE), qy = toY(IC);
+        svg.innerHTML = g.join('') + curves + loadLine +
+          `<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="6" fill="#059669" stroke="#fff" stroke-width="2"/>` +
+          `<text x="${Math.min(W - 140, qx + 10).toFixed(1)}" y="${Math.max(padT + 14, qy - 10).toFixed(1)}" font-size="11.5" font-weight="800" fill="#059669">Q (${fmt(VCE, 2)} V · ${formatEng(IC, 'A')})</text>`;
+      }
+      ['bjtVcc', 'bjtHfe', 'bjtR1', 'bjtR2', 'bjtRc', 'bjtRe'].forEach(id => $(id).addEventListener('input', updateBJT));
+
+      /* ===========================================================
+         MODULE 4B: PROGETTO 10 PASSI BJT (LAB 9)
+         =========================================================== */
+      const e24 = [1.0,1.1,1.2,1.3,1.5,1.6,1.8,2.0,2.2,2.4,2.7,3.0,3.3,3.6,3.9,4.3,4.7,5.1,5.6,6.2,6.8,7.5,8.2,9.1];
+      function nearestE24(val) {
+        if (val <= 0) return 0;
+        const exp = Math.floor(Math.log10(val));
+        const pow = 10 ** exp;
+        const m = val / pow;
+        let best = e24[0] * pow, bestD = Infinity;
+        for (const dec of [pow, pow * 10]) {
+          for (const k of e24) {
+            const c = k * dec;
+            const d = Math.abs(c - val);
+            if (d < bestD) { bestD = d; best = c; }
+          }
+        }
+        return best;
+      }
+
+      function updateDesign() {
+        const Vcc = Math.max(3, Number($('desVcc').value) || 12);
+        const Ic = Math.max(0.5, Number($('desIc').value) || 20) * 1e-3;
+        const hFE = Math.max(10, Number($('desHfe').value) || 90);
+        const ratio = Math.max(2, Number($('desRatio').value) || 7.5);
+        const round = $('desRound').checked;
+
+        const Vce = Vcc / 2;
+        const Ve = 0.1 * Vcc;
+        const Re = Ve / Ic;
+        const RB = ratio * Re;
+        const IB = Ic / hFE;
+        const Vbe = 0.7;
+        const VBB = RB * IB + Vbe + Ve;
+        const R1 = (Vcc / VBB) * RB;
+        const Rc = (Vcc - Vce - Ve) / Ic;
+        const R2 = (Vcc / (Vcc - VBB)) * RB;
+        const IE = Ic + IB;
+
+        const ReC = nearestE24(Re), RcC = nearestE24(Rc), R1C = nearestE24(R1), R2C = nearestE24(R2);
+        const showC = (v, vc) => round ? `${fmtAuto(v)} Ω → E24: <b>${formatEng(vc, 'Ω')}</b>` : `${fmtAuto(v)} Ω`;
+
+        const steps = [
+          ['1 · V_CE progetto', 'V_CE ≤ V_CC / 2', `${fmt(Vce, 2)} V`],
+          ['2 · Tensione emettitore', 'V_E = 0,1 · V_CC', `${fmt(Ve, 2)} V`],
+          ['3 · Resistenza R_E', 'R_E = V_E / I_C', showC(Re, ReC)],
+          ['4 · Resistenza di base R_B', `R_B = ${fmt(ratio, 1)} · R_E`, `${fmtAuto(RB)} Ω`],
+          ['5 · Corrente base I_B', 'I_B = I_C / h_FE', formatEng(IB, 'A')],
+          ['6 · Tensione Thevenin V_BB', 'V_BB = R_B·I_B + 0,7 + V_E', `${fmt(VBB, 3)} V`],
+          ['7 · Resistenza R₁', 'R₁ = (V_CC / V_BB) · R_B', showC(R1, R1C)],
+          ['8 · Resistenza collettore R_C', 'R_C = (V_CC − V_CE − V_E)/I_C', showC(Rc, RcC)],
+          ['9 · Resistenza R₂', 'R₂ = V_CC/(V_CC − V_BB) · R_B', showC(R2, R2C)],
+          ['10 · Corrente emettitore I_E', 'I_E = I_C + I_B', formatEng(IE, 'A')]
+        ];
+
+        $('desSteps').innerHTML = steps.map(([title, fml, val]) => `
+          <div class="step-card">
+            <span class="s-num">${title}</span>
+            <div style="font-size:11.5px;color:var(--muted)">${fml}</div>
+            <div class="s-val">${val}</div>
+          </div>
+        `).join('');
+      }
+      ['desVcc', 'desIc', 'desHfe', 'desRatio', 'desRound'].forEach(id => $(id).addEventListener('input', updateDesign));
+
+      /* ===========================================================
+         MODULE 5: TRASFORMATORE (LAB 4 & LAB 5)
+         =========================================================== */
+      function updateTrafo() {
+        const V1 = Math.max(1, Number($('trV1').value) || 230);
+        const V2 = Math.max(1, Number($('trV2').value) || 24);
+        const An = Math.max(1, Number($('trAn').value) || 120);
+        const I0 = Math.max(1, Number($('trI0').value) || 55) * 1e-3;
+        const P0 = Math.max(0.05, Number($('trP0').value) || 3.6);
+        const Vcc = Math.max(0.1, Number($('trVcc').value) || 14.5);
+        const Pcc = Math.max(0.05, Number($('trPcc').value) || 5.2);
+        const cosPhi2 = Math.min(1, Math.max(0.3, Number($('trCosphi').value) || 0.9));
+        const alpha = Number($('trAlpha').value);
+
+        $('trAlphaOut').textContent = `${fmt(alpha * 100, 0)}%`;
+
+        const k = V1 / V2;
+        const I1n = An / V1;
+        const I2n = An / V2;
+        // No-load parameters (LAB 4 p. 46)
+        const R0 = (V1 * V1) / P0;
+        const A0 = V1 * I0;
+        const Q0 = Math.sqrt(Math.max(0, A0 * A0 - P0 * P0));
+        const X0 = Q0 > 0 ? (V1 * V1) / Q0 : Infinity;
+        // Short-circuit parameters (LAB 4 p. 47)
+        const R1eq = Pcc / (I1n * I1n);
+        const Z1eq = Vcc / I1n;
+        const Xcc = Math.sqrt(Math.max(0, Z1eq * Z1eq - R1eq * R1eq));
+        const vccPct = (Vcc / V1) * 100;
+        const p0Pct = (P0 / An) * 100;
+        const pccPct = (Pcc / An) * 100;
+
+        // Efficiency at load alpha
+        const P2 = alpha * An * cosPhi2;
+        const Pcu = alpha * alpha * Pcc;
+        const eta = P2 / (P2 + P0 + Pcu);
+        const alphaOpt = Math.sqrt(P0 / Pcc);
+        const etaMax = (alphaOpt * An * cosPhi2) / (alphaOpt * An * cosPhi2 + 2 * P0);
+
+        $('trKpis').innerHTML = [
+          kpiHtml('Rapporto k = V₁/V₂', fmt(k, 2)),
+          kpiHtml('R₀ / X₀ (a vuoto)', `${formatEng(R0, 'Ω')} / ${X0 === Infinity ? '∞' : formatEng(X0, 'Ω')}`),
+          kpiHtml('R₁eq / X_cc (c.to c.to)', `${fmt(R1eq, 1)} / ${fmt(Xcc, 1)} Ω`),
+          kpiHtml('v_cc% / P₀%', `${fmt(vccPct, 1)}% · ${fmt(p0Pct, 1)}%`),
+          kpiHtml('Rendimento η(α)', `${fmt(eta * 100, 2)}%`, 'blue'),
+          kpiHtml('α ottima (η max)', `${fmt(alphaOpt * 100, 0)}% (${fmt(etaMax * 100, 2)}%)`, 'green')
+        ].join('');
+
+        // Equivalent circuit SVG
+        $('trEqSvg').innerHTML = `
+          <line x1="25" y1="65" x2="295" y2="65" stroke="#0f172a" stroke-width="2"/>
+          <line x1="25" y1="195" x2="295" y2="195" stroke="#0f172a" stroke-width="2"/>
+          <line x1="95" y1="65" x2="95" y2="95" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="95" y1="165" x2="95" y2="195" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="150" y1="65" x2="150" y2="95" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="150" y1="165" x2="150" y2="195" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="95" y1="165" x2="150" y2="165" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="95" y1="95" x2="150" y2="95" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="83" y="108" width="24" height="44" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="77" y="135" text-anchor="end" font-size="11" font-weight="800" fill="#1d4ed8">R₀=${formatEng(R0, 'Ω')}</text>
+          <path d="M150 106 C163 106 163 118 150 118 C163 118 163 130 150 130 C163 130 163 142 150 142 C163 142 163 154 150 154" fill="none" stroke="#7c3aed" stroke-width="2.2"/>
+          <text x="166" y="135" font-size="11" font-weight="800" fill="#7c3aed">X₀=${X0 === Infinity ? '∞' : formatEng(X0, 'Ω')}</text>
+
+          <rect x="195" y="53" width="44" height="24" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+          <text x="217" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">R₁eq=${fmt(R1eq, 1)}Ω</text>
+          <path d="M252 65 C252 52 264 52 264 65 C264 52 276 52 276 65 C276 52 288 52 288 65" fill="none" stroke="#059669" stroke-width="2.4"/>
+          <text x="272" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#059669">X_cc=${fmt(Xcc, 1)}Ω</text>
+
+          <circle cx="322" cy="130" r="24" fill="#fff" stroke="#0f172a" stroke-width="2.4"/>
+          <circle cx="348" cy="130" r="24" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+          <line x1="295" y1="65" x2="322" y2="106" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="295" y1="195" x2="322" y2="154" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="348" y1="106" x2="385" y2="65" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="348" y1="154" x2="385" y2="195" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="385" y1="65" x2="455" y2="65" stroke="#0f172a" stroke-width="2"/>
+          <line x1="385" y1="195" x2="455" y2="195" stroke="#0f172a" stroke-width="2"/>
+          <rect x="425" y="96" width="26" height="68" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+          <line x1="438" y1="65" x2="438" y2="96" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="438" y1="164" x2="438" y2="195" stroke="#0f172a" stroke-width="1.8"/>
+          <text x="335" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">k = ${fmt(k, 2)}</text>
+          <text x="438" y="135" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">Z_L</text>
+          <text x="30" y="54" font-size="11" font-weight="800" fill="#0f172a">V₁=${fmt(V1, 0)}V</text>
+          <text x="455" y="54" text-anchor="end" font-size="11" font-weight="800" fill="#0f172a">V₂=${fmt(V2, 0)}V</text>
+        `;
+
+        // Efficiency curve SVG
+        const eSvg = $('trEffSvg');
+        const W = 500, H = 250, padL = 48, padR = 16, padT = 18, padB = 32;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const toX = a => padL + pw * (a - 0.05) / 1.25;
+        const minEta = Math.max(0, Math.floor((etaMax * 100 - 25) / 10) * 10);
+        const toY = pct => padT + ph * (1 - Math.max(0, pct - minEta) / (100 - minEta));
+        let g = [];
+        for (let a = 0.2; a <= 1.25; a += 0.2) {
+          g.push(`<line x1="${toX(a)}" y1="${padT}" x2="${toX(a)}" y2="${H - padB}" stroke="#f1f5f9"/>`);
+          g.push(`<text x="${toX(a)}" y="${H - 11}" text-anchor="middle" font-size="10" fill="#64748b">${Math.round(a * 100)}%</text>`);
+        }
+        for (let p = minEta; p <= 100; p += (100 - minEta) / 4) {
+          g.push(`<line x1="${padL}" y1="${toY(p)}" x2="${W - padR}" y2="${toY(p)}" stroke="#e2e8f0"/>`);
+          g.push(`<text x="${padL - 6}" y="${toY(p) + 4}" text-anchor="end" font-size="10" fill="#64748b">${fmt(p, 0)}%</text>`);
+        }
+        let pts = [];
+        for (let i = 0; i <= 100; i++) {
+          const a = 0.05 + 1.25 * i / 100;
+          const p2 = a * An * cosPhi2;
+          const et = (p2 / (p2 + P0 + a * a * Pcc)) * 100;
+          pts.push(`${i ? 'L' : 'M'}${toX(a).toFixed(1)} ${toY(et).toFixed(1)}`);
+        }
+        const optMarker = alphaOpt <= 1.3 ? `<circle cx="${toX(alphaOpt).toFixed(1)}" cy="${toY(etaMax * 100).toFixed(1)}" r="4.5" fill="#059669" stroke="#fff" stroke-width="1.5"/>` : '';
+        eSvg.innerHTML = g.join('') +
+          `<path d="${pts.join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.6"/>` +
+          optMarker +
+          `<circle cx="${toX(alpha).toFixed(1)}" cy="${toY(eta * 100).toFixed(1)}" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>`;
+      }
+      ['trV1', 'trV2', 'trAn', 'trI0', 'trP0', 'trVcc', 'trPcc', 'trCosphi', 'trAlpha'].forEach(id => $(id).addEventListener('input', updateTrafo));
+
+      // Initialize all simulators & honor URL hash if provided
+      updateAC();
+      updateRif();
+      updateRC3();
+      updateRC1();
+      updateRLC2();
+      updateDio6();
+      updateRect();
+      updateZener();
+      updateBJT();
+      updateDesign();
+      updateTrafo();
+
+      const h = location.hash.replace('#', '');
+      if (['sinusoidi', 'oscilloscopio', 'diodi', 'bjt', 'trasformatore'].includes(h)) {
+        switchTab(h, false);
+      }
+    })();
+  </script>
+</body>
+</html>
