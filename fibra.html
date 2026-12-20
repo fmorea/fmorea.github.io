@@ -14,7 +14,350 @@ main{max-width:1800px;padding:12px 18px}header{margin-bottom:8px}nav{margin-bott
 .earth-extra select{width:100%;font-size:12px;padding:4px;min-height:34px}.exact-row output{min-width:0;overflow-wrap:anywhere}.snap-card .choices{max-height:140px;overflow:auto}.earth-controls button:focus-visible{outline-offset:2px}.view-help{line-height:1.45}@media(max-width:500px){.earth-controls{flex-direction:row;right:7px;bottom:7px;display:flex;gap:4px}.earth-extra{right:0;bottom:48px;width:min(230px,80vw)}.snap-panel{bottom:53px;left:6px;width:calc(100% - 12px)}.earth-controls button{width:38px;height:38px;min-width:38px;min-height:38px}.earth-controls #north{width:38px}.work-actions button{min-height:38px}}
 
 .perm-guide{margin:10px 0;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}.perm-guide[hidden]{display:none}.perm-guide h3{margin:0 0 6px;font-size:14px;color:#0f172a}.perm-guide .guide-switch{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.perm-guide button{font-size:12px;padding:6px 9px;min-height:34px}.perm-steps{list-style:none;padding:0;margin:6px 0;font-size:12px;display:grid;gap:3px}.perm-steps li{padding:5px 7px;border-radius:5px;color:#64748b}.perm-steps li[data-state=done]{color:#166534}.perm-steps li[data-state=now]{background:#e0edff;color:#1e40af;font-weight:700}.perm-next{margin:8px 0;color:#334155;font-size:12px;overflow-wrap:anywhere}.perm-next strong{color:#0f172a}.perm-check{display:grid;gap:4px;margin-top:8px;font-size:12px}.perm-check span{display:block;padding:4px 6px;background:#f8fafc;border-radius:4px}.perm-check .good{color:#166534}.perm-check .bad{color:#b91c1c}.perm-guide-marker{pointer-events:none}.perm-actions{display:flex;gap:5px;flex-wrap:wrap}.perm-actions button:focus-visible,.guide-switch button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-</style><style>.route-panel{border-color:#b9c9de}.route-panel h2{margin-bottom:5px}.route-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}.route-stages button{padding:6px;min-height:36px;font-size:12px;text-align:left}.route-stages .route-ok:not([aria-pressed=true]){background:#e8f4ec;border-color:#a9cdb4;color:#166534}#routeProgress{font-weight:750;color:#1e3a8a;font-size:13px}.route-drop-panel[hidden]{display:none!important}.route-drop{display:grid;gap:6px}.route-drop select{width:100%;min-width:0}.route-drop button{text-align:left;font-size:12px;min-height:33px;padding:6px}.route-drop p{margin:0}.drop-route-section{border-top:1px solid #dbe3eb;padding-top:7px;display:grid;gap:4px}.drop-route-section strong{color:#1e3a8a;font-size:12px}.route-panel .small{overflow-wrap:anywhere}#board [data-network]:focus-visible{outline:2px solid #2563eb}#board [data-network]:hover circle{fill:#dbeafe}</style><link rel="stylesheet" href="fibra-theme.css"></head><body><header class="mast"><a class="mast-brand" href="index.html">FMOREA</a><nav class="mast-nav" aria-label="Navigazione piattaforma"><a href="index.html">← Piattaforma</a><a href="resistenze.html">Resistenze</a><a href="breadboard.html">Breadboard</a><a href="elettronica.html">Elettronica AC &amp; Lab</a><a href="arduino.html">Arduino Uno</a><a href="fibra.html" aria-current="page">Fibra ottica</a><a href="programmazione.html">Laboratorio C</a></nav></header><main><header><div><h1>Laboratorio FTTH</h1><p class="subtitle">Fibra fino all’abitazione · simulatore di installazione e collaudo</p></div></header><nav id="tabs"></nav><div class="layout"><section class="bench"><div class="benchhead"><strong id="title"></strong><div class="row" id="sceneTools"></div></div><div class="module-help" id="moduleHelp"></div><div class="camera-help"><button id="orbitMode" aria-pressed="true">Ruota</button><button id="panMode" aria-pressed="false">Sposta</button><button id="perspective" aria-pressed="true">Prospettiva</button><select id="focusView" aria-label="Inquadratura"><option value="all">Vista completa</option><option value="matrix">Matrice porte</option><option value="trays">Cassette laterali</option><option value="rack">Vano splitter</option><option value="ground">Sottosuolo</option></select><button id="fullScreen">Schermo intero</button><span class="hint">Trascina: sposta · ⌘ Cmd, Ctrl, Maiusc o tasto destro: orbita · rotella / pinch: zoom · clic: seleziona</span></div><div class="scroll" style="position:relative"><div class="earth-controls" aria-label="Navigazione orbitale"><button id="north" title="Ripristina orientamento">N ↑</button><div class="earth-arrows"><button data-turn="up" aria-label="Inclina verso l’alto">↑</button><button data-turn="left" aria-label="Ruota a sinistra">←</button><button data-turn="right" aria-label="Ruota a destra">→</button><button data-turn="down" aria-label="Inclina verso il basso">↓</button></div><button id="zoomIn" aria-label="Ingrandisci">+</button><button id="zoomOut" aria-label="Riduci">−</button></div><canvas id="depthScene" aria-hidden="true"></canvas><canvas id="softwareScene" aria-hidden="true" hidden></canvas><svg id="board" viewBox="0 0 1000 680" role="group" aria-label="Banco tridimensionale interattivo"></svg></div><div class="inspect-float" id="inspectBar" aria-live="polite">Clicca un elemento per identificarlo.</div><div class="status" id="status" aria-live="polite"></div></section><aside class="side"><section class="panel"><h2>Ispettore elementi</h2><div class="row"><button id="inspectMode" aria-pressed="false">Ispeziona senza modificare</button><button id="inspectClear">Deseleziona</button></div><div id="inspectInfo" aria-live="polite" class="inspect-scroll">Clicca un elemento del modello. In modalità Ispeziona non vengono effettuati collegamenti o aperture.</div><h2 style="margin-top:14px">Legenda colori · 12 FO</h2><div class="inspect-grid" id="permanentLegend"></div><p class="inspect-note">Sequenza della legenda Open Fiber fornita. Il codice della fibra non è il colore della guaina, del connettore o del dischetto.</p></section><section class="panel"><h2>Strumenti</h2><div id="tools"></div><div class="field"><label for="yaw">Rotazione</label><input id="yaw" type="range" min="-180" max="180" value="-12"></div><div class="field"><label for="pitch">Inclinazione</label><input id="pitch" type="range" min="-80" max="80" value="9"></div><div class="field"><label for="zoom">Zoom</label><input id="zoom" type="range" min="65" max="600" value="100"></div><div class="row"><button id="viewReset">Vista iniziale</button></div></section><section class="panel"><h2>Ordine di lavoro</h2><div id="ticket" class="readout"></div><div id="permGuide" class="perm-guide" hidden><h3>Permuta assistita</h3><div class="guide-switch"><button id="guideOn" type="button" aria-pressed="true">Guidata</button><button id="guideOff" type="button" aria-pressed="false">Libera</button></div><div id="guideBody"><ol id="permSteps" class="perm-steps" aria-label="Avanzamento della permuta"></ol><div id="permNext" class="perm-next" aria-live="polite"></div><div id="permActions" class="perm-actions"></div><label class="small"><input id="guideMarks" type="checkbox" checked> Evidenzia la porta richiesta in 3D</label></div></div><div class="row"><button class="primary" id="check">Collauda</button><button id="new">Nuovo ordine</button></div><div id="result" class="small" aria-live="polite"></div><div id="permCheck" class="perm-check" aria-live="polite" hidden></div></section><section class="panel"><h2>Inventario / collegamenti</h2><div id="inventory" class="inventory"></div></section><section class="panel glossary"><details><summary>Sigle e termini del laboratorio</summary><dl id="glossary"></dl></details></section></aside></div><footer>Simulazione didattica indipendente · geometrie e indirizzi dimostrativi · nessun accesso a reti reali.</footer></main><script src="assets/js/fmorea-sim.js"></script><script>
+</style><style>.route-panel{border-color:#b9c9de}.route-panel h2{margin-bottom:5px}.route-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}.route-stages button{padding:6px;min-height:36px;font-size:12px;text-align:left}.route-stages .route-ok:not([aria-pressed=true]){background:#e8f4ec;border-color:#a9cdb4;color:#166534}#routeProgress{font-weight:750;color:#1e3a8a;font-size:13px}.route-drop-panel[hidden]{display:none!important}.route-drop{display:grid;gap:6px}.route-drop select{width:100%;min-width:0}.route-drop button{text-align:left;font-size:12px;min-height:33px;padding:6px}.route-drop p{margin:0}.drop-route-section{border-top:1px solid #dbe3eb;padding-top:7px;display:grid;gap:4px}.drop-route-section strong{color:#1e3a8a;font-size:12px}.route-panel .small{overflow-wrap:anywhere}#board [data-network]:focus-visible{outline:2px solid #2563eb}#board [data-network]:hover circle{fill:#dbeafe}</style><link rel="stylesheet" href="fibra-theme.css"><style>
+/* Open Fiber Engineering Suite (Bilancio ottico, OTDR live, Specifiche reali) */
+.of-lab{margin-top:16px;border:1px solid #b9c9de;border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.05);overflow:hidden}
+.of-lab-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:linear-gradient(95deg,#eff6ff,#f8fafc);border-bottom:1px solid #dbeafe}
+.of-lab-head h2{margin:0;font-size:16px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.of-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1d4ed8;letter-spacing:.03em;text-transform:uppercase}
+.of-badge-live{background:#dcfce7;color:#166534}
+.of-badge-warn{background:#fef3c7;color:#92400e}
+.of-badge-err{background:#fee2e2;color:#991b1b}
+.of-subtabs{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.of-subtabs button{min-height:34px;padding:5px 12px;font-size:12.5px;border-radius:8px}
+.of-body{padding:14px 16px}
+.of-pane[hidden]{display:none!important}
+.of-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+@media(max-width:980px){.of-grid{grid-template-columns:minmax(0,1fr)}}
+.of-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:12px 14px}
+.of-box h3{margin:0 0 8px;font-size:13.5px;font-weight:800;color:#1e3a8a}
+.of-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.of-field{display:grid;gap:4px;font-size:12px;font-weight:700;color:#334155}
+.of-field select,.of-field input[type=number]{min-height:34px;padding:4px 8px;font-size:12.5px;border-radius:8px}
+.of-field input[type=range]{width:100%;accent-color:#2563eb;min-height:22px;padding:0;border:0;background:transparent}
+.of-faults{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0}
+.of-fault-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#334155;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;cursor:pointer;user-select:none}
+.of-fault-chip input{margin:0;accent-color:#dc2626}
+.of-meter{margin-bottom:12px}
+.of-meter-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.of-meter-val{font-family:ui-monospace,Consolas,monospace;font-size:24px;font-weight:800;color:#0f172a;letter-spacing:-.02em}
+.of-meter-status{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px}
+.of-meter-track{position:relative;height:18px;border-radius:999px;border:1px solid #94a3b8;overflow:hidden;display:flex;background:#e2e8f0}
+.of-z-los{background:#dc2626;flex:6}
+.of-z-crit{background:#f97316;flex:2}
+.of-z-warn{background:#facc15;flex:3}
+.of-z-ok{background:#22c55e;flex:11}
+.of-z-ovl{background:#a855f7;flex:8}
+.of-meter-needle{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#0f172a;border:1px solid #fff;border-radius:2px;box-shadow:0 0 0 1px #0f172a88;transition:left .18s ease}
+.of-meter-scale{display:flex;justify-content:space-between;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#64748b;margin-top:3px}
+.of-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.of-table th,.of-table td{padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+.of-table th{background:#eff6ff;color:#1e3a8a;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.of-table td.num,.of-table th.num{text-align:right;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.of-table tr.total td{font-weight:800;background:#f1f5f9;color:#0f172a;border-top:2px solid #cbd5e1}
+.of-otdr-wrap{background:#0b1120;border:1px solid #1e293b;border-radius:11px;padding:10px 12px;color:#e2e8f0}
+.of-otdr-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#94a3b8;margin-bottom:6px}
+.of-otdr-head strong{color:#38bdf8}
+#ofOtdrSvg{width:100%;height:auto;display:block;max-height:310px}
+.of-otdr-events{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11.5px}
+.of-ev-pill{background:#111827;border:1px solid #334155;color:#cbd5e1;border-radius:6px;padding:3px 7px;font-family:ui-monospace,Consolas,monospace}
+.of-ev-pill.is-bad{border-color:#ef4444;color:#fca5a5}
+.of-arch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.of-chain{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0}
+.of-node{background:#fff;border:1px solid #93c5fd;color:#1e3a8a;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.of-node.is-split{background:#dbeafe;border-color:#2563eb}
+.of-node.is-active{background:#dcfce7;border-color:#16a34a;color:#166534}
+.of-arrow{color:#64748b;font-weight:800;font-size:12px}
+.of-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.of-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 8px;text-align:center}
+.of-kpi strong{display:block;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#0f172a}
+.of-kpi span{font-size:10.5px;color:#64748b;font-weight:700}
+.of-opm-badge{margin-top:6px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.of-opm-badge.is-ok{background:#f0fdf4;border-color:#86efac;color:#166534}
+.of-opm-badge.is-warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.of-opm-badge.is-bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.of-note{margin:8px 0 0;font-size:11.5px;color:#475569;line-height:1.45}
+.of-source{font-size:11px;color:#64748b;margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px}
+.of-source a{color:#2563eb;text-decoration:none;font-weight:600}
+.of-source a:hover{text-decoration:underline}
+.of-warn-box{margin-top:10px;padding:8px 11px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;font-size:12px;color:#9a3412}
+.of-condo-svg-wrap{background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:10px;overflow-x:auto}
+#ofCondoSvg{width:100%;height:auto;display:block;min-width:480px}
+.of-ui-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;font-size:11.5px;font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+.of-ui-chip.is-active{background:#f0fdf4;border-color:#86efac;color:#166534}
+.of-ui-chip.is-target{background:#dbeafe;border-color:#2563eb;color:#1e3a8a}
+.of-ui-chip.is-free{background:#f8fafc;border-color:#cbd5e1;color:#64748b}
+.of-ui-chip.is-selected{box-shadow:0 0 0 2px #2563eb}
+.of-ui-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.of-unit-detail{margin-top:10px;padding:9px 11px;border-radius:9px;background:#fff;border:1px solid #cbd5e1;font-size:12.5px;line-height:1.45}
+.of-pte-sheet{margin-top:8px;padding:8px;border-radius:8px;background:#fff;border:1px solid #cbd5e1;font-size:11.5px}
+.of-pte-sheet table{width:100%;border-collapse:collapse;font-size:11px}
+.of-pte-sheet th,.of-pte-sheet td{padding:3px 4px;border-bottom:1px solid #e2e8f0;text-align:left}
+.of-pte-sheet tr.is-target{background:#dbeafe;font-weight:700;color:#1e3a8a}
+.of-pte-sheet tr.is-occ{color:#475569}
+.of-tag{display:inline-block;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:800}
+.of-tag-occ{background:#dcfce7;color:#166534}
+.of-tag-target{background:#2563eb;color:#fff}
+.of-tag-free{background:#e2e8f0;color:#475569}
+.of-site-box{margin-top:8px;padding:8px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;display:grid;gap:6px;font-size:12px}
+.of-site-box label{display:grid;gap:3px;font-weight:700;color:#1e3a8a}
+.of-site-box select{min-height:32px;padding:3px 7px;font-size:12px}
+</style></head><body><header class="mast"><a class="mast-brand" href="index.html">FMOREA</a><nav class="mast-nav" aria-label="Navigazione piattaforma"><a href="index.html">← Piattaforma</a><a href="resistenze.html">Resistenze</a><a href="breadboard.html">Breadboard</a><a href="elettronica.html">Elettronica AC &amp; Lab</a><a href="arduino.html">Arduino Uno</a><a href="fibra.html" aria-current="page">Fibra ottica</a><a href="programmazione.html">Laboratorio C</a></nav></header><main><header><div><h1>Laboratorio FTTH</h1><p class="subtitle">Fibra fino all’abitazione · simulatore di installazione e collaudo</p></div></header><nav id="tabs"></nav><div class="layout"><section class="bench"><div class="benchhead"><strong id="title"></strong><div class="row" id="sceneTools"></div></div><div class="module-help" id="moduleHelp"></div><div class="camera-help"><button id="orbitMode" aria-pressed="true">Ruota</button><button id="panMode" aria-pressed="false">Sposta</button><button id="perspective" aria-pressed="true">Prospettiva</button><select id="focusView" aria-label="Inquadratura"><option value="all">Vista completa</option><option value="matrix">Matrice porte</option><option value="trays">Cassette laterali</option><option value="rack">Vano splitter</option><option value="ground">Sottosuolo</option></select><button id="fullScreen">Schermo intero</button><span class="hint">Trascina: sposta · ⌘ Cmd, Ctrl, Maiusc o tasto destro: orbita · rotella / pinch: zoom · clic: seleziona</span></div><div class="scroll" style="position:relative"><div class="earth-controls" aria-label="Navigazione orbitale"><button id="north" title="Ripristina orientamento">N ↑</button><div class="earth-arrows"><button data-turn="up" aria-label="Inclina verso l’alto">↑</button><button data-turn="left" aria-label="Ruota a sinistra">←</button><button data-turn="right" aria-label="Ruota a destra">→</button><button data-turn="down" aria-label="Inclina verso il basso">↓</button></div><button id="zoomIn" aria-label="Ingrandisci">+</button><button id="zoomOut" aria-label="Riduci">−</button></div><canvas id="depthScene" aria-hidden="true"></canvas><canvas id="softwareScene" aria-hidden="true" hidden></canvas><svg id="board" viewBox="0 0 1000 680" role="group" aria-label="Banco tridimensionale interattivo"></svg></div><div class="inspect-float" id="inspectBar" aria-live="polite">Clicca un elemento per identificarlo.</div><div class="status" id="status" aria-live="polite"></div></section><aside class="side"><section class="panel"><h2>Ispettore elementi</h2><div class="row"><button id="inspectMode" aria-pressed="false">Ispeziona senza modificare</button><button id="inspectClear">Deseleziona</button></div><div id="inspectInfo" aria-live="polite" class="inspect-scroll">Clicca un elemento del modello. In modalità Ispeziona non vengono effettuati collegamenti o aperture.</div><h2 style="margin-top:14px">Legenda colori · 12 FO</h2><div class="inspect-grid" id="permanentLegend"></div><p class="inspect-note">Sequenza <strong>Open Fiber ST 1701</strong> (12 elementi: Rosso, Verde, Giallo, Marrone, Blu, Viola, Grigio, Arancio, Rosa, Bianco, Nero, Turchese). Non confondere con TIA-598, né con il colore della guaina, del connettore o del dischetto.</p></section><section class="panel"><h2>Strumenti</h2><div id="tools"></div><div class="field"><label for="yaw">Rotazione</label><input id="yaw" type="range" min="-180" max="180" value="-12"></div><div class="field"><label for="pitch">Inclinazione</label><input id="pitch" type="range" min="-80" max="80" value="9"></div><div class="field"><label for="zoom">Zoom</label><input id="zoom" type="range" min="65" max="600" value="100"></div><div class="row"><button id="viewReset">Vista iniziale</button></div></section><section class="panel"><h2>Ordine di lavoro</h2><div id="ticket" class="readout"></div><div id="permGuide" class="perm-guide" hidden><h3>Permuta assistita</h3><div class="guide-switch"><button id="guideOn" type="button" aria-pressed="true">Guidata</button><button id="guideOff" type="button" aria-pressed="false">Libera</button></div><div id="guideBody"><ol id="permSteps" class="perm-steps" aria-label="Avanzamento della permuta"></ol><div id="permNext" class="perm-next" aria-live="polite"></div><div id="permActions" class="perm-actions"></div><label class="small"><input id="guideMarks" type="checkbox" checked> Evidenzia la porta richiesta in 3D</label></div></div><div class="row"><button class="primary" id="check">Collauda</button><button id="new">Nuovo ordine</button></div><div id="result" class="small" aria-live="polite"></div><div id="permCheck" class="perm-check" aria-live="polite" hidden></div></section><section class="panel"><h2>Inventario / collegamenti</h2><div id="inventory" class="inventory"></div></section><section class="panel glossary"><details><summary>Sigle e termini del laboratorio</summary><dl id="glossary"></dl></details></section></aside></div>
+<section class="of-lab" id="ofLab" aria-label="Laboratorio tecnico Open Fiber FTTH">
+  <div class="of-lab-head">
+    <h2>
+      Ingegneria FTTH · Open Fiber
+      <span class="of-badge">GPON / XGS-PON</span>
+      <span class="of-badge of-badge-live" id="ofSyncBadge">Sincronizzato col circuito 3D</span>
+    </h2>
+    <span style="font-size:12px;color:#475569;font-weight:600;">Dati di riferimento ITU-T G.984.2, G.9807.1 e architetture Open Fiber</span>
+  </div>
+  <div class="of-subtabs" role="tablist" aria-label="Strumenti tecnici Open Fiber">
+    <button type="button" role="tab" data-of-tab="condo" aria-pressed="true">Condominio reale &amp; Cantiere</button>
+    <button type="button" role="tab" data-of-tab="budget" aria-pressed="false">Bilancio ottico &amp; Power Meter</button>
+    <button type="button" role="tab" data-of-tab="otdr" aria-pressed="false">Traccia OTDR simulata</button>
+    <button type="button" role="tab" data-of-tab="arch" aria-pressed="false">Architetture A&amp;B vs Aree Bianche</button>
+    <button type="button" role="tab" data-of-tab="specs" aria-pressed="false">Fibre, splitter &amp; connettori</button>
+  </div>
+  <div class="of-body">
+    <div class="of-pane" id="ofPane-condo">
+      <div class="of-grid">
+        <div class="of-box">
+          <h3>Sezione reale del palazzo / utenza</h3>
+          <div class="of-condo-svg-wrap">
+            <svg id="ofCondoSvg" viewBox="0 0 640 370" role="img" aria-label="Sezione reale condominio FTTH con PTE, montante verticale e unità immobiliari"></svg>
+          </div>
+          <p class="of-note" id="ofCondoCaption"></p>
+        </div>
+        <div class="of-box">
+          <h3>Scenario edilizio &amp; scelte di cantiere</h3>
+          <div class="of-controls">
+            <label class="of-field">Tipo di edificio / impianto
+              <select id="ofScenario">
+                <option value="riser" selected>Condominio standard Open Fiber (Riser 24 FO + C0–C3)</option>
+                <option value="direct">Condominio anni ’70 (Drop diretto dal PTE −1)</option>
+                <option value="cei">Edificio moderno / CEI 306-22 (CSOE + predisposizione)</option>
+                <option value="bul">Villetta / casa indipendente (Aree Bianche BUL · ROE)</option>
+              </select>
+            </label>
+            <label class="of-field">Passaggio verticale / ingresso
+              <select id="ofPathway">
+                <option value="conduit" selected>Corrugato telefonico esistente (sonda + gel)</option>
+                <option value="canalina">Canalina esterna PVC nel vano scale (+0,15 dB)</option>
+                <option value="cei_duct">Tubazione dedicata Ø25 mm CEI 306-22 (0,00 dB)</option>
+              </select>
+            </label>
+            <label class="of-field">Terminazione borchia ottica (PTU)
+              <select id="ofTerm">
+                <option value="fusion" selected>Giunzione a fusione + pigtail SC/APC (0,05 dB · RL ≥ 60 dB)</option>
+                <option value="mech">Connettore rapido meccanico in campo (0,35 dB · RL ≥ 50 dB)</option>
+              </select>
+            </label>
+          </div>
+          <div class="of-warn-box" id="ofSiteAlert" style="margin-top:10px;"></div>
+          <h3 style="margin-top:12px;">Unità immobiliari (clicca per vedere fibra e porta PTE)</h3>
+          <div class="of-ui-grid" id="ofUiGrid"></div>
+          <div class="of-unit-detail" id="ofUnitDetail"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="of-pane" id="ofPane-budget" hidden>
+      <div class="of-grid">
+        <div class="of-box">
+          <h3>Parametri tratta &amp; guasti reali</h3>
+          <div class="of-controls">
+            <label class="of-field">Profilo rete Open Fiber
+              <select id="ofProfile">
+                <option value="ab" selected>Aree Nere/Grigie (A&amp;B) · 1:4 × 1:16 = 1:64</option>
+                <option value="bul">Aree Bianche (BUL) · CNO 1:16 singolo</option>
+                <option value="xgs">XGS-PON 10G + WDM1r · 1:4 × 1:16 = 1:64</option>
+              </select>
+            </label>
+            <label class="of-field">Classe ottica OLT/ONT
+              <select id="ofClass">
+                <option value="gpon_b" selected>GPON Classe B+ (budget 13–28 dB)</option>
+                <option value="gpon_c">GPON Classe C+ (budget 15–32 dB)</option>
+                <option value="xgs_n1">XGS-PON N1 (budget 14–29 dB)</option>
+                <option value="xgs_n2">XGS-PON N2 (budget 16–31 dB)</option>
+              </select>
+            </label>
+            <label class="of-field">Lunghezza d’onda (λ)
+              <select id="ofLambda">
+                <option value="1490" selected>1490 nm · GPON Downstream (0,22 dB/km)</option>
+                <option value="1310">1310 nm · GPON Upstream (0,35 dB/km)</option>
+                <option value="1550">1550 nm · RF / Test OTDR (0,20 dB/km)</option>
+                <option value="1577">1577 nm · XGS-PON Downstream (0,21 dB/km)</option>
+                <option value="1270">1270 nm · XGS-PON Upstream (0,40 dB/km)</option>
+              </select>
+            </label>
+            <label class="of-field">Fibra secondaria / drop
+              <select id="ofFiberType">
+                <option value="g657a2" selected>ITU-T G.657.A2 (raggio min. 7,5 mm)</option>
+                <option value="g657a1">ITU-T G.657.A1 (raggio min. 10 mm)</option>
+                <option value="g652d">ITU-T G.652.D (raggio min. 30 mm)</option>
+              </select>
+            </label>
+            <label class="of-field">Distanza primaria POP → PFP/CNO: <output id="ofDistPrimVal">1,8 km</output>
+              <input id="ofDistPrim" type="range" min="0.2" max="15" step="0.1" value="1.8">
+            </label>
+            <label class="of-field">Distanza secondaria PFP/CNO → PTE: <output id="ofDistSecVal">0,35 km</output>
+              <input id="ofDistSec" type="range" min="0.05" max="5" step="0.05" value="0.35">
+            </label>
+          </div>
+          <div class="of-faults" role="group" aria-label="Simulazione guasti sul campo">
+            <label class="of-fault-chip"><input type="checkbox" id="ofFaultDirty"> Connettore SC/APC sporco (+1,8 dB, RL ~38 dB)</label>
+            <label class="of-fault-chip"><input type="checkbox" id="ofFaultBend"> Piegatura stretta (R ≈ 10 mm)</label>
+            <label class="of-fault-chip"><input type="checkbox" id="ofFaultSplice"> Giunzione degradata (0,80 dB)</label>
+          </div>
+          <p class="of-note" id="ofLinkStateNote"></p>
+        </div>
+        <div class="of-box">
+          <h3>Power Meter alla Borchia / ONT</h3>
+          <div class="of-meter">
+            <div class="of-meter-top">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;">Potenza ottica stimata (Rx)</div>
+                <span class="of-meter-val" id="ofRxVal">−20,5 dBm</span>
+              </div>
+              <span class="of-meter-status" id="ofRxStatus">OTTIMO</span>
+            </div>
+            <div class="of-meter-track" role="img" aria-label="Barra livello di potenza ottica da -34 a -4 dBm">
+              <div class="of-z-los" title="LOS / Fuori soglia (< -28 dBm)"></div>
+              <div class="of-z-crit" title="Critico (-28…-26 dBm)"></div>
+              <div class="of-z-warn" title="Soglia limite (-26…-23 dBm)"></div>
+              <div class="of-z-ok" title="Ottimale (-23…-12 dBm)"></div>
+              <div class="of-z-ovl" title="Rischio overload (> -12 dBm)"></div>
+              <div class="of-meter-needle" id="ofMeterNeedle" style="left:50%"></div>
+            </div>
+            <div class="of-meter-scale"><span>−34</span><span>−28</span><span>−26</span><span>−23</span><span>−12</span><span>−4 dBm</span></div>
+          </div>
+          <table class="of-table" aria-label="Scomposizione bilancio ottico">
+            <thead><tr><th>Componente / tratta</th><th class="num">Qtà</th><th class="num">Valore</th></tr></thead>
+            <tbody id="ofBudgetBody"></tbody>
+          </table>
+          <p class="of-note" id="ofRlNote"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="of-pane" id="ofPane-otdr" hidden>
+      <div class="of-otdr-wrap">
+        <div class="of-otdr-head">
+          <span><strong>OTDR VIRTUALE</strong> · <span id="ofOtdrMeta">λ = 1490 nm · 1:4 × 1:16</span></span>
+          <span id="ofOtdrSummary">Stima tratta completa</span>
+        </div>
+        <svg id="ofOtdrSvg" viewBox="0 0 860 290" role="img" aria-label="Traccia riflettometrica OTDR simulata"></svg>
+        <div class="of-otdr-events" id="ofOtdrEvents"></div>
+      </div>
+      <p class="of-note">Come si legge la traccia: le <strong>pendenze dolci</strong> rappresentano l’attenuazione lineare della fibra (dB/km); i <strong>gradini verso il basso</strong> sono splitter (PLC 1:4 ≈ 7,2 dB, PLC 1:16 ≈ 13,8 dB), giunzioni o macro-curvature; i <strong>picchi stretti verso l’alto</strong> sono riflessioni di Fresnel su connettori SC/APC (più alti se sporchi) o sulla fine fibra/interruzione.</p>
+    </div>
+
+    <div class="of-pane" id="ofPane-arch" hidden>
+      <div class="of-arch-grid">
+        <div class="of-box">
+          <h3>Open Fiber · Aree Nere e Grigie (A&amp;B)</h3>
+          <div class="of-chain">
+            <span class="of-node is-active">POP (OLT)</span><span class="of-arrow">→</span>
+            <span class="of-node is-split">PFP · PLC 1:4</span><span class="of-arrow">→</span>
+            <span class="of-node is-split">PFS · PLC 1:16</span><span class="of-arrow">→</span>
+            <span class="of-node">PTE</span><span class="of-arrow">→</span>
+            <span class="of-node is-active">Borchia / ONT</span>
+          </div>
+          <p class="of-note">Topologia FTTH GPON passiva punto-multipunto su <strong>2 livelli di splitting</strong>. Un singolo PFP copre tipicamente ~1.024 UI; un armadio stradale PFS ~256 UI.</p>
+          <div class="of-kpis">
+            <div class="of-kpi"><strong>1:64</strong><span>Split totale</span></div>
+            <div class="of-kpi"><strong>~21 dB</strong><span>Perdita split</span></div>
+            <div class="of-kpi"><strong>B+ / C+</strong><span>Ottica OLT</span></div>
+          </div>
+        </div>
+        <div class="of-box">
+          <h3>Open Fiber · Aree Bianche (BUL / Infratel)</h3>
+          <div class="of-chain">
+            <span class="of-node is-active">PCN (OLT)</span><span class="of-arrow">→</span>
+            <span class="of-node is-split">CNO · PLC 1:16</span><span class="of-arrow">→</span>
+            <span class="of-node">ROE / PTE</span><span class="of-arrow">→</span>
+            <span class="of-node is-active">Borchia / ONT</span>
+          </div>
+          <p class="of-note">Pensata per piccoli comuni e case sparse: lo splitting è su <strong>1 solo livello (1:16)</strong> nel CNO, così il budget ottico copre distanze maggiori dal PCN e ogni albero serve meno utenze.</p>
+          <div class="of-kpis">
+            <div class="of-kpi"><strong>1:16</strong><span>Split totale</span></div>
+            <div class="of-kpi"><strong>~13,8 dB</strong><span>Perdita split</span></div>
+            <div class="of-kpi"><strong>P2P/PON</strong><span>Da CNO a ROE</span></div>
+          </div>
+        </div>
+        <div class="of-box">
+          <h3>Coesistenza GPON + XGS-PON (10G simmetrico)</h3>
+          <div class="of-chain">
+            <span class="of-node is-active">OLT GPON + XGS</span><span class="of-arrow">→</span>
+            <span class="of-node is-split">Filtro WDM1r</span><span class="of-arrow">→</span>
+            <span class="of-node">Stessa ODN</span><span class="of-arrow">→</span>
+            <span class="of-node is-active">ONT 10G</span>
+          </div>
+          <p class="of-note">GPON e XGS-PON condividono la stessa fibra passiva grazie a lunghezze d’onda separate (WDM). Il multiplexer <strong>WDM1r</strong> aggiunge circa <strong>1,0 dB</strong> di perdita di inserzione.</p>
+          <div class="of-kpis">
+            <div class="of-kpi"><strong>1490/1310</strong><span>nm GPON</span></div>
+            <div class="of-kpi"><strong>1577/1270</strong><span>nm XGS-PON</span></div>
+            <div class="of-kpi"><strong>29/31 dB</strong><span>Budget N1/N2</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="of-box" style="margin-top:12px;">
+        <h3>Soglie operative ITU-T G.984.2 (GPON) e G.9807.1 (XGS-PON)</h3>
+        <div style="overflow-x:auto;">
+          <table class="of-table">
+            <thead><tr><th>Classe ottica</th><th class="num">λ DS / US</th><th class="num">OLT Tx</th><th class="num">ONT Sens.</th><th class="num">ONT Overload</th><th class="num">Budget ODN</th></tr></thead>
+            <tbody>
+              <tr><td><strong>GPON Classe B+</strong></td><td class="num">1490 / 1310 nm</td><td class="num">+1,5…+5,0 dBm</td><td class="num">−27,0 dBm</td><td class="num">−8,0 dBm</td><td class="num">13–28 dB</td></tr>
+              <tr><td><strong>GPON Classe C+</strong></td><td class="num">1490 / 1310 nm</td><td class="num">+3,0…+7,0 dBm</td><td class="num">−30,0 dBm</td><td class="num">−8,0 dBm</td><td class="num">15–32 dB</td></tr>
+              <tr><td><strong>XGS-PON N1</strong></td><td class="num">1577 / 1270 nm</td><td class="num">+2,0…+5,0 dBm</td><td class="num">−28,0 dBm</td><td class="num">−9,0 dBm</td><td class="num">14–29 dB</td></tr>
+              <tr><td><strong>XGS-PON N2</strong></td><td class="num">1577 / 1270 nm</td><td class="num">+4,0…+7,0 dBm</td><td class="num">−28,0 dBm</td><td class="num">−7,0 dBm</td><td class="num">16–31 dB</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="of-pane" id="ofPane-specs" hidden>
+      <div class="of-grid">
+        <div class="of-box">
+          <h3>Perdite reali splitter PLC</h3>
+          <table class="of-table">
+            <thead><tr><th>Rapporto</th><th class="num">Teorica (10·log₁₀N)</th><th class="num">Tipica reale*</th><th>Uso tipico</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1:2</strong></td><td class="num">3,01 dB</td><td class="num">~3,4 dB</td><td>Derivati speciali</td></tr>
+              <tr><td><strong>1:4</strong></td><td class="num">6,02 dB</td><td class="num">~7,2 dB</td><td>PFP primario (Open Fiber A&amp;B)</td></tr>
+              <tr><td><strong>1:8</strong></td><td class="num">9,03 dB</td><td class="num">~10,5 dB</td><td>Splitting intermedio / ROE</td></tr>
+              <tr><td><strong>1:16</strong></td><td class="num">12,04 dB</td><td class="num">~13,8 dB</td><td>PFS (A&amp;B) e CNO (Aree Bianche)</td></tr>
+              <tr><td><strong>1:32</strong></td><td class="num">15,05 dB</td><td class="num">~17,2 dB</td><td>PON a media densità</td></tr>
+              <tr><td><strong>1:64</strong></td><td class="num">18,06 dB</td><td class="num">~20,8 dB</td><td>1:4 × 1:16 totale GPON</td></tr>
+            </tbody>
+          </table>
+          <p class="of-note">*Include <em>excess loss</em> e uniformità del circuito ottico planare (PLC); nella tratta reale si aggiungono giunzioni (~0,05 dB) e connettori SC/APC (~0,35 dB per coppia).</p>
+        </div>
+        <div class="of-box">
+          <h3>Fibre ottiche ITU-T &amp; connettori</h3>
+          <table class="of-table">
+            <thead><tr><th>Tipo fibra</th><th class="num">Raggio min.</th><th class="num">1310 / 1550 nm</th><th>Impiego</th></tr></thead>
+            <tbody>
+              <tr><td><strong>G.652.D</strong></td><td class="num">30 mm</td><td class="num">0,35 / 0,20 dB/km</td><td>Dorsali / feeder esterni</td></tr>
+              <tr><td><strong>G.657.A1</strong></td><td class="num">10 mm</td><td class="num">0,35 / 0,20 dB/km</td><td>Rete secondaria / edifici</td></tr>
+              <tr><td><strong>G.657.A2</strong></td><td class="num">7,5 mm</td><td class="num">0,35 / 0,20 dB/km</td><td>Verticali e borchia utente</td></tr>
+              <tr><td><strong>G.657.B3</strong></td><td class="num">5 mm</td><td class="num">0,35 / 0,21 dB/km</td><td>Bretelle e curve molto strette</td></tr>
+            </tbody>
+          </table>
+          <div class="of-warn-box">
+            <strong>Attenzione SC/APC (verde) vs SC/UPC (blu):</strong> i connettori Open Fiber sono <strong>SC/APC</strong> lucidati con angolo di <strong>8°</strong> (Return Loss ≥ 60 dB). Accoppiare un SC/APC verde con un SC/UPC blu (lucidatura piatta) può danneggiare le ferule e introdurre riflessioni &gt; 10 dB e perdite elevate.
+          </div>
+          <p class="of-note"><strong>Codice colori microcavi Open Fiber (ST 1701 · 12 elementi):</strong> 1 Rosso · 2 Verde · 3 Giallo · 4 Marrone · 5 Blu · 6 Viola · 7 Grigio · 8 Arancio · 9 Rosa · 10 Bianco · 11 Nero · 12 Turchese.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="of-source">Fonti di riferimento: specifiche architetturali pubbliche Open Fiber (POP/PFP/PFS e PCN/CNO/ROE), normativa microcavi ST 1701, raccomandazioni ITU-T G.984.2 (GPON), G.9807.1 (XGS-PON), G.652.D / G.657. Valori didattici calcolati per la simulazione locale.</div>
+  </div>
+</section>
+<footer>Simulazione didattica indipendente · geometrie e indirizzi dimostrativi · nessun accesso a reti reali.</footer></main><script src="assets/js/fmorea-sim.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), svg=$('board'), NS='http://www.w3.org/2000/svg';
 // Workspace arrangement: the scene never shifts when candidate suggestions appear.
@@ -347,7 +690,7 @@ function pte(){
  let coil=Array.from({length:101},(_,i)=>{let a=Math.PI/2+i/100*Math.PI*4;return [76+(45+i*.07)*Math.cos(a),245+(36+i*.05)*Math.sin(a),20+i*.055]});
  path([...curve(source,[76,309,17],[76,290,20],coil[0],12),...coil.slice(1),...curve(coil.at(-1),[76,267,26],[76,212,17],inlet,20).slice(1),clampPoint],'#41494d',7);markLast({title:'Cavo di distribuzione con riserva',code:'PTE / MF-IN',kind:'Multifibra · 24 FO (scenario)',color:'#41494d',desc:'Guaina proveniente dal PFS; l’ansa consente di conservare una riserva di cavo.'});
  box(65,169,5,22,17,25,'#4e585a');box(169,169,5,22,17,25,'#535d5f');box(172,183,8,16,5,19,'#303b3e');
- if(!s.open){let st=parts.length;box(x-3,y-3,front,w+6,h+6,10,'#b9c3c4');box(x+14,y+16,front+10,w-28,h-32,3,'#c9d0ce');ring(x+w-38,0,front+17,12,'#626e72',3);text(x+w/2,-35,front+16,'PTE · 24 FO',17);markParts(st,{title:'Sportello PTE',code:'PTE / DOOR',color:'#c9d0ce',state:'Chiuso'});return;}
+ if(!s.open){let st=parts.length;box(x-3,y-3,front,w+6,h+6,10,'#b9c3c4');box(x+14,y+16,front+10,w-28,h-32,3,'#c9d0ce');ring(x+w-38,0,front+17,12,'#626e72',3);text(x+w/2,-35,front+16,'PTE · 24 FO',17);text(x+w/2,-10,front+16,'open fiber',10,'#aa5066');markParts(st,{title:'Sportello PTE Open Fiber',code:'PTE / DOOR',color:'#c9d0ce',state:'Chiuso',desc:'Armadio di terminazione edificio da 24 FO nel locale contatori (−1).'});return;}
  // Sportello laterale con adattatori verticali, cerniere e guarnizione.
  box(-320,-205,-27,205,381,12,'#a9b0ad');box(-309,-194,-15,183,359,6,'#e1e3dc');
  for(let yy of [-181,139])box(-126,yy,-20,17,26,20,'#858d8d');
@@ -568,7 +911,7 @@ function pose(){drawNetwork();}
 function home(){center=[0,0,0];box(-415,-160,-30,830,320,25,'#d7d4cb');let a0=parts.length;box(-375,-80,0,128,134,25,'#e9e9df');box(-364,-68,25,106,108,6,'#f1f0e9');markParts(a0,{title:'Borchia ottica',code:'HOME / BOR',kind:'Terminazione ottica',color:'#f1f0e9',desc:'Punto terminale della fibra nell’abitazione.'});for(let i=0;i<3;i++)ring(-311,-16,34+i,30-i*3,'#e0d4ac',2);port('B',-311,47,38,'Borchia · SC/APC','sc',{group:'opt'});text(-311,-96,35,'BORCHIA OTTICA · 3° PIANO',13);if(states.rete?.horizontalLaid){let st=parts.length;cableTube([[-405,143,4],[-311,143,4],[-311,60,10],[-311,27,17]],'#e8c783',3);markParts(st,{title:'Drop dal PTE condominiale',code:'3A / DROP',kind:'Monofibra',state:states.rete.terminated?'Borchia terminata':'Tratta orizzontale posata'});text(-355,151,15,'DAL PTE',9);}let a1=parts.length;box(-162,-64,0,150,108,38,'#292f34');box(-152,-55,38,130,13,2,'#3f484e');markParts(a1,{title:'ONT · Terminale di rete ottica',code:'HOME / ONT',kind:'Apparato attivo',color:'#292f34',state:s.power?'Alimentato':'Spento',desc:'Converte il collegamento ottico in Ethernet.'});text(-87,-44,43,'ONT / GPON',12,'#f8fafc');port('O',-125,25,40,'ONT · PON','sc',{group:'opt'});port('E',-50,25,40,'ONT · LAN','rj',{group:'eth'});for(let i=0;i<3;i++){let c=s.power?(i===0?'#22c55e':i===1?(s.reg?'#22c55e':'#d73333'):(has('E','W')?'#22c55e':'#6b7280')):'#5b6769';box(-137+i*39,-24,39,7,5,3,c);text(-133+i*39,-29,43,['PWR','PON','LAN'][i],8,'#f8fafc')}
 let a2=parts.length;box(75,-105,0,150,145,35,'#353b40');markParts(a2,{title:'Router',code:'HOME / CPE',kind:'Apparato di rete',color:'#353b40',desc:'Collega la rete locale alla rete esterna.'});for(let i=0;i<10;i++)box(91+i*11,-90,35,3,40,1,'#151c21');for(let i=0;i<3;i++)box(91+i*45,-15,35,8,4,3,s.power?'#3cc45e':'#737c80');port('W',112,25,38,'Router · WAN','rj',{group:'eth'});port('L',188,25,38,'Router · LAN','rj',{group:'eth'});text(150,-120,35,'ROUTER / CPE',13);box(285,-75,0,101,78,18,'#3b4349');box(291,-69,18,89,63,2,'#a8c6dc');box(329,3,1,13,32,14,'#5e6970');box(310,35,0,50,8,20,'#4d585e');port('PC',335,43,23,'PC · Ethernet','rj',{group:'eth'});text(335,-91,25,'PC',13);for(let l of s.links){if(ports[l.a]&&ports[l.b])wireBetween(l.a,l.b,l.color,l.slack??55)} }
 function init(id){if(id==='rete')return {dropPort:0,dropStep:0,horizontalLaid:false,terminated:false,links:[]};if(id==='pfs'){let fixed=fixedPorts(),targetB;do{targetB='R'+(1+rnd(22))+'C'+(1+rnd(12))}while(fixed.includes(targetB));return {open:false,doorAngle:0,context:true,cutaway:true,links:[],fixed,showExisting:true,targetA:'S'+(1+rnd(5))+'-'+(9+rnd(8)),targetB,guided:true,guideMarks:true,guideChecked:false,inspectSplitter:1,inspectTray:null,extractedSplitter:null,splitterProgress:0,splitterRotation:0,openTray:null,trayProgress:0};}if(id==='fiber'){let order=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){let j=rnd(i+1);[order[i],order[j]]=[order[j],order[i]]}return {open:true,order,links:[],view:'splice',tolStep:5,tolScheme:'tim'}}if(id==='pta')return {open:true,links:[],target:rnd(12)};if(id==='pte')return {open:true,links:[],tube:rnd(2),target:rnd(12),tray:true,mount:'wall'};if(id==='pose')return {route:0,block:rnd(3),cleared:false,laid:false,links:[]};return {power:false,reg:false,links:[]}}
-let cableColor='#eab308';function msg(t){notice=t;$('status').textContent=t}function has(a,b){return s.links.some(l=>l.a===a&&l.b===b||l.a===b&&l.b===a)}function pick(id){if(doorBusy||hardwareBusy)return;let p=ports[id];if(!p)return;showInspection({port:id});if(inspecting)return;if(mode==='rete'){dropPick(id);return}if(mode==='pfs'&&tool==='connect'&&s.guided){let why=guideReject(id);if(why){msg(why);return}}if(mode==='pose'){if(p.idx!==s.route+1){msg('Seleziona il prossimo punto del percorso.');return}if(s.route===s.block&&!s.cleared){msg('Sonda bloccata. Verifica il tratto e ripristina il percorso simulato.');return}s.route++;msg('Sonda avanzata fino a '+p.label+'.');controls();render();return}if(mode==='pfs'&&p.occupied){msg(p.label+' · permuta preesistente (simulata, protetta).');return}if(tool==='probe'){let traced=probeNetwork(id);if(traced){msg(traced);return}let connected=s.links.find(l=>l.a===id||l.b===id);msg(p.label+' · '+(connected?(mode==='pfs'?'-14.9 dBm (stima didattica)':'Continuità rilevata (simulata)'):'Nessun collegamento / LOS'));return}if(tool==='remove'){let n=s.links.length;s.links=s.links.filter(l=>l.a!==id&&l.b!==id);if(mode==='home')s.reg=false;selected=null;msg(n===s.links.length?'Nessun cavo da rimuovere.':'Collegamento rimosso.');render();return}if(selected===id){selected=null;msg('Selezione annullata.');render();return}if(s.links.some(l=>l.a===id||l.b===id)){msg('Porta occupata. Usa Scollega per liberarla.');return}if(!selected){selected=id;msg(p.label+' selezionata. Scegli il secondo capo.');render();return}if(selected===id){selected=null;msg('Selezione annullata.');render();return}let a=ports[selected];if(!a){selected=null;return}if(mode==='pfs'&&((a.group==='splitter')===(p.group==='splitter'))){msg('Collega un’uscita splitter a un adattatore o al parcheggio.');return}if((mode==='home'&&(a.group!==p.group))||(mode!=='home'&&a.group===p.group)){msg('Terminali incompatibili. Seleziona un capo opposto.');return}let color=mode==='fiber'||mode==='pta'||mode==='pte'? (a.group==='A'?a.color:p.color):mode==='home'&&p.group==='eth'?'#2563eb':mode==='pfs'?'#e8b81f':cableColor;s.links.push({a:selected,b:id,color});selected=null;if(mode==='home')s.reg=false;msg('Collegamento inserito.');render()}
+let cableColor='#eab308';function msg(t){notice=t;$('status').textContent=t}function has(a,b){return s.links.some(l=>l.a===a&&l.b===b||l.a===b&&l.b===a)}function pick(id){if(doorBusy||hardwareBusy)return;let p=ports[id];if(!p)return;showInspection({port:id});if(inspecting)return;if(mode==='rete'){dropPick(id);return}if(mode==='pfs'&&tool==='connect'&&s.guided){let why=guideReject(id);if(why){msg(why);return}}if(mode==='pose'){if(p.idx!==s.route+1){msg('Seleziona il prossimo punto del percorso.');return}if(s.route===s.block&&!s.cleared){msg('Sonda bloccata. Verifica il tratto e ripristina il percorso simulato.');return}s.route++;msg('Sonda avanzata fino a '+p.label+'.');controls();render();return}if(mode==='pfs'&&p.occupied){msg(p.label+' · permuta preesistente (simulata, protetta).');return}if(tool==='probe'){let traced=probeNetwork(id);if(traced){msg(traced);return}let connected=s.links.find(l=>l.a===id||l.b===id);if(connected&&typeof computeOfBudget==='function'){let b=computeOfBudget();let pVal=mode==='pfs'?b.pAfterSplit2:mode==='pta'?b.pAfterPta:mode==='pte'?b.pAfterPte:mode==='home'?b.pBorchia:null;let rlVal=b.dirty?38:60;msg(p.label+' · '+(pVal!==null?`${pVal.toFixed(1).replace('.',',')} dBm @ ${b.lambda} nm · RL ≥ ${rlVal} dB (${b.profileShort})`:'Continuità rilevata (stima '+b.lambda+' nm)'));return}msg(p.label+' · '+(connected?'Continuità rilevata (simulata)':'Nessun collegamento / LOS'));return}if(tool==='remove'){let n=s.links.length;s.links=s.links.filter(l=>l.a!==id&&l.b!==id);if(mode==='home')s.reg=false;selected=null;msg(n===s.links.length?'Nessun cavo da rimuovere.':'Collegamento rimosso.');render();return}if(selected===id){selected=null;msg('Selezione annullata.');render();return}if(s.links.some(l=>l.a===id||l.b===id)){msg('Porta occupata. Usa Scollega per liberarla.');return}if(!selected){selected=id;msg(p.label+' selezionata. Scegli il secondo capo.');render();return}if(selected===id){selected=null;msg('Selezione annullata.');render();return}let a=ports[selected];if(!a){selected=null;return}if(mode==='pfs'&&((a.group==='splitter')===(p.group==='splitter'))){msg('Collega un’uscita splitter a un adattatore o al parcheggio.');return}if((mode==='home'&&(a.group!==p.group))||(mode!=='home'&&a.group===p.group)){msg('Terminali incompatibili. Seleziona un capo opposto.');return}let color=mode==='fiber'||mode==='pta'||mode==='pte'? (a.group==='A'?a.color:p.color):mode==='home'&&p.group==='eth'?'#2563eb':mode==='pfs'?'#e8b81f':cableColor;s.links.push({a:selected,b:id,color});selected=null;if(mode==='home')s.reg=false;msg('Collegamento inserito.');render()}
 function inventory(){let d=$('inventory');d.replaceChildren();if(mode==='rete'){d.textContent='Drop PTE: '+(s.dropPort||'non collegato')+' · montante verticale '+s.dropStep+'/4 · orizzontale '+(s.horizontalLaid?'posata':'da posare')+' · borchia '+(s.terminated?'terminata':'da terminare');return}if(mode==='pose'){const next=POSE_LABELS[s.route]||(s.laid?'Giunzione muffola':'Tiro cavo');d.textContent='Sonda: '+s.route+'/5 tratti · Cavo: '+(s.laid?'posato':'non posato')+' · Prossimo passo: '+next+(s.route===s.block&&!s.cleared?' · Ostruzione da liberare':'');return}if(mode==='fiber'&&(s.view||'splice')!=='splice'){d.textContent=(s.view==='section'?'Focus attuale: struttura della fibra ottica.':'Focus attuale: pigtail, connettori e bussolotti.');return}if(!s.links.length){d.textContent='Nessun collegamento inserito.';return}for(let l of s.links){let b=document.createElement('button');b.textContent=l.a+' ↔ '+l.b+'  ×';b.title='Rimuovi collegamento';b.onclick=()=>{s.links=s.links.filter(x=>x!==l);if(mode==='home')s.reg=false;selected=null;msg('Collegamento rimosso.');render()};d.append(b)}}
 const POSE_LABELS=['P1 · pozzetto iniziale','P2 · pozzetto intermedio','P3 · muffola','P4 · pozzetto edificio','PTE · vano contatori −1'];
 function poseGuide(){return {labels:POSE_LABELS,nextLabel:POSE_LABELS[s.route]||'Tiro del cavo'}}
@@ -586,7 +929,7 @@ function poseControls(q){let d=routeDropPanel;d.replaceChildren();let g=poseGuid
 function syncSplitterDock(){let on=mode==='pfs'&&s.open&&s.extractedSplitter!=null&&!doorBusy;splitterDock.hidden=!on;if(!on)return;$('splitterDockLabel').textContent='S0'+s.extractedSplitter+' · '+((s.splitterRotation||0)>90?'Uscite 9–16':'Uscite 1–8');$('splitterFlip').textContent=(s.splitterRotation||0)>90?'↻ Mostra 1–8':'↻ Ruota · 9–16';$('splitterFlip').disabled=hardwareBusy;$('splitterReturn').disabled=hardwareBusy;}
 function flipSplitter(){if(mode!=='pfs'||!s.open||s.extractedSplitter==null||hardwareBusy||doorBusy)return;let state=s,run=++hardwareRun,from=state.splitterRotation||0,to=from>90?0:180,start=performance.now(),last=-100;hardwareBusy=true;clearSnap();syncSplitterDock();msg('Rotazione fisica dello splitter…');function tick(now){if(run!==hardwareRun||mode!=='pfs'||s!==state)return;let t=Math.min(1,(now-start)/430);if(now-last>65||t===1){last=now;state.splitterRotation=from+(to-from)*t*t*(3-2*t);navRendering=t<1;try{render()}finally{navRendering=false}}if(t<1)requestAnimationFrame(tick);else{hardwareBusy=false;msg(to?'Splitter ruotato: uscite 9–16 esposte. Seleziona un connettore libero e la porta di destinazione.':'Splitter ruotato: lato 1–8.');render()}}requestAnimationFrame(tick)}
 function updateSplitterDetail(){let d=$('splitterDetail');if(!d)return;d.replaceChildren();let title=document.createElement('strong');title.textContent='Dettaglio uscite · rack interno';d.append(title);if(!s.open||doorBusy){let n=document.createElement('p');n.className='small';n.textContent='Apri il portellone per accedere alle uscite.';d.append(n);return;}let select=document.createElement('select');select.setAttribute('aria-label','Splitter da ispezionare');for(let i=1;i<=5;i++){let o=document.createElement('option');o.value=i;o.textContent='S0'+i+' · '+splitterOperators[i-1];select.append(o);}select.value=s.inspectSplitter||1;select.onchange=()=>{s.inspectSplitter=+select.value;updateSplitterDetail()};d.append(select);let motion=button(d,s.extractedSplitter===+select.value?'Reinserisci splitter':'Estrai splitter',()=>toggleSplitter(+select.value));motion.disabled=hardwareBusy;if(s.extractedSplitter===+select.value){let flip=button(d,(s.splitterRotation||0)>90?'Mostra 1–8':'Ruota · 9–16',flipSplitter);flip.disabled=hardwareBusy;}let f=button(d,'Inquadra splitter',()=>focusHardware('splitter',+select.value));f.disabled=hardwareBusy;let grid=document.createElement('div');grid.className='splitter-grid';d.append(grid);grid.style.gridTemplateColumns='repeat(8,minmax(0,1fr))';for(let j of [8,7,6,5,4,3,2,1,16,15,14,13,12,11,10,9]){let id='S'+select.value+'-'+j,p=ports[id],b=button(grid,String(j),()=>pick(id),selected===id);b.style.padding='2px';b.dataset.splitterPort=id;b.title=p?.label||id;b.setAttribute('aria-label',p?.label||id);if(p?.occupied){b.classList.add('used');b.disabled=true;}else if(s.links.some(l=>l.a===id||l.b===id))b.classList.add('linked');}let n=document.createElement('p');n.className='small';n.textContent='Seleziona un’uscita, poi la destinazione sulla matrice. Grigio: preesistente; bordo verde: collegato.';d.append(n);}
-function button(parent,label,fn,pressed){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));parent.append(b);return b}function controls(){let d=$('tools'),h=$('sceneTools'),q=$('quickOps');d.replaceChildren();h.replaceChildren();q.replaceChildren();clearSnap();routeDropPanel.hidden=mode!=='rete'&&mode!=='pose';if(mode==='rete'){routeControls();return}if(mode==='fiber'){let vr=document.createElement('div');vr.className='row';h.append(vr);for(let [id,label] of [['splice','Giunzioni'],['section','Sezione FO'],['tol60','Cavo TOL60 24 FO'],['connector','Connettore']])button(vr,label,()=>{s.view=id;selected=null;controls();render()},(s.view||'splice')===id);if((s.view||'splice')==='splice')button(q,s.open?'Chiudi coperchio':'Apri coperchio',()=>{s.open=!s.open;selected=null;controls();render()});else if(s.view==='tol60'){const step=s.tolStep??5, sch=s.tolScheme||'tim';button(q,'− Strato',()=>{s.tolStep=Math.max(0,(s.tolStep??5)-1);controls();render()}).disabled=step===0;button(q,'+ Strato',()=>{s.tolStep=Math.min(5,(s.tolStep??5)+1);controls();render()}).disabled=step===5;button(q,sch==='tim'?'Colori: TIM/CEI':'Colori: TIA-598',()=>{s.tolScheme=sch==='tim'?'tia':'tim';controls();render()});button(q,'Inquadra sezione',()=>{focusTarget=[292,18,0];zoom=1.58;yaw=0;pitch=0;$('yaw').value=0;$('pitch').value=0;$('zoom').value=158;scheduleRender()});let note=document.createElement('p');note.className='small';note.textContent='Dissezione progressiva del cavo (A)-ITALY-CAVO OTTICO-TOL60 24 2(12SM)T/τ STE-FIBERCOP:';d.append(note);const stepsBox=document.createElement('div');stepsBox.className='row';d.append(stepsBox);for(let [k,lbl] of [[0,'0 · Cavo intero'],[1,'1 · Ripcord & tape'],[2,'2 · Kevlar / vetro'],[3,'3 · 2 tubetti + 4 riemp.'],[4,'4 · 24 fibre (2×12)'],[5,'5 · Core 9 µm']])button(stepsBox,lbl,()=>{s.tolStep=k;controls();render()},step===k);let dec=document.createElement('p');dec.className='small';dec.innerHTML='<strong>Sigla stampata:</strong> <code>TOL60</code> microcavo soffiabile · <code>24</code> fibre totali · <code>2(12SM)</code> 2 tubetti × 12 monomodali (+ 4 riempitivi) · <code>T/τ</code> loose con gel · <code>STE</code> dielettrico HDPE.';d.append(dec);button(d,'Torna alla cassetta di giunzione',()=>{s.view='splice';controls();render()});return;}else{let note=document.createElement('p');note.className='small';note.textContent=(s.view==='section'?'Vista anatomica: clicca core, cladding, coating, buffer e guaina.':'Vista del connettore: clicca pigtail, ferula, adattatore e bussolotto di allineamento.');d.append(note);button(d,'Torna alla cassetta di giunzione',()=>{s.view='splice';controls();render()});button(d,'Rimuovi tutti i cavi',()=>{s.links=[];selected=null;render()});return;}}if(mode==='pfs'){let b=button(q,s.open?'Chiudi portellone':'Apri portellone',toggleDoor);b.disabled=doorBusy;}else if(mode==='pta'||mode==='pte'){button(q,s.open?'Chiudi coperchio':'Apri coperchio',()=>{s.open=!s.open;selected=null;controls();render()});}if(mode==='pose'){poseControls(q);return}let row=document.createElement('div');row.className='row';q.append(row);for(let [k,t] of [['connect','Collega'],['remove','Scollega'],['probe','Misura']])button(row,t,()=>{tool=k;selected=null;controls();render()},tool===k);if(mode==='pta'&&s.open)button(q,s.discClosed?'Apri dischetto':'Chiudi dischetto',()=>{s.discClosed=!s.discClosed;selected=null;controls();render()});if(mode==='pte'){button(h,'Posa drop al 3° piano',()=>change('rete'));if(s.open)button(q,s.tray?'Abbassa vassoi':'Solleva vassoi',()=>{s.tray=!s.tray;selected=null;controls();render()});if(s.open&&s.tray){let lab=document.createElement('div');lab.className='splitter-detail';lab.innerHTML='<strong>Giunzioni PTE · selezione precisa</strong>';let a=document.createElement('select'),b=document.createElement('select');a.setAttribute('aria-label','Fibra in ingresso PTE');b.setAttribute('aria-label','Pigtail PTE');for(let j=0;j<24;j++){a.add(new Option((j<12?'Rosso':'Verde')+' · '+(j%12+1)+' '+names[j%12],'A'+j));b.add(new Option('Porta '+(j+1)+' · '+names[j%12],'B'+j));}lab.append(a);button(lab,'Seleziona fibra',()=>pick(a.value));lab.append(b);button(lab,'Seleziona pigtail',()=>pick(b.value));d.append(lab);}}if(mode==='pfs'){button(h,s.context?'Solo armadio':'Contesto stradale',()=>{s.context=!s.context;controls();render()});if(s.context)button(h,s.cutaway?'Chiudi sezione terreno':'Mostra sottosuolo',()=>{s.cutaway=!s.cutaway;controls();render()});button(h,s.showExisting?'Nascondi cablaggi esistenti':'Mostra cablaggi esistenti',()=>{s.showExisting=!s.showExisting;controls();render()});button(h,'Vista frontale',()=>{$('yaw').value=yaw=0;$('pitch').value=pitch=0;resetView(false);render()});let sel=document.createElement('select');sel.setAttribute('aria-label','Splitter dell’ordinativo');for(let i=0;i<5;i++){let o=document.createElement('option');o.value=i+1;o.textContent='S0'+(i+1)+' · '+splitterOperators[i];sel.append(o)}sel.value=s.targetA.split('-')[0].slice(1);sel.onchange=()=>{s.targetA='S'+sel.value+'-'+(9+rnd(8));selected=null;s.guideChecked=false;ticket();render();$('result').textContent='';msg('Ordinativo aggiornato.');};d.append(sel);let detail=document.createElement('div');detail.id='splitterDetail';detail.className='splitter-detail';d.append(detail);let tray=document.createElement('div');tray.id='trayDetail';tray.className='tray-detail';d.append(tray);let note=document.createElement('p');note.className='small';note.textContent='5 × 1:16 · 80 uscite · 40 permute preesistenti. Operatori secondo gli appunti; associazioni dimostrative.';d.append(note);let legend=document.createElement('div');legend.className='pfslegend';legend.innerHTML=names.map((n,i)=>`<span><i style="background:${colors[i]}"></i>${i+1} ${n}</span>`).join('');d.append(legend);let sw=document.createElement('div');sw.className='row';d.append(sw);for(let c of ['#eab308','#2563eb','#f8fafc']){let b=button(sw,'',()=>{cableColor=c;controls()},c===cableColor);b.className='swatch';b.style.background=c;b.title='Colore cavetto '+c;b.setAttribute('aria-label',b.title)}}if(mode==='home'){button(q,s.power?'Spegni apparati':'Alimenta apparati',()=>{s.power=!s.power;if(!s.power)s.reg=false;controls();render()});button(q,'Registra ONT',()=>{s.reg=!!(s.power&&traceNetwork().optical);msg(s.reg?'ONT registrato (DEMO).':'LOS / alimentazione assente: verifica tutta la tratta fino alla borchia.');render()})}button(d,'Rimuovi tutti i cavi',()=>{s.links=[];s.reg=false;selected=null;render()});}
+function button(parent,label,fn,pressed){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));parent.append(b);return b}function controls(){let d=$('tools'),h=$('sceneTools'),q=$('quickOps');d.replaceChildren();h.replaceChildren();q.replaceChildren();clearSnap();routeDropPanel.hidden=mode!=='rete'&&mode!=='pose';if(mode==='rete'){routeControls();return}if(mode==='fiber'){let vr=document.createElement('div');vr.className='row';h.append(vr);for(let [id,label] of [['splice','Giunzioni'],['section','Sezione FO'],['tol60','Cavo TOL60 24 FO'],['connector','Connettore']])button(vr,label,()=>{s.view=id;selected=null;controls();render()},(s.view||'splice')===id);if((s.view||'splice')==='splice')button(q,s.open?'Chiudi coperchio':'Apri coperchio',()=>{s.open=!s.open;selected=null;controls();render()});else if(s.view==='tol60'){const step=s.tolStep??5, sch=s.tolScheme||'tim';button(q,'− Strato',()=>{s.tolStep=Math.max(0,(s.tolStep??5)-1);controls();render()}).disabled=step===0;button(q,'+ Strato',()=>{s.tolStep=Math.min(5,(s.tolStep??5)+1);controls();render()}).disabled=step===5;button(q,sch==='tim'?'Colori: TIM/CEI':'Colori: TIA-598',()=>{s.tolScheme=sch==='tim'?'tia':'tim';controls();render()});button(q,'Inquadra sezione',()=>{focusTarget=[292,18,0];zoom=1.58;yaw=0;pitch=0;$('yaw').value=0;$('pitch').value=0;$('zoom').value=158;scheduleRender()});let note=document.createElement('p');note.className='small';note.textContent='Dissezione progressiva del cavo (A)-ITALY-CAVO OTTICO-TOL60 24 2(12SM)T/τ STE-FIBERCOP:';d.append(note);const stepsBox=document.createElement('div');stepsBox.className='row';d.append(stepsBox);for(let [k,lbl] of [[0,'0 · Cavo intero'],[1,'1 · Ripcord & tape'],[2,'2 · Kevlar / vetro'],[3,'3 · 2 tubetti + 4 riemp.'],[4,'4 · 24 fibre (2×12)'],[5,'5 · Core 9 µm']])button(stepsBox,lbl,()=>{s.tolStep=k;controls();render()},step===k);let dec=document.createElement('p');dec.className='small';dec.innerHTML='<strong>Sigla stampata:</strong> <code>TOL60</code> microcavo soffiabile · <code>24</code> fibre totali · <code>2(12SM)</code> 2 tubetti × 12 monomodali (+ 4 riempitivi) · <code>T/τ</code> loose con gel · <code>STE</code> dielettrico HDPE.';d.append(dec);button(d,'Torna alla cassetta di giunzione',()=>{s.view='splice';controls();render()});return;}else{let note=document.createElement('p');note.className='small';note.textContent=(s.view==='section'?'Vista anatomica: clicca core, cladding, coating, buffer e guaina.':'Vista del connettore: clicca pigtail, ferula, adattatore e bussolotto di allineamento.');d.append(note);button(d,'Torna alla cassetta di giunzione',()=>{s.view='splice';controls();render()});button(d,'Rimuovi tutti i cavi',()=>{s.links=[];selected=null;render()});return;}}if(mode==='pfs'){let b=button(q,s.open?'Chiudi portellone':'Apri portellone',toggleDoor);b.disabled=doorBusy;}else if(mode==='pta'||mode==='pte'){button(q,s.open?'Chiudi coperchio':'Apri coperchio',()=>{s.open=!s.open;selected=null;controls();render()});}if(mode==='pose'){poseControls(q);return}let row=document.createElement('div');row.className='row';q.append(row);for(let [k,t] of [['connect','Collega'],['remove','Scollega'],['probe','Misura']])button(row,t,()=>{tool=k;selected=null;controls();render()},tool===k);if(mode==='pta'&&s.open)button(q,s.discClosed?'Apri dischetto':'Chiudi dischetto',()=>{s.discClosed=!s.discClosed;selected=null;controls();render()});if(mode==='pte'){button(h,'Posa drop al 3° piano',()=>change('rete'));if(s.open)button(q,s.tray?'Abbassa vassoi':'Solleva vassoi',()=>{s.tray=!s.tray;selected=null;controls();render()});if(typeof buildPteSheetHtml==='function'){const sheet=document.createElement('div');sheet.className='of-pte-sheet';sheet.innerHTML=buildPteSheetHtml();d.append(sheet);}if(s.open&&s.tray){let lab=document.createElement('div');lab.className='splitter-detail';lab.innerHTML='<strong>Giunzioni PTE · selezione precisa</strong>';let a=document.createElement('select'),b=document.createElement('select');a.setAttribute('aria-label','Fibra in ingresso PTE');b.setAttribute('aria-label','Pigtail PTE');const unitByPort=(typeof getUnitByPortMap==='function')?getUnitByPortMap():{};for(let j=0;j<24;j++){const u=unitByPort[j+1];const tag=u?` [${u.id}${u.state==='target'?' ORDINE':' ATTIVA'}]`:' [libera]';a.add(new Option((j<12?'Rosso':'Verde')+' · '+(j%12+1)+' '+names[j%12],'A'+j));b.add(new Option('Porta '+(j+1)+' · '+names[j%12]+tag,'B'+j));}lab.append(a);button(lab,'Seleziona fibra',()=>pick(a.value));lab.append(b);button(lab,'Seleziona pigtail',()=>pick(b.value));d.append(lab);}}if(mode==='pfs'){button(h,s.context?'Solo armadio':'Contesto stradale',()=>{s.context=!s.context;controls();render()});if(s.context)button(h,s.cutaway?'Chiudi sezione terreno':'Mostra sottosuolo',()=>{s.cutaway=!s.cutaway;controls();render()});button(h,s.showExisting?'Nascondi cablaggi esistenti':'Mostra cablaggi esistenti',()=>{s.showExisting=!s.showExisting;controls();render()});button(h,'Vista frontale',()=>{$('yaw').value=yaw=0;$('pitch').value=pitch=0;resetView(false);render()});let sel=document.createElement('select');sel.setAttribute('aria-label','Splitter dell’ordinativo');for(let i=0;i<5;i++){let o=document.createElement('option');o.value=i+1;o.textContent='S0'+(i+1)+' · '+splitterOperators[i];sel.append(o)}sel.value=s.targetA.split('-')[0].slice(1);sel.onchange=()=>{s.targetA='S'+sel.value+'-'+(9+rnd(8));selected=null;s.guideChecked=false;ticket();render();$('result').textContent='';msg('Ordinativo aggiornato.');};d.append(sel);let detail=document.createElement('div');detail.id='splitterDetail';detail.className='splitter-detail';d.append(detail);let tray=document.createElement('div');tray.id='trayDetail';tray.className='tray-detail';d.append(tray);let note=document.createElement('p');note.className='small';note.textContent='5 × 1:16 · 80 uscite · 40 permute preesistenti. Operatori secondo gli appunti; associazioni dimostrative.';d.append(note);let legend=document.createElement('div');legend.className='pfslegend';legend.innerHTML=names.map((n,i)=>`<span><i style="background:${colors[i]}"></i>${i+1} ${n}</span>`).join('');d.append(legend);let sw=document.createElement('div');sw.className='row';d.append(sw);for(let c of ['#eab308','#2563eb','#f8fafc']){let b=button(sw,'',()=>{cableColor=c;controls()},c===cableColor);b.className='swatch';b.style.background=c;b.title='Colore cavetto '+c;b.setAttribute('aria-label',b.title)}}if(mode==='home'){button(q,s.power?'Spegni apparati':'Alimenta apparati',()=>{s.power=!s.power;if(!s.power)s.reg=false;controls();render()});button(q,'Registra ONT',()=>{s.reg=!!(s.power&&traceNetwork().optical);msg(s.reg?'ONT registrato (DEMO).':'LOS / alimentazione assente: verifica tutta la tratta fino alla borchia.');render()})}button(d,'Rimuovi tutti i cavi',()=>{s.links=[];s.reg=false;selected=null;render()});}
 // Permuta guidata: l'ordine è la fonte dei riferimenti, non il ranking geometrico.
 let guideUIKey='', guideCheckKey='';
 function guideTarget(){let a=/^S(\d+)-(\d+)$/.exec(s.targetA),b=/^R(\d+)C(\d+)$/.exec(s.targetB);return {splitter:+a[1],out:+a[2],row:+b[1],col:+b[2],side:+a[2]>8?180:0}}
@@ -607,7 +950,7 @@ for(let [id,on] of [['guideOn',true],['guideOff',false]])$(id).onclick=()=>{if(m
 function ticket(){let n=ensureNetwork();let t=mode==='rete'?`Utenza DEMO 3A · terzo piano\n${n.source} → ${n.dest}\nFibra ${n.i+1} · ${names[n.i]}\nMuffola P3 → PTE tubetto verde, porta ${n.port}\nDrop → borchia → ONT → router → PC\nAssociazione didattica: riga ${n.row} → tratta assegnata.`:mode==='pfs'?`Ordine di lavoro DEMO-001\nSplitter ${s.targetA.replace(/^S/,'S0')} · ${splitterOperators[+s.targetA.split('-')[0].slice(1)-1]}\nRiga ${s.targetB.split('C')[0].slice(1)} · colonna ${s.targetB.split('C')[1]} (${s.targetB})\nColore: ${names[+s.targetB.split('C')[1]-1]}\nPermuta SC/APC`:mode==='fiber'?'Cavo 12 FO\nGiunta i colori corrispondenti.':mode==='pta'?`PTA / derivazione\nFibra ${s.target+1} · ${names[s.target]}\nIngresso → uscita`:mode==='pte'?`PTE 24 FO · DEMO\nTubetto ${s.tube===0?'rosso':'verde'} (12 FO)\nFibra ${s.target+1} · ${names[s.target]}\nGiunta al pigtail della porta ${s.tube*12+s.target+1}.`:mode==='pose'?'Tutorial posa cavi · multifibra 24 FO\nSequenza obbligata: PFS → P1 → P2 → P3 (muffola) → P4 → PTE al −1\n1) passa la sonda, 2) libera eventuale ostruzione, 3) tira il cavo fino al PTE.':'Attivazione FTTH · appartamento 3A\nBorchia → ONT → WAN\nLAN → PC\nAlimenta e registra ONT solo con continuità da PFS.';$('ticket').textContent=t;syncPermGuide()}
 function check(){let ok=false,t='';if(mode==='rete'){const tr=traceNetwork();ok=tr.ordered&&tr.internet;t=ok?'PING OK · ultimo miglio completo · ordinativo corretto.':tr.internet?'PING OK, ma percorso difforme dall’ordinativo.':`Collaudo globale: ${tr.local.filter(Boolean).length}/6 fasi corrette. ${!tr.local[0]?'Verifica permuta PFS.':!tr.local[1]?'Completa la posa sottosuolo.':!tr.local[2]?'Verifica giunzione muffola.':!tr.local[3]?'Verifica giunzione PTE.':!tr.local[4]?'Completa drop e borchia.':'Verifica ONT, alimentazione e rete Ethernet.'}`;}if(mode==='pfs'){ok=has(s.targetA,s.targetB);s.guideChecked=ok;showPermCheck();syncPermGuide();t=ok?'Permutazione corretta.':'Permuta non corretta: consulta il dettaglio dei quattro controlli.'}if(mode==='fiber'){let n=0;for(let i=0;i<12;i++)if(has('A'+i,'B'+i))n++;ok=n===12;t=`${n}/12 corrette · ${s.links.length-n} errate · ${12-s.links.length} mancanti.`}if(mode==='pta'){ok=has('A'+s.target,'B'+s.target);t=ok?'Continuità corretta.':'Verifica la fibra di derivazione.'}if(mode==='pte'){let i=s.tube*12+s.target;ok=has('A'+i,'B'+i);t=ok?'Continuità PTE corretta (simulata).':'Verifica tubetto, colore e porta del pigtail.'}if(mode==='pose'){ok=s.route===5&&s.laid;t=ok?'Posa completata · '+NETWORK_DISTANCE_TEXT+'.':s.route<5?('Sonda: '+s.route+'/5. '+(s.route===s.block&&!s.cleared?'Libera l’ostruzione. ':'')+'Prossimo punto: '+POSE_LABELS[s.route]+'.'):(!s.laid?'Sonda arrivata al PTE, ma tiro del cavo non ancora eseguito. Premi “Tira cavo”.':'Percorso o tiro incompleto.')}if(mode==='home'){let tr=traceNetwork();ok=tr.ordered&&tr.internet;t=ok?'PING OK · ultimo miglio completo.':tr.internet?'PING OK, ma ordine difforme.':!tr.optical?'LOS · continuità ottica interrotta a monte o nella bretella.':'Verifica alimentazione, registrazione ONT e cablaggio Ethernet.'}$('result').className=ok?'ok':'ko';$('result').textContent=t;msg(t)}
 const moduleHelp={rete:'Scenario unico di ultimo miglio: apri gli apparati dai marcatori blu, posa il drop in ordine D1–D5 e collauda il servizio. Vista generale in scala uniforme (32 unità = 1 m): PFS 4.0: corpo 1,10 × 0,65 × 0,20 m (A × L × P), basamento dimostrativo 0,12 m, altezza totale 1,22 m; interpiano 3 m. Le tracce colorate e i marcatori sono sovrapposizioni grafiche.',pfs:'PFS = Punto di Flessibilità Secondario. Modello PFS 4.0: 110 × 65 × 20 cm, esclusi accessori; basamento ipotizzato di 12 cm. Apri l’armadio, scegli un’uscita del divisore ottico (splitter) e collegala alla porta assegnata. Clicca sul corpo di uno splitter per estrarlo, ruotalo per accedere alle uscite 9–16 e riportalo sul lato 1–8 prima di reinserirlo. Apri i dischetti con un clic; richiudi tutto prima del portellone.',fiber:'Modulo didattico sulla fibra ottica. Vista Giunzioni: unisci i capi dello stesso colore nella cassetta 12 FO. Vista Sezione FO: analizza core, cladding, coating, buffer e guaina. Vista Cavo TOL60 24 FO: disseziona il cavo reale FiberCop (2 tubetti da 12 SM + 4 riempitivi + FRP + Kevlar/Ripcord). Vista Connettore: osserva pigtail, bussolotto termorestringente, connettore SC/APC, ferula ceramica e bussolotto di allineamento.',pta:'PTA = Punto di Terminazione Arretrato. La muffola protegge giunzioni e riserve di fibra.',pte:'PTE = Punto di Terminazione Edificio. Qui il cavo di distribuzione raggiunge gli adattatori e le derivazioni verso gli utenti.',pose:'Stessa rete in scala: segui PFS → P1 → P2 → P3 → P4 → PTE al −1. La sonda azzurra precede il cavo; la posa non implica continuità ottica.',home:'ONT = terminale di rete ottica. Collega borchia, ONT, ingresso WAN del router e PC.'};
-const glossary=[['FTTH','Fiber To The Home — fibra ottica fino all’abitazione.'],['POP','Point of Presence — centrale o nodo di presenza.'],['PFP / PFS','Punto di Flessibilità Primario / Secondario — nodi di distribuzione e collegamento della rete.'],['PD / PTA / PTE','Punto di Derivazione / Punto di Terminazione Arretrato / Punto di Terminazione Edificio.'],['FO / multifibra','Fibra ottica; un cavo multifibra contiene più fibre nella stessa guaina.'],['TOL60 2(12SM)T/τ STE','Microcavo dielettrico FiberCop da 24 FO: 2 tubetti loose da 12 monomodali + 4 riempitivi attorno a tondino FRP, con filati aramidici/vetro, ripcord e guaina HDPE.'],['PLC 1:16','Planar Lightwave Circuit: divisore ottico passivo; un ingresso, sedici uscite.'],['SC/APC','Connettore ottico SC a contatto fisico angolato, normalmente verde.'],['Core / cladding','Nucleo ottico / mantello ottico: il core trasporta la luce, il cladding la confina per riflessione interna totale.'],['Coating / buffer','Rivestimento primario acrilico / rivestimento secondario che protegge la fibra.'],['Pigtail / permuta','Fibra con connettore a un’estremità / collegamento di una uscita alla porta di destinazione.'],['Ferula / bussolotto','Ferula: puntale ceramico del connettore. Bussolotto: nel gergo può indicare la protezione del giunto o il manicotto di allineamento dentro l’adattatore.'],['Cassetta / dischetto','Vassoio che protegge le giunzioni e contiene la riserva delle fibre.'],['Parcheggio','Posizione dove riporre connettori non utilizzati; non è una porta di servizio.'],['ONT / GPON','Optical Network Terminal / Gigabit Passive Optical Network.'],['WAN / LAN','Wide Area Network / Local Area Network: ingresso rete esterna / rete locale.'],['LOS / dBm','Loss of Signal: assenza di segnale / unità di potenza riferita a 1 milliwatt.'],['OL','Ordine di lavoro. R07C04 indica riga 7, colonna 4.']];
+const glossary=[['FTTH','Fiber To The Home — fibra ottica fino all’abitazione.'],['POP','Point of Presence — centrale o nodo di presenza.'],['PFP / PFS','Punto di Flessibilità Primario / Secondario — nodi di distribuzione e collegamento della rete.'],['PD / PTA / PTE','Punto di Derivazione / Punto di Terminazione Arretrato / Punto di Terminazione Edificio.'],['FO / multifibra','Fibra ottica; un cavo multifibra contiene più fibre nella stessa guaina.'],['TOL60 2(12SM)T/τ STE','Microcavo dielettrico FiberCop da 24 FO: 2 tubetti loose da 12 monomodali + 4 riempitivi attorno a tondino FRP, con filati aramidici/vetro, ripcord e guaina HDPE.'],['PLC 1:16','Planar Lightwave Circuit: divisore ottico passivo; un ingresso, sedici uscite.'],['SC/APC','Connettore ottico SC a contatto fisico angolato, normalmente verde.'],['Core / cladding','Nucleo ottico / mantello ottico: il core trasporta la luce, il cladding la confina per riflessione interna totale.'],['Coating / buffer','Rivestimento primario acrilico / rivestimento secondario che protegge la fibra.'],['Pigtail / permuta','Fibra con connettore a un’estremità / collegamento di una uscita alla porta di destinazione.'],['Ferula / bussolotto','Ferula: puntale ceramico del connettore. Bussolotto: nel gergo può indicare la protezione del giunto o il manicotto di allineamento dentro l’adattatore.'],['Cassetta / dischetto','Vassoio che protegge le giunzioni e contiene la riserva delle fibre.'],['Parcheggio','Posizione dove riporre connettori non utilizzati; non è una porta di servizio.'],['ONT / GPON','Optical Network Terminal / Gigabit Passive Optical Network.'],['WAN / LAN','Wide Area Network / Local Area Network: ingresso rete esterna / rete locale.'],['LOS / dBm','Loss of Signal: assenza di segnale / unità di potenza riferita a 1 milliwatt.'],['OL','Ordine di lavoro. R07C04 indica riga 7, colonna 4.'],['PCN / CNO / ROE','Nomenclatura Open Fiber Aree Bianche (BUL): centrale neutra (PCN), armadio con splitter 1:16 (CNO), ripartitore di edificio o pozzetto (ROE).'],['ST 1701','Specifica tecnica Open Fiber per microcavi ottici sotterranei e codice colori a 12 elementi (Rosso, Verde, Giallo, Marrone, Blu, Viola, Grigio, Arancio, Rosa, Bianco, Nero, Turchese).'],['XGS-PON / WDM1r','Standard FTTH 10G simmetrico (1577 nm DS / 1270 nm US) che coesiste con GPON (1490 / 1310 nm) tramite filtro ottico WDM1r (~1,0 dB).'],['OTDR','Optical Time-Domain Reflectometer: strumento che misura perdite, distanze, giunti, splitter e riflessioni di Fresnel lungo la fibra.'],['Insertion / Return Loss','IL: perdita di potenza attraversando un componente (dB). RL: attenuazione della luce riflessa indietro (SC/APC ≥ 60 dB).'],['G.652.D / G.657.A2','Fibre monomodali ITU-T: la G.652.D è usata sulle dorsali (raggio min. 30 mm); la G.657.A2 è insensibile alle curvature (raggio min. 7,5 mm) per edifici e borchie.'],['Classe B+ / C+ / N1 / N2','Classi di budget ottico: GPON B+ (13–28 dB), C+ (15–32 dB), XGS-PON N1 (14–29 dB), N2 (16–31 dB).'],['Macrobending','Attenuazione anomala causata da una piegatura troppo stretta della fibra, molto più marcata alle lunghezze d’onda alte (1550/1577 nm).']];
 for(let [k,v] of glossary){let dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('glossary').append(dt,dd)}
 function trayColor(j){return j<32?'#cdd3d0':j<37?'#2b65b5':j<40?'#e7be2b':'#c82b36'}
 function inspectTray(i){if(!s.open||hardwareBusy)return;if(s.openTray!=null&&s.openTray!==i){msg('Richiudi prima il dischetto aperto.');render();return}s.inspectTray=i;msg('Cassetta '+(i+1)+' selezionata · apri il dischetto per vedere le fibre.');render()}
@@ -665,7 +1008,7 @@ function ensureNetwork(){
  states.pta.target=i;states.pte.target=i;states.pte.tube=1;
  return {row:+g[1],i,port:13+i,source:states.pfs.targetA,dest:states.pfs.targetB};
 }
-function probeNetwork(id){const t=traceNetwork(),g=t.g;let signal=null;if(mode==='pfs'){if(id===g.source)signal=true;else if(/^R/.test(id))signal=id===t.dest&&t.inFiber!==null;}else if(mode==='pta'){if(/^A/.test(id))signal=t.posed&&t.inFiber!==null&&+id.slice(1)===t.inFiber;else if(/^B/.test(id))signal=t.mIdx!==null&&+id.slice(1)===t.mIdx;}else if(mode==='pte'){if(/^A/.test(id))signal=t.mIdx!==null&&+id.slice(1)===12+t.mIdx;else if(/^B/.test(id))signal=t.out!==null&&+id.slice(1)===t.out-1;}else if(mode==='home'){if(id==='B')signal=t.drop;if(id==='O')signal=t.optical;}if(signal===null)return null;return ports[id].label+' · '+(signal?'Segnale della tratta DEMO presente (simulato).':'Nessun segnale della tratta DEMO / LOS.');}
+function probeNetwork(id){if(!ports[id])return null;const t=traceNetwork(),g=t.g;let signal=null,stage='';if(mode==='pfs'){if(id===g.source){signal=true;stage='pfs'}else if(/^R/.test(id)){signal=id===t.dest&&t.inFiber!==null;stage='pfs_out'}}else if(mode==='pta'){if(/^A/.test(id)){signal=t.posed&&t.inFiber!==null&&+id.slice(1)===t.inFiber;stage='pta_in'}else if(/^B/.test(id)){signal=t.mIdx!==null&&+id.slice(1)===t.mIdx;stage='pta_out'}}else if(mode==='pte'){if(/^A/.test(id)){signal=t.mIdx!==null&&+id.slice(1)===12+t.mIdx;stage='pte_in'}else if(/^B/.test(id)){signal=t.out!==null&&+id.slice(1)===t.out-1;stage='pte_out'}}else if(mode==='home'){if(id==='B'){signal=t.drop;stage='borchia'}if(id==='O'){signal=t.optical;stage='ont'}}if(signal===null)return null;if(!signal)return ports[id].label+' · LOS (nessun segnale ottico / tratta interrotta).';if(typeof computeOfBudget==='function'){const b=computeOfBudget();const pMap={pfs:b.pAfterSplit2,pfs_out:b.pAfterSplit2-b.connPair,pta_in:b.pAfterPta+b.spliceLoss,pta_out:b.pAfterPta,pte_in:b.pAfterPte+b.spliceLoss,pte_out:b.pAfterPte,borchia:b.pBorchia,ont:b.pOnt};const p=pMap[stage]??b.pOnt;const rl=b.dirty?38:60;return `${ports[id].label} · ${p.toFixed(1).replace('.',',')} dBm @ ${b.lambda} nm · RL ≥ ${rl} dB (${b.statusLabel})`;}return ports[id].label+' · Segnale della tratta DEMO presente (simulato).';}
 function linkedTo(state,id){const l=state.links.find(l=>l.a===id||l.b===id);return l?(l.a===id?l.b:l.a):null}
 function localHas(state,a,b){return linkedTo(state,a)===b}
 function traceNetwork(){const g=ensureNetwork(),p=states.pfs,r=states.pose,m=states.pta,t=states.pte,d=states.rete,h=states.home;
@@ -683,17 +1026,25 @@ function traceNetwork(){const g=ensureNetwork(),p=states.pfs,r=states.pose,m=sta
 }
 const routeStages=[['pfs','Permuta PFS'],['pose','Posa sottosuolo'],['pta','Muffola P3'],['pte','PTE condominiale'],['rete','Drop al 3° piano'],['home','ONT / router']];
 let networkUIKey='',networkMarkers=[];
-const routePanel=document.createElement('section');routePanel.className='panel route-panel';routePanel.innerHTML='<h2>Ultimo miglio · utenza DEMO 3A</h2><div id="routeProgress" role="status"></div><div id="routeStages" class="route-stages"></div><p id="routeTrace" class="small"></p><div class="row"><button id="routeOverview">Vista rete</button><button id="routeNext" class="primary">Prossima fase</button><button id="routeGlobal">Collauda rete</button></div><div id="routeGlobalResult" class="small" aria-live="polite"></div><p class="small">Un solo ordinativo condiviso. La cassetta 12 FO è un esercizio aggiuntivo, non un secondo giunto della tratta.</p>';sidebar.prepend(routePanel);const routeDropPanel=document.createElement('section');routeDropPanel.className='panel route-drop-panel';routeDropPanel.hidden=true;routePanel.after(routeDropPanel);
+const routePanel=document.createElement('section');routePanel.className='panel route-panel';routePanel.innerHTML='<h2>Ultimo miglio · utenza DEMO 3A</h2><div id="routeProgress" role="status"></div><div id="routeOpticalBadge" class="of-opm-badge" aria-live="polite">OPM: in attesa…</div><div id="routeStages" class="route-stages"></div><p id="routeTrace" class="small"></p><div class="row"><button id="routeOverview">Vista rete</button><button id="routeNext" class="primary">Prossima fase</button><button id="routeGlobal">Collauda rete</button></div><div id="routeGlobalResult" class="small" aria-live="polite"></div><p class="small">Un solo ordinativo condiviso. La cassetta 12 FO è un esercizio aggiuntivo, non un secondo giunto della tratta.</p>';sidebar.prepend(routePanel);const routeDropPanel=document.createElement('section');routeDropPanel.className='panel route-drop-panel';routeDropPanel.hidden=true;routePanel.after(routeDropPanel);
 $('routeGlobal').onclick=()=>{const t=traceNetwork();let ok=t.ordered&&t.internet;$('routeGlobalResult').className=ok?'small ok':'small ko';$('routeGlobalResult').textContent=ok?'PING OK · percorso e ordinativo corretti.':t.internet?'PING OK · percorso difforme dall’ordine.':!t.drop?'LOS · verifica PFS, posa, giunti e drop.':'Verifica bretella, alimentazione, registrazione e LAN/WAN.';};$('routeOverview').onclick=()=>change('rete');$('routeNext').onclick=()=>{let tr=traceNetwork(),i=tr.local.findIndex(v=>!v);change(i<0?'rete':routeStages[i][0])};
-function syncNetwork(){let tr=traceNetwork();const h=states.home;if(!tr.optical&&h.reg){h.reg=false;tr=traceNetwork();}const key=JSON.stringify([mode,tr,h.reg,states.rete.dropStep,states.rete.dropPort,states.rete.horizontalLaid,states.rete.terminated]);if(key===networkUIKey)return;networkUIKey=key;$('routeGlobalResult').textContent='';let n=tr.local.filter(Boolean).length;$('routeProgress').textContent=n+'/6 fasi dell’ordine · '+(tr.internet&&tr.ordered?'Servizio attivo':tr.internet?'Servizio attivo, ma ordine difforme':'Servizio non attivo');$('routeStages').replaceChildren(...routeStages.map(([id,label],i)=>{let b=document.createElement('button');b.textContent=(tr.local[i]?'✓ ':'○ ')+label;b.className=tr.local[i]?'route-ok':'';b.setAttribute('aria-pressed',String(mode===id));b.onclick=()=>change(id);return b}));$('routeTrace').textContent=`${tr.g.source} → ${tr.g.dest} · F${tr.g.i+1} ${names[tr.g.i]} → PTE verde / porta ${tr.g.port} → 3A. `+(tr.drop?'Segnale alla borchia.':tr.out!==null?'Segnale alla porta PTE '+tr.out+'.':tr.mIdx!==null?'Segnale in uscita dalla muffola.':tr.inFiber!==null?'Segnale alla matrice PFS.':'Nessun segnale sulla tratta assegnata.');$('routeNext').textContent=n===6?'Rivedi percorso':'Prossima fase';}
+function syncNetwork(){let tr=traceNetwork();const h=states.home;if(!tr.optical&&h.reg){h.reg=false;tr=traceNetwork();}const key=JSON.stringify([mode,tr,h.reg,states.rete.dropStep,states.rete.dropPort,states.rete.horizontalLaid,states.rete.terminated]);if(key===networkUIKey)return;networkUIKey=key;$('routeGlobalResult').textContent='';let n=tr.local.filter(Boolean).length;$('routeProgress').textContent=n+'/6 fasi dell’ordine · '+(tr.internet&&tr.ordered?'Servizio attivo':tr.internet?'Servizio attivo, ma ordine difforme':'Servizio non attivo');$('routeStages').replaceChildren(...routeStages.map(([id,label],i)=>{let b=document.createElement('button');b.textContent=(tr.local[i]?'✓ ':'○ ')+label;b.className=tr.local[i]?'route-ok':'';b.setAttribute('aria-pressed',String(mode===id));b.onclick=()=>change(id);return b}));$('routeTrace').textContent=`${tr.g.source} → ${tr.g.dest} · F${tr.g.i+1} ${names[tr.g.i]} → PTE verde / porta ${tr.g.port} → 3A. `+(tr.drop?'Segnale alla borchia.':tr.out!==null?'Segnale alla porta PTE '+tr.out+'.':tr.mIdx!==null?'Segnale in uscita dalla muffola.':tr.inFiber!==null?'Segnale alla matrice PFS.':'Nessun segnale sulla tratta assegnata.');$('routeNext').textContent=n===6?'Rivedi percorso':'Prossima fase';if(typeof updateOfFromTrace==='function')updateOfFromTrace(tr);}
 function routeControls(){
  const q=$('quickOps'),d=routeDropPanel;d.replaceChildren();let t=traceNetwork(),r=states.rete;
  button(q,'PFS',()=>change('pfs'));button(q,'Muffola',()=>change('pta'));button(q,'PTE',()=>change('pte'));button(q,'Abitazione 3A',()=>change('home'));
  button(q,r.facade?'Mostra sezione':'Mostra facciata',()=>{r.facade=!r.facade;controls();render()},!!r.facade);
  button(q,'Condominio',()=>{focusTarget=[9.5*32,116-5.0*32,0];panX=panY=0;yaw=28;pitch=16;zoom=1.25;$('yaw').value=yaw;$('pitch').value=pitch;$('zoom').value=125;render()});
  button(q,'Vano contatori',()=>{r.facade=false;focusTarget=[4.8*32,116+1.5*32,0];panX=panY=0;zoom=3.0;$('zoom').value=300;controls();render()});
- const box=document.createElement('div');box.className='route-drop';box.innerHTML='<strong>Posa del drop monofibra · utenza 3A</strong><p class="small">Dal PTE nel locale contatori si risale nella montante condominiale; al terzo piano il cavo prosegue in orizzontale fino alla borchia dell’appartamento.</p>';
- const sel=document.createElement('select');sel.setAttribute('aria-label','Porta PTE per il drop');sel.add(new Option('Scegli porta PTE…',''));for(let j=1;j<=24;j++)sel.add(new Option('Porta '+j+' · '+names[(j-1)%12],j));sel.value=r.dropPort||'';box.append(sel);
+ const box=document.createElement('div');box.className='route-drop';box.innerHTML='<strong>Posa condominiale · utenza 3A</strong><p class="small">Workflow reale dal PTE nel locale contatori (−1) fino alla borchia ottica nell’appartamento.</p>';
+ const site=document.createElement('div');site.className='of-site-box';
+ const scSel=document.createElement('select');for(const [k,lbl] of [['riser','Riser 24 FO + scatole C0–C3'],['direct','Drop diretto dal PTE −1'],['cei','Edificio CEI 306-22 (CSOE)'],['bul','Villetta Aree Bianche (ROE)']])scSel.add(new Option(lbl,k));scSel.value=$('ofScenario')?$('ofScenario').value:'riser';scSel.onchange=()=>{if($('ofScenario')){$('ofScenario').value=scSel.value;$('ofScenario').dispatchEvent(new Event('change'));}render();};
+ const pwSel=document.createElement('select');for(const [k,lbl] of [['conduit','Corrugato tel. (sonda + gel)'],['canalina','Canalina PVC scala (+0,15 dB)'],['cei_duct','Tubo dedicato CEI 306-22']])pwSel.add(new Option(lbl,k));pwSel.value=$('ofPathway')?$('ofPathway').value:'conduit';pwSel.onchange=()=>{if($('ofPathway')){$('ofPathway').value=pwSel.value;$('ofPathway').dispatchEvent(new Event('change'));}};
+ const tmSel=document.createElement('select');for(const [k,lbl] of [['fusion','Fusione + pigtail (0,05 dB)'],['mech','Connettore rapido (0,35 dB)']])tmSel.add(new Option(lbl,k));tmSel.value=$('ofTerm')?$('ofTerm').value:'fusion';tmSel.onchange=()=>{if($('ofTerm')){$('ofTerm').value=tmSel.value;$('ofTerm').dispatchEvent(new Event('change'));}};
+ const l1=document.createElement('label');l1.textContent='Impianto';l1.append(scSel);
+ const l2=document.createElement('label');l2.textContent='Passaggio verticale';l2.append(pwSel);
+ const l3=document.createElement('label');l3.textContent='Terminazione borchia';l3.append(tmSel);
+ site.append(l1,l2,l3);box.append(site);
+ const sel=document.createElement('select');sel.setAttribute('aria-label','Porta PTE per il drop');sel.add(new Option('Scegli porta PTE…',''));const unitByPort=(typeof getUnitByPortMap==='function')?getUnitByPortMap():{};for(let j=1;j<=24;j++){const u=unitByPort[j];const tag=u?` · [${u.id}${u.state==='target'?' ORDINE':' attiva'}]`:' · [libera]';sel.add(new Option('Porta '+j+' · '+names[(j-1)%12]+tag,j));}sel.value=r.dropPort||'';box.append(sel);
  let hint=document.createElement('p');hint.className='small';hint.textContent='Ordine: uscita '+t.g.port+' · '+names[t.g.i]+' · PTE −1 → montante verticale → tratta orizzontale → borchia 3A.';box.append(hint);
  button(box,'Collega il cavo in uscita al PTE',()=>{if(!sel.value){msg('Scegli una porta PTE.');return}if(r.dropPort!==+sel.value){r.dropPort=+sel.value;r.dropStep=0;r.horizontalLaid=false;r.terminated=false;states.home.reg=false}msg('Drop collegato alla porta PTE '+r.dropPort+'.');controls();render()});
  const vertical=document.createElement('div');vertical.className='drop-route-section';vertical.innerHTML='<strong>1 · Tratta verticale — montante C0–C3</strong><p class="small">Raggiungi il piede della montante dal PTE al −1, poi risali dal piano terra al terzo piano, una scatola per volta.</p>';box.append(vertical);
@@ -819,12 +1170,20 @@ function drawNetwork(){let tr=traceNetwork(),r=states.rete;center=[0,0,0];networ
  B(bx+.22,-3,-.05,1.85,facade?ceil:.25,.12,wall);B(bx+3.2,-3,-.05,1.9,facade?ceil:.25,.12,wall);
  for(let j=0;j<8;j++){let x=2.7+(j%4)*.43,y=-2.50+Math.floor(j/4)*.53;B(x,y,-3.06,.34,.44,.16,'#e8e7de',info('Contatore elettrico','CONT / '+(j+1),'Apparato ambientale, non parte della rete ottica.'));B(x+.05,y+.24,-2.89,.24,.10,.025,'#6d8584');B(x+.13,y+.04,-2.89,.08,.08,.025,'#848d8d');}
  B(10.03,-3,-2.48,.12,ceil,3.18,'#b7bfc0');B(11.18,-3,-2.48,.12,ceil,3.18,'#b7bfc0');B(10.03,-3,-2.48,1.27,ceil,.12,'#a6afb1');for(let a of [10.14,10.66])B(a,-2.94,.57,.51,2.01,.07,'#8b969a');
- const pteX=5.75,pteY=-1.95,pteZ=-2.93;B(pteX-.025,pteY-.025,-3.10,.35,.44,.17,'#a8b0af');B(pteX,pteY,pteZ,.30,.39,.15,'#9fa9ad',info('PTE condominiale','PTE / 24','PTE 24 FO, fissato alla parete del locale contatori al piano -1.'));B(pteX+.02,pteY+.02,pteZ+.15,.26,.35,.025,'#c0c6c7');B(pteX+.24,pteY+.16,pteZ+.175,.025,.05,.012,'#475155');T(pteX+.15,pteY+.65,pteZ+.19,'PTE −1',9);node('pte',[pteX+.15,pteY+.20,pteZ+.23],'Apri PTE');
+ const pteX=5.75,pteY=-1.95,pteZ=-2.93;B(pteX-.025,pteY-.025,-3.10,.35,.44,.17,'#a8b0af');B(pteX,pteY,pteZ,.30,.39,.15,'#9fa9ad',info('PTE condominiale Open Fiber','PTE / 24','PTE 24 FO nel locale contatori (−1). Divide la rete stradale dalle utenze 0A–3B.'));B(pteX+.02,pteY+.02,pteZ+.15,.26,.35,.025,'#c0c6c7');B(pteX+.06,pteY+.28,pteZ+.176,.18,.04,.008,'#aa5066');B(pteX+.24,pteY+.16,pteZ+.175,.025,.05,.012,'#475155');T(pteX+.15,pteY+.66,pteZ+.19,'PTE 24 FO · OF',8.5);node('pte',[pteX+.15,pteY+.20,pteZ+.23],'Apri PTE');
  T(4.7,-.45,front+.07,'−1 · LOCALE CONTATORI',10);T(13.8,-.45,front+.07,'CANTINE',9);
- // Montante nel pilastro di servizio sul pianerottolo: scatole C0..C3 sullo stesso asse.
- const mx=7.73,mz=1.26;
+ // Borchie ottiche già attive negli altri appartamenti del condominio (scenario reale 8 UI).
+ const activeUnits3d=[['0A',6.58,1.06,'WINS'],['0B',12.05,1.06,'Vodafone'],['1A',6.58,4.06,'Iliad'],['2A',6.58,7.06,'Sky'],['2B',12.05,7.06,'WindTre']];
+ for(const [uCode,ux,uy,op] of activeUnits3d){
+   B(ux,uy,.13,.09,.12,.045,'#f4f2e9',info('Borchia attiva '+uCode,'BOR / '+uCode,'Utenza già attiva ('+op+'). Fibra protetta in esercizio.'));
+   B(ux+.025,uy+.025,.176,.04,.04,.01,'#22c55e');
+ }
+ // Montante nel pilastro di servizio sul pianerottolo: cavo riser LSZH + scatole C0..C3.
+ const mx=7.73,mz=1.26;const scen3d=$('ofScenario')?$('ofScenario').value:'riser';
  B(7.50,-3,1.02,.40,14.81,.20,'#c7c7bd');B(mx-.055,-2.0,mz-.04,.11,12.25,.06,'#89969c');
- for(let k=0;k<4;k++){let y=k*3+1.1;B(mx-.15,y-.13,mz-.025,.30,.26,.12,'#b9c0bf',info('Scatola di derivazione C'+k,'C'+k,'Scatola di passaggio della montante · piano '+k));B(mx-.12,y-.10,mz+.095,.24,.20,.02,'#d3d8d5');if(!facade)T(mx+.23,y,mz+.13,'C'+k,8,'#475569','start');}
+ if(scen3d!=='direct'){tube([[mx+.035,-2.0,mz+.03],[mx+.035,10.2,mz+.03]],'#e5e7eb',.032);}
+ for(let k=0;k<4;k++){let y=k*3+1.1;B(mx-.15,y-.13,mz-.025,.30,.26,.12,'#b9c0bf',info(scen3d==='direct'?'Scatola di passaggio C'+k:'Derivatore di piano C'+k,'C'+k,scen3d==='direct'?'Scatola di transito (scenario drop diretto dal PTE −1).':'Derivatore ottico di piano su cavo riser 24 FO LSZH · piano '+k));B(mx-.12,y-.10,mz+.095,.24,.20,.02,'#d3d8d5');if(!facade)T(mx+.23,y,mz+.13,scen3d==='direct'?'C'+k:'C'+k+(k===3?'·3A':''),8,'#475569','start');}
+ if(!facade&&scen3d!=='direct')T(mx-.20,5.6,mz+.12,'RISER 24 FO',7.5,'#475569','end');
  const ps=states.pose;
  for(let j=0;j<NETWORK_SECTIONS.length;j++){let v=NETWORK_SECTIONS[j],start=parts.length;tube(v,'#4e585c',.09);markParts(start,{title:'Corrugato di distribuzione',code:'T'+(j+1),kind:'Condotto Ø90 mm',desc:'Tratto continuo tra i nodi dell’ultimo miglio.'});cable(v,tr.posed,tr.posed&&tr.inFiber!==null&&(j<3||tr.mIdx!==null),'DIST / '+(j+1),'Cavo di distribuzione multifibra',.012);
  if(!ps.laid&&ps.route>j){let st=parts.length;path(v.map(p=>P(p[0],p[1],p[2]+.065)),'#0891b2',2.4,false);markParts(st,{title:'Sonda passacavi',code:'SONDA / '+(j+1),kind:'Sonda posata',desc:'Percorso verificato, cavo non ancora tirato.'})}
@@ -870,5 +1229,577 @@ function drawNetwork(){let tr=traceNetwork(),r=states.rete;center=[0,0,0];networ
 }
 function drawNetworkMarkers(){if(mode==='pose'){let m=svg.getScreenCTM(),k=Math.hypot(m.a,m.b)||1;for(let [id,p] of Object.entries(ports)){let g=svg.querySelector(`[data-port="${id}"]`);if(!g)continue;let [x,y]=project(p.p),now=p.idx===s.route+1,done=p.idx<=s.route,c=done?'#0891b2':now?'#2563eb':'#64748b';el('circle',{cx:x,cy:y,r:(now?12:8)/k,fill:'#fff',stroke:c,'stroke-width':(now?3:1.5)/k},g);let t=el('text',{x,y:y+3.5/k,fill:c,'font-size':10/k,'font-weight':700,'text-anchor':'middle'},g);t.textContent=done?'✓':p.idx; if(now){let t=el('text',{x:x+15/k,y:y-14/k,fill:c,'font-size':12/k,'font-weight':700,'paint-order':'stroke',stroke:'#fff','stroke-width':3/k},g);t.textContent='PROSSIMO · '+(p.idx===5?'PTE':id);}}return}if(mode!=='rete')return;for(const m of networkMarkers){if(s.facade&&m.id==='home')continue;let [x,y]=project(m.p),g=el('g',{'data-network':m.id,role:'button',tabindex:0,'aria-label':m.label,style:'cursor:pointer'});el('circle',{cx:x,cy:y,r:8,fill:'#fff',stroke:'#2563eb','stroke-width':2},g);let t=el('text',{x,y:y+3.5,'font-size':11,'font-weight':700,'text-anchor':'middle',fill:'#2563eb'},g);t.textContent='›';g.onclick=()=>change(m.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();change(m.id)}}}for(const [id,p] of Object.entries(ports)){let [x,y]=project(p.p),g=svg.querySelector(`[data-port="${id}"]`);if(g){let t=el('text',{x:x+10,y:y-3,fill:'#1d4ed8','font-size':10,'paint-order':'stroke',stroke:'#fff','stroke-width':2},g);t.textContent=id==='D5'?'BOR':id;}}}
 
-function change(id){ensureNetwork();guideUIKey='';guideCheckKey='';hardwareRun++;hardwareBusy=false;if(states.pfs){if(states.pfs.extractedSplitter!=null){states.pfs.splitterProgress=1;states.pfs.splitterRotation=(states.pfs.splitterRotation||0)>90?180:0;}if(states.pfs.openTray!=null)states.pfs.trayProgress=1;}doorRun++;doorBusy=false;if(states.pfs)states.pfs.doorAngle=states.pfs.open?145:0;clearInspection();mode=id;s=states[id]||(states[id]=init(id));selected=null;tool='connect';notice='';$('title').textContent=tabs.find(x=>x[0]===id)[1];resetView(false);if(id==='pose'){focusTarget=[-3*32,116+32,0];zoom=1.75;yaw=pitch=0;perspective=false;$('yaw').value=0;$('pitch').value=0;$('zoom').value=175;$('perspective').setAttribute('aria-pressed','false')} $('moduleHelp').textContent=moduleHelp[id];$('focusView').disabled=id!=='pfs';$('result').textContent='';$('permCheck').hidden=true;$('permCheck').replaceChildren();for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.mode===id));controls();ticket();render();if(window.scrollY>100)window.scrollTo({top:0,behavior:'instant'});try{history.replaceState(null,'','#'+id)}catch(e){}}for(let [id,t] of tabs){let b=button($('tabs'),t,()=>change(id));b.dataset.mode=id}for(let k of ['yaw','pitch','zoom'])$(k).oninput=()=>{yaw=+$('yaw').value;pitch=+$('pitch').value;zoom=+$('zoom').value/100;scheduleRender()};$('viewReset').onclick=()=>{resetView(true);render()};$('check').onclick=check;$('new').onclick=()=>{if(mode==='fiber'){states.fiber=init('fiber');change('fiber');return}if(!confirm('Nuovo ordinativo? Verranno azzerate tutte le operazioni dell’ultimo miglio.'))return;states={};networkUIKey='';change('rete')};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(snapFrozen||selected)){selected=null;clearSnap();render()}});$('perspective').setAttribute('aria-pressed','false');$('yaw').value=0;$('pitch').value=0;if(location.hash==='#tol60'){states.fiber={...init('fiber'),view:'tol60',tolStep:5,tolScheme:'tim'};change('fiber');}else{change(tabs.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'rete');}if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>drawDepth()).observe(svg);
+function change(id){ensureNetwork();guideUIKey='';guideCheckKey='';hardwareRun++;hardwareBusy=false;if(states.pfs){if(states.pfs.extractedSplitter!=null){states.pfs.splitterProgress=1;states.pfs.splitterRotation=(states.pfs.splitterRotation||0)>90?180:0;}if(states.pfs.openTray!=null)states.pfs.trayProgress=1;}doorRun++;doorBusy=false;if(states.pfs)states.pfs.doorAngle=states.pfs.open?145:0;clearInspection();mode=id;s=states[id]||(states[id]=init(id));selected=null;tool='connect';notice='';$('title').textContent=tabs.find(x=>x[0]===id)[1];resetView(false);if(id==='pose'){focusTarget=[-3*32,116+32,0];zoom=1.75;yaw=pitch=0;perspective=false;$('yaw').value=0;$('pitch').value=0;$('zoom').value=175;$('perspective').setAttribute('aria-pressed','false')} $('moduleHelp').textContent=moduleHelp[id];$('focusView').disabled=id!=='pfs';$('result').textContent='';$('permCheck').hidden=true;$('permCheck').replaceChildren();for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.mode===id));controls();ticket();render();if(window.scrollY>100)window.scrollTo({top:0,behavior:'instant'});try{history.replaceState(null,'','#'+id)}catch(e){}}for(let [id,t] of tabs){let b=button($('tabs'),t,()=>change(id));b.dataset.mode=id}for(let k of ['yaw','pitch','zoom'])$(k).oninput=()=>{yaw=+$('yaw').value;pitch=+$('pitch').value;zoom=+$('zoom').value/100;scheduleRender()};$('viewReset').onclick=()=>{resetView(true);render()};$('check').onclick=check;$('new').onclick=()=>{if(mode==='fiber'){states.fiber=init('fiber');change('fiber');return}if(!confirm('Nuovo ordinativo? Verranno azzerate tutte le operazioni dell’ultimo miglio.'))return;states={};networkUIKey='';change('rete')};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(snapFrozen||selected)){selected=null;clearSnap();render()}});$('perspective').setAttribute('aria-pressed','false');$('yaw').value=0;$('pitch').value=0;// ── Open Fiber Optical Power Budget & Live OTDR Reflectometer ──────────────
+const OF_PROFILES={
+  ab:{name:'Aree Nere/Grigie (A&B)',short:'OF A&B · 1:64',node1:'POP',node2:'PFP (1:4)',node3:'PFS (1:16)',split1:7.2,split2:13.8,wdm:0,primLabel:'1:4 (PFP)',secLabel:'1:16 (PFS)',connPairs:4,splices:4,ratio:'1:64'},
+  bul:{name:'Aree Bianche (BUL)',short:'OF BUL · 1:16',node1:'PCN',node2:null,node3:'CNO (1:16)',split1:0,split2:13.8,wdm:0,primLabel:null,secLabel:'1:16 (CNO)',connPairs:3,splices:4,ratio:'1:16'},
+  xgs:{name:'XGS-PON 10G + WDM1r',short:'XGS-PON · 1:64',node1:'POP',node2:'PFP (1:4)',node3:'PFS (1:16)',split1:7.2,split2:13.8,wdm:1.0,primLabel:'1:4 (PFP)',secLabel:'1:16 (PFS)',connPairs:4,splices:4,ratio:'1:64'}
+};
+const OF_CLASSES={
+  gpon_b:{label:'GPON Classe B+',tx:3.5,txMin:1.5,txMax:5.0,sens:-27.0,ovl:-8.0,budgetMax:28.0,warnRx:-24.0},
+  gpon_c:{label:'GPON Classe C+',tx:5.0,txMin:3.0,txMax:7.0,sens:-30.0,ovl:-8.0,budgetMax:32.0,warnRx:-26.5},
+  xgs_n1:{label:'XGS-PON N1',tx:3.5,txMin:2.0,txMax:5.0,sens:-28.0,ovl:-9.0,budgetMax:29.0,warnRx:-24.5},
+  xgs_n2:{label:'XGS-PON N2',tx:5.5,txMin:4.0,txMax:7.0,sens:-28.0,ovl:-7.0,budgetMax:31.0,warnRx:-24.5}
+};
+const OF_LAMBDA_LOSS={1270:0.40,1310:0.35,1490:0.22,1550:0.20,1577:0.21};
+const OF_BEND_LOSS={
+  g652d:{1270:1.2,1310:1.2,1490:2.8,1550:3.5,1577:3.8},
+  g657a1:{1270:0.2,1310:0.2,1490:0.5,1550:0.8,1577:0.9},
+  g657a2:{1270:0.05,1310:0.05,1490:0.15,1550:0.20,1577:0.25}
+};
+const ofFmt=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
+
+function computeOfBudget(){
+  const profKey=$('ofProfile')?$('ofProfile').value:'ab';
+  const clsKey=$('ofClass')?$('ofClass').value:'gpon_b';
+  const lambda=Number($('ofLambda')?$('ofLambda').value:1490);
+  const fiberType=$('ofFiberType')?$('ofFiberType').value:'g657a2';
+  const scenario=$('ofScenario')?$('ofScenario').value:'riser';
+  const pathway=$('ofPathway')?$('ofPathway').value:'conduit';
+  const term=$('ofTerm')?$('ofTerm').value:'fusion';
+  const dPrim=Number($('ofDistPrim')?$('ofDistPrim').value:1.8);
+  const dSec=Number($('ofDistSec')?$('ofDistSec').value:0.35);
+  const dDrop=Math.max(0.03,NETWORK_DISTANCE/1000);
+  const dirty=!!($('ofFaultDirty')&&$('ofFaultDirty').checked);
+  const bend=!!($('ofFaultBend')&&$('ofFaultBend').checked);
+  const badSplice=!!($('ofFaultSplice')&&$('ofFaultSplice').checked);
+
+  const prof=OF_PROFILES[profKey]||OF_PROFILES.ab;
+  const cls=OF_CLASSES[clsKey]||OF_CLASSES.gpon_b;
+  const alpha=OF_LAMBDA_LOSS[lambda]??0.22;
+  const connPair=0.35;
+  const spliceLoss=0.05;
+  const dirtyLoss=dirty?1.8:0;
+  const bendLoss=bend?(OF_BEND_LOSS[fiberType]?.[lambda]??0.2):0;
+  const badSpliceExtra=badSplice?0.75:0;
+  const termExtra=term==='mech'?0.30:0; // Connettore rapido meccanico (+0,30 dB vs fusione)
+  const pathwayExtra=(pathway==='canalina'?0.15:0)+(scenario==='direct'?0.15:0);
+
+  const fiberPrim=dPrim*alpha;
+  const fiberSec=dSec*alpha;
+  const fiberDrop=dDrop*alpha;
+  const connTotal=prof.connPairs*connPair;
+  const spliceTotal=prof.splices*spliceLoss;
+
+  // Power at each intermediate node along the chain (dBm)
+  const pOlt=cls.tx;
+  const pAfterWdm=pOlt-prof.wdm;
+  const pAfterPrim=pAfterWdm-fiberPrim-connPair;
+  const pAfterSplit1=pAfterPrim-prof.split1;
+  const pAfterSec=pAfterSplit1-fiberSec;
+  const pAfterSplit2=pAfterSec-prof.split2-spliceLoss;
+  const pAfterPta=pAfterSplit2-connPair-fiberDrop*0.5-spliceLoss-badSpliceExtra;
+  const pAfterPte=pAfterPta-fiberDrop*0.5-spliceLoss-bendLoss-connPair-pathwayExtra;
+  const pBorchia=pAfterPte-spliceLoss-dirtyLoss-termExtra;
+  const pOnt=pBorchia-connPair*(profKey==='bul'?0:1);
+
+  const totalLoss=pOlt-pOnt;
+  const margin=pOnt-cls.sens;
+  const rl=dirty?38:(term==='mech'?50:60);
+
+  let status='ok',statusLabel='OTTIMO';
+  if(pOnt>cls.ovl){status='bad';statusLabel='SATURAZIONE / OVERLOAD';}
+  else if(pOnt<cls.sens){status='bad';statusLabel='FUORI SOGLIA / LOS';}
+  else if(totalLoss>cls.budgetMax){status='warn';statusLabel='FUORI BUDGET ODN';}
+  else if(pOnt<cls.warnRx){status='warn';statusLabel='SOGLIA LIMITE';}
+  else if(margin<4.5){status='warn';statusLabel='MARGINE RIDOTTO';}
+
+  return {
+    profKey,prof,clsKey,cls,lambda,fiberType,alpha,dPrim,dSec,dDrop,scenario,pathway,term,
+    dirty,bend,badSplice,connPair,spliceLoss,dirtyLoss,bendLoss,badSpliceExtra,termExtra,pathwayExtra,
+    fiberPrim,fiberSec,fiberDrop,connTotal,spliceTotal,
+    pOlt,pAfterWdm,pAfterPrim,pAfterSplit1,pAfterSec,pAfterSplit2,pAfterPta,pAfterPte,pBorchia,pOnt,
+    totalLoss,margin,rl,status,statusLabel,profileShort:prof.short
+  };
+}
+
+function getOfBreakInfo(tr){
+  // Return the farthest point reached by optical signal in the 3D lab
+  if(!tr)return {stage:5,label:'Tratta completa'};
+  if(tr.inFiber===null)return {stage:0,label:'Interruzione in permuta PFS (R/C)'};
+  if(!tr.posed)return {stage:1,label:'Cavo sottosuolo non ancora posato'};
+  if(tr.mIdx===null)return {stage:2,label:'Giunzione mancante in muffola P3'};
+  if(tr.out===null)return {stage:3,label:'Giunzione mancante nel PTE condominiale'};
+  if(!tr.drop)return {stage:4,label:'Drop / borchia 3A non completata'};
+  if(!tr.optical)return {stage:5,label:'Bretella SC/APC borchia → ONT scollegata'};
+  return {stage:6,label:'Continuità ottica completa fino all’ONT'};
+}
+
+function renderOtdr(b,tr){
+  const svgEl=$('ofOtdrSvg'),evEl=$('ofOtdrEvents'),metaEl=$('ofOtdrMeta'),sumEl=$('ofOtdrSummary');
+  if(!svgEl)return;
+  const brk=getOfBreakInfo(tr);
+  metaEl.textContent=`λ = ${b.lambda} nm · ${b.prof.name} · ${b.fiberType.toUpperCase()}`;
+  sumEl.textContent=`${brk.label} · perdita stimata ${ofFmt(b.totalLoss,1)} dB`;
+
+  const xPfp=b.dPrim*0.65;
+  const xPfs=b.dPrim;
+  const xPta=b.dPrim+b.dSec*0.55;
+  const xPte=b.dPrim+b.dSec;
+  const xOnt=xPte+b.dDrop;
+  const maxKm=Math.max(1.2,xOnt*1.28);
+  const maxDb=36;
+  const W=860,H=290,padL=50,padR=20,padT=20,padB=38;
+  const plotW=W-padL-padR,plotH=H-padT-padB;
+  const X=km=>padL+(km/maxKm)*plotW;
+  const Y=db=>padT+(Math.min(maxDb,Math.max(-2,db))/maxDb)*plotH;
+
+  // Build trace polyline (0 dB at OLT ODF down to attenuation levels)
+  const pts=[];
+  const events=[];
+  let cur=0;
+  pts.push([0,0]);
+  if(b.prof.wdm>0){
+    cur+=b.prof.wdm;
+    pts.push([0.005,cur]);
+    events.push({km:0,name:'WDM1r',loss:b.prof.wdm,bad:false});
+  }
+  // ODF Fresnel reflection
+  pts.push([0.01,Math.max(-1.6,cur-1.4)]);pts.push([0.025,cur+b.connPair]);cur+=b.connPair;
+  events.push({km:0,name:b.prof.node1+' ODF',loss:b.connPair,bad:false});
+
+  if(b.prof.split1>0){
+    cur+=xPfp*b.alpha;
+    pts.push([xPfp,cur]);
+    pts.push([xPfp+0.008,cur-0.8]);
+    cur+=b.prof.split1;
+    pts.push([xPfp+0.025,cur]);
+    events.push({km:xPfp,name:b.prof.node2,loss:b.prof.split1,bad:false});
+    cur+=(xPfs-xPfp)*b.alpha;
+  }else{
+    cur+=xPfs*b.alpha;
+  }
+  // PFS / CNO splitter 1:16
+  pts.push([xPfs,cur]);
+  const pfsSpike=b.dirty?3.2:1.2;
+  pts.push([xPfs+0.008,Math.max(-1.6,cur-pfsSpike)]);
+  cur+=b.prof.split2+b.spliceLoss;
+  pts.push([xPfs+0.025,cur]);
+  events.push({km:xPfs,name:b.prof.node3,loss:b.prof.split2,bad:b.dirty});
+
+  const addBreak=(km,reason)=>{
+    const peak=Math.max(-1.8,cur-5.2);
+    pts.push([km+0.004,peak]);
+    pts.push([km+0.022,maxDb]);
+    pts.push([maxKm,maxDb]);
+    events.push({km,name:reason,loss:null,bad:true});
+  };
+
+  if(brk.stage<=1){
+    const kmStop=brk.stage===0?xPfs+0.03:xPfs+0.08;
+    addBreak(kmStop,brk.stage===0?'STOP: permuta PFS':'STOP: posa mancante');
+  }else{
+    cur+=(xPta-xPfs)*b.alpha;
+    pts.push([xPta,cur]);
+    const mLoss=b.spliceLoss+b.badSpliceExtra;
+    cur+=mLoss;
+    pts.push([xPta+0.012,cur]);
+    events.push({km:xPta,name:b.badSplice?'Muffola P3 (degrad.)':'Muffola P3',loss:mLoss,bad:b.badSplice});
+    if(brk.stage===2){
+      addBreak(xPta+0.015,'STOP: giunto P3');
+    }else{
+      cur+=(xPte-xPta)*b.alpha;
+      pts.push([xPte,cur]);
+      if(b.bend){
+        cur+=b.bendLoss;
+        pts.push([xPte+0.005,cur]);
+        events.push({km:xPte,name:'Macro-curvatura',loss:b.bendLoss,bad:b.bendLoss>=1.0});
+      }
+      cur+=b.spliceLoss+b.connPair;
+      pts.push([xPte+0.012,Math.max(-1.6,cur-1.4)]);
+      pts.push([xPte+0.025,cur]);
+      events.push({km:xPte,name:'PTE / ROE',loss:b.spliceLoss+b.connPair,bad:false});
+      if(brk.stage===3){
+        addBreak(xPte+0.028,'STOP: giunto PTE');
+      }else{
+        cur+=(xOnt-xPte)*b.alpha+b.dirtyLoss;
+        pts.push([xOnt,cur]);
+        if(brk.stage===4){
+          addBreak(xOnt,'STOP: drop/borchia');
+        }else{
+          const endPeak=Math.max(-1.8,cur-(b.dirty?4.2:2.4));
+          pts.push([xOnt+0.006,endPeak]);
+          events.push({km:xOnt,name:brk.stage===5?'Borchia (aperta)':'ONT / Rx OK',loss:b.totalLoss,bad:brk.stage===5||b.dirty});
+          pts.push([xOnt+0.028,maxDb]);
+          pts.push([maxKm,maxDb]);
+        }
+      }
+    }
+  }
+
+  let out='';
+  // Grid
+  for(let db=0;db<=maxDb;db+=6){
+    const yy=Y(db).toFixed(1);
+    out+=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="#1e293b" stroke-dasharray="3 4"/>`;
+    out+=`<text x="${padL-7}" y="${(Y(db)+4).toFixed(1)}" fill="#94a3b8" font-size="11" font-family="ui-monospace,monospace" text-anchor="end">−${db}</text>`;
+  }
+  const stepKm=maxKm<=2?0.25:maxKm<=5?0.5:maxKm<=10?1:2;
+  for(let km=0;km<=maxKm+0.001;km+=stepKm){
+    const xx=X(km).toFixed(1);
+    out+=`<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${H-padB}" stroke="#1e293b" stroke-dasharray="2 4"/>`;
+    out+=`<text x="${xx}" y="${H-padB+16}" fill="#94a3b8" font-size="11" font-family="ui-monospace,monospace" text-anchor="middle">${km.toFixed(stepKm<1?2:0).replace('.',',')}</text>`;
+  }
+  out+=`<text x="${padL+plotW/2}" y="${H-6}" fill="#cbd5e1" font-size="11.5" font-family="ui-monospace,monospace" text-anchor="middle">Distanza (km)</text>`;
+  out+=`<text x="14" y="${padT+plotH/2}" fill="#cbd5e1" font-size="11.5" font-family="ui-monospace,monospace" text-anchor="middle" transform="rotate(-90 14 ${padT+plotH/2})">Attenuazione (dB)</text>`;
+
+  // Budget threshold line (relative to OLT Tx)
+  const budgetLine=Math.min(maxDb,b.cls.budgetMax);
+  out+=`<line x1="${padL}" y1="${Y(budgetLine).toFixed(1)}" x2="${W-padR}" y2="${Y(budgetLine).toFixed(1)}" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="6 4"/>`;
+  out+=`<text x="${W-padR-4}" y="${(Y(budgetLine)-5).toFixed(1)}" fill="#fbbf24" font-size="10.5" font-family="ui-monospace,monospace" text-anchor="end">Limite ${b.cls.label} (−${b.cls.budgetMax} dB)</text>`;
+
+  // Event vertical lines
+  for(const ev of events){
+    const xx=X(ev.km).toFixed(1);
+    out+=`<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${H-padB}" stroke="${ev.bad?'#ef444466':'#38bdf844'}" stroke-width="1"/>`;
+  }
+
+  // Trace path
+  const dStr=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  out+=`<path d="${dStr}" fill="none" stroke="#22c55e" stroke-width="2.1" stroke-linejoin="round"/>`;
+  out+=`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="#334155"/>`;
+  svgEl.innerHTML=out;
+
+  evEl.replaceChildren(...events.map(ev=>{
+    const sp=document.createElement('span');
+    sp.className='of-ev-pill'+(ev.bad?' is-bad':'');
+    sp.textContent=`${ev.km.toFixed(2).replace('.',',')} km · ${ev.name}`+(ev.loss!==null?` (${ofFmt(ev.loss,2)} dB)`:'');
+    return sp;
+  }));
+}
+
+function renderOfLab(tr){
+  if(!$('ofLab'))return;
+  const b=computeOfBudget();
+  const activeTr=tr||((typeof traceNetwork==='function'&&states&&states.rete)?traceNetwork():null);
+  if($('ofDistPrimVal'))$('ofDistPrimVal').textContent=ofFmt(b.dPrim,1)+' km';
+  if($('ofDistSecVal'))$('ofDistSecVal').textContent=ofFmt(b.dSec,2)+' km';
+
+  const rxEl=$('ofRxVal'),stEl=$('ofRxStatus'),ndEl=$('ofMeterNeedle'),tbEl=$('ofBudgetBody'),rlEl=$('ofRlNote'),lnEl=$('ofLinkStateNote'),syncEl=$('ofSyncBadge');
+  const opticalUp=activeTr?activeTr.optical:true;
+  if(rxEl){
+    rxEl.textContent=opticalUp?ofFmt(b.pOnt,1)+' dBm':'LOS';
+  }
+  if(stEl){
+    const label=opticalUp?b.statusLabel:'LOS · TRATTA INTERROTTA';
+    const cls=opticalUp?(b.status==='ok'?'of-badge-live':b.status==='warn'?'of-badge-warn':'of-badge-err'):'of-badge-err';
+    stEl.className='of-meter-status '+cls;
+    stEl.textContent=label;
+  }
+  if(ndEl){
+    const pct=opticalUp?Math.max(0,Math.min(100,((b.pOnt+34)/30)*100)):2;
+    ndEl.style.left=pct.toFixed(1)+'%';
+  }
+  if(syncEl){
+    syncEl.textContent=opticalUp?`ONT online · ${ofFmt(b.pOnt,1)} dBm`:'Circuito 3D: tratta incompleta';
+    syncEl.className='of-badge '+(opticalUp?(b.status==='ok'?'of-badge-live':b.status==='warn'?'of-badge-warn':'of-badge-err'):'of-badge-warn');
+  }
+  if(tbEl){
+    const rows=[
+      ['Potenza lancio OLT ('+b.cls.label+')','1',`+${ofFmt(b.pOlt,1)} dBm`],
+      ['Fibra primaria ('+b.prof.node1+' → '+(b.prof.node2||b.prof.node3)+')',ofFmt(b.dPrim,2)+' km',`−${ofFmt(b.fiberPrim,2)} dB`],
+      ['Fibra secondaria + drop (modello 3D)',ofFmt(b.dSec+b.dDrop,2)+' km',`−${ofFmt(b.fiberSec+b.fiberDrop,2)} dB`]
+    ];
+    if(b.prof.split1>0)rows.push(['Splitter primario PLC '+b.prof.primLabel,'1',`−${ofFmt(b.prof.split1,1)} dB`]);
+    rows.push(['Splitter secondario PLC '+b.prof.secLabel,'1',`−${ofFmt(b.prof.split2,1)} dB`]);
+    if(b.prof.wdm>0)rows.push(['Filtro coesistenza WDM1r (GPON/XGS)','1',`−${ofFmt(b.prof.wdm,1)} dB`]);
+    rows.push(['Connettori SC/APC 8° (accoppiamenti)',b.prof.connPairs+' coppie',`−${ofFmt(b.connTotal,2)} dB`]);
+    rows.push(['Giunzioni a fusione',b.prof.splices+' giunti',`−${ofFmt(b.spliceTotal,2)} dB`]);
+    if(b.pathwayExtra>0)rows.push(['Passaggio verticale / canalina PVC',b.scenario==='direct'?'Drop lungo':'Curve scala',`−${ofFmt(b.pathwayExtra,2)} dB`]);
+    if(b.termExtra>0)rows.push(['Terminazione borchia: conn. rapido meccanico','1',`−${ofFmt(b.termExtra,2)} dB`]);
+    if(b.dirty)rows.push(['Guasto: connettore SC/APC sporco','1',`−${ofFmt(b.dirtyLoss,2)} dB`]);
+    if(b.bend)rows.push(['Guasto: piegatura stretta ('+b.fiberType.toUpperCase()+')','1',`−${ofFmt(b.bendLoss,2)} dB`]);
+    if(b.badSplice)rows.push(['Guasto: giunzione degradata','1',`−${ofFmt(b.badSpliceExtra,2)} dB`]);
+    rows.push(['Perdita totale ODN (budget max '+b.cls.budgetMax+' dB)','—',`−${ofFmt(b.totalLoss,2)} dB`]);
+    rows.push(['Potenza Rx / margine su sensibilità ('+ofFmt(b.cls.sens,1)+' dBm)','—',`${ofFmt(b.pOnt,1)} dBm (marg. ${b.margin>=0?'+':''}${ofFmt(b.margin,1)} dB)`]);
+    tbEl.replaceChildren(...rows.map((r,i)=>{
+      const trEl=document.createElement('tr');
+      if(i>=rows.length-2)trEl.className='total';
+      r.forEach((cell,ci)=>{
+        const td=document.createElement('td');
+        if(ci>0)td.className='num';
+        td.textContent=cell;
+        trEl.append(td);
+      });
+      return trEl;
+    }));
+  }
+  if(rlEl){
+    rlEl.textContent=`Return Loss SC/APC stimato: ≥ ${b.rl} dB (${b.dirty?'DEGRADATO da sporco — pulire ferula con cleaner!':b.term==='mech'?'connettore meccanico: RL tipico inferiore alla fusione':'conforme alle specifiche APC 8°'}).`;
+  }
+  if(lnEl){
+    const brk=getOfBreakInfo(activeTr);
+    lnEl.textContent=`Stato circuito 3D: ${brk.label}. La traccia OTDR si aggiorna in tempo reale con il percorso e i guasti selezionati.`;
+  }
+  renderOtdr(b,activeTr);
+  if(typeof renderCondoLab==='function')renderCondoLab(b,activeTr);
+  const badge=$('routeOpticalBadge');
+  if(badge&&activeTr){
+    if(!activeTr.optical){
+      badge.className='of-opm-badge is-bad';
+      badge.textContent=`OPM @ Borchia: LOS · ${brkTextShort(activeTr)}`;
+    }else{
+      badge.className='of-opm-badge '+(b.status==='ok'?'is-ok':b.status==='warn'?'is-warn':'is-bad');
+      badge.textContent=`OPM @ ONT: ${ofFmt(b.pOnt,1)} dBm · ${b.lambda} nm · ${b.statusLabel}`;
+    }
+  }
+}
+function brkTextShort(tr){
+  if(tr.inFiber===null)return 'permuta PFS';
+  if(!tr.posed)return 'posa mancante';
+  if(tr.mIdx===null)return 'muffola P3';
+  if(tr.out===null)return 'PTE';
+  if(!tr.drop)return 'drop/borchia';
+  return 'bretella ONT';
+}
+function updateOfFromTrace(tr){renderOfLab(tr);}
+
+// ── Realistic Condominium / Building Model (Open Fiber FTTH) ───────────────
+let ofSelectedUnit='3A';
+const OF_SCENARIOS={
+  riser:{
+    title:'Condominio standard Open Fiber · Riser 24 FO',
+    caption:'Architettura più diffusa nei palazzi italiani: cavo multifibra verticale (riser LSZH bianco/grigio) dal PTE al −1 con derivatori/scatole di piano C0–C3. All’attivazione di 3A si deriva la fibra assegnata dal piano 3 alla borchia.',
+    alert:'<strong>Cantiere reale:</strong> verifica prima sul PTE nel vano contatori che la porta assegnata non sia già occupata da un altro condomino. Se il corrugato telefonico tra C1 e C2 è pieno di doppini in rame, usa sonda + gel lubrificante oppure canalina esterna PVC nel vano scale.',
+    boxLabel:'PTE 24 FO',
+    boxSub:'Locale contatori −1',
+    boxKind:'PTE'
+  },
+  direct:{
+    title:'Condominio anni ’70 · Drop diretto dal PTE −1',
+    caption:'Tipico di edifici datati senza spazio per scatole di piano ottiche: dal PTE al −1 parte un cavo drop monofibra bianco LSZH G.657.A2 (2–3 mm) che risale direttamente nel vecchio cavedio fino al 3° piano (+0,15 dB per tratta più lunga e attriti).',
+    alert:'<strong>Attenzione in cantiere:</strong> nei tubi degli anni ’70 i vecchi cavi in rame e citofoni occupano quasi tutta la sezione. Evita trazioni eccessive (&gt; 100 N) e rispetta il raggio minimo G.657.A2 (7,5 mm) in ogni curva.',
+    boxLabel:'PTE 24 FO',
+    boxSub:'Locale contatori −1',
+    boxKind:'PTE'
+  },
+  cei:{
+    title:'Edificio nuovo / ristrutturato · Predisposizione CEI 306-22',
+    caption:'Nelle costruzioni predisposte alla fibra multiservizio (D.Lgs. 33/2016), il locale tecnico ospita un CSOE collegato a tubazioni dedicate Ø25 mm libere fino alle scatole ottiche di piano e alle borchie già murate negli appartamenti.',
+    alert:'<strong>Best practice CEI 306-22:</strong> passaggio pulito, zero canaline esterne a vista nel vano scale, tempi di attivazione minimi e nessuna perdita extra da curve forzate.',
+    boxLabel:'CSOE / PTE',
+    boxSub:'Locale tecnico −1',
+    boxKind:'CSOE'
+  },
+  bul:{
+    title:'Villetta / casa indipendente · Aree Bianche (BUL)',
+    caption:'Nelle Aree Bianche Open Fiber non c’è montante condominiale: il ROE (o pozzetto BUL) si trova su strada/palo. Il drop monofibra entra in corrugato interrato o graffettato in facciata fino alla borchia ottica interna.',
+    alert:'<strong>Profilo BUL attivo:</strong> la rete Aree Bianche usa di norma PCN → CNO (splitter 1:16 singolo) → ROE → Borchia. Se la tratta esterna è lunga, controlla il bilancio ottico a 1490 nm!',
+    boxLabel:'ROE / Pozzetto',
+    boxSub:'Confine strada',
+    boxKind:'ROE'
+  }
+};
+
+function getCondoUnits(tr){
+  const g=tr?tr.g:ensureNetwork();
+  const targetPort=g.port;
+  const pickGreen=p=>p===targetPort?p+1:p;
+  const p2a=pickGreen(13),p2b=pickGreen(p2a===14?15:14),p3b=pickGreen(p2b===16?17:16);
+  const done=!!(tr&&tr.internet);
+  const units=[
+    {id:'0A',floor:0,side:'A',state:'active',op:'WINS',port:1,tube:'Rosso (1–12)',fiber:'F1 · '+names[0],note:'Drop attivo da C0 · borchia sigillata.'},
+    {id:'0B',floor:0,side:'B',state:'active',op:'Vodafone',port:2,tube:'Rosso (1–12)',fiber:'F2 · '+names[1],note:'Drop attivo da C0 · porta protetta.'},
+    {id:'1A',floor:1,side:'A',state:'active',op:'Iliad',port:3,tube:'Rosso (1–12)',fiber:'F3 · '+names[2],note:'Drop attivo da C1 · porta protetta.'},
+    {id:'1B',floor:1,side:'B',state:'free',op:'—',port:4,tube:'Rosso (1–12)',fiber:'F4 · '+names[3],note:'Unità non ancora attivata · fibra di scorta.'},
+    {id:'2A',floor:2,side:'A',state:'active',op:'Sky',port:p2a,tube:'Verde (13–24)',fiber:'F'+(p2a-12)+' · '+names[(p2a-13)%12],note:'Drop attivo da C2 · porta protetta.'},
+    {id:'2B',floor:2,side:'B',state:'active',op:'WindTre',port:p2b,tube:'Verde (13–24)',fiber:'F'+(p2b-12)+' · '+names[(p2b-13)%12],note:'Drop attivo da C2 · porta protetta.'},
+    {id:'3A',floor:3,side:'A',state:done?'active':'target',op:'DEMO (OL)',port:targetPort,tube:'Verde (13–24)',fiber:'F'+(g.i+1)+' · '+names[g.i],note:done?'Attivazione completata · ONT registrato e online!':'Utenza in attivazione: seguire l’ordinativo dal PFS al 3° piano.'},
+    {id:'3B',floor:3,side:'B',state:'free',op:'—',port:p3b,tube:'Verde (13–24)',fiber:'F'+(p3b-12)+' · '+names[(p3b-13)%12],note:'Unità non ancora attivata · fibra disponibile.'}
+  ];
+  return units;
+}
+
+function getUnitByPortMap(){
+  const tr=(typeof traceNetwork==='function'&&states&&states.rete)?traceNetwork():null;
+  const map={};
+  for(const u of getCondoUnits(tr)){if(u.state!=='free')map[u.port]=u;}
+  return map;
+}
+
+function buildPteSheetHtml(){
+  const tr=(typeof traceNetwork==='function'&&states&&states.rete)?traceNetwork():null;
+  const units=getCondoUnits(tr).filter(u=>u.state!=='free').sort((a,b)=>a.port-b.port);
+  const rows=units.map(u=>`<tr class="${u.state==='target'?'is-target':'is-occ'}"><td>P${u.port}</td><td>${u.id}</td><td>${u.op}</td><td><span class="of-tag ${u.state==='target'?'of-tag-target':'of-tag-occ'}">${u.state==='target'?'ORDINE':'ATTIVA'}</span></td></tr>`).join('');
+  return `<strong>Scheda porte PTE 24 FO · Condominio</strong><table><thead><tr><th>Porta</th><th>UI</th><th>Operatore</th><th>Stato</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderCondoDiagram(b,tr){
+  const svgEl=$('ofCondoSvg');if(!svgEl)return;
+  const sc=b.scenario||'riser';
+  const info=OF_SCENARIOS[sc]||OF_SCENARIOS.riser;
+  const units=getCondoUnits(tr);
+  const uMap=Object.fromEntries(units.map(u=>[u.id,u]));
+  const colorFor=id=>{
+    const u=uMap[id];if(!u)return '#f1f5f9';
+    if(u.id==='3A'&&u.state==='active')return '#bbf7d0';
+    if(u.state==='target')return '#bfdbfe';
+    if(u.state==='active')return '#dcfce7';
+    return '#f8fafc';
+  };
+  const strokeFor=id=>{
+    const u=uMap[id];
+    if(id===ofSelectedUnit)return '#1d4ed8';
+    if(u&&u.state==='target')return '#2563eb';
+    if(u&&u.state==='active')return '#16a34a';
+    return '#94a3b8';
+  };
+  let out='';
+  // Sky & ground
+  out+=`<rect x="0" y="0" width="640" height="370" fill="#f8fafc" rx="8"/>`;
+  out+=`<rect x="0" y="295" width="640" height="75" fill="#d6d3cb"/>`;
+  out+=`<rect x="0" y="286" width="168" height="12" fill="#64748b"/>`;
+  out+=`<text x="84" y="280" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">STRADA / POZZETTO</text>`;
+  // Pozzetto + muffola
+  out+=`<rect x="42" y="296" width="68" height="46" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>`;
+  out+=`<rect x="54" y="314" width="44" height="14" rx="3" fill="#334155"/>`;
+  out+=`<text x="76" y="356" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">Muffola P3</text>`;
+
+  if(sc==='bul'){
+    // Standalone house (Aree Bianche BUL)
+    out+=`<path d="M220,165 L405,92 L590,165 Z" fill="#b45309" opacity=".82"/>`;
+    out+=`<rect x="240" y="165" width="330" height="130" fill="#fef3c7" stroke="#64748b" stroke-width="2"/>`;
+    out+=`<rect x="330" y="220" width="42" height="75" fill="#92400e" rx="2"/>`;
+    out+=`<rect x="430" y="190" width="108" height="68" fill="#dbeafe" stroke="#2563eb" stroke-width="2" rx="4"/>`;
+    out+=`<text x="484" y="213" font-size="11" font-weight="800" fill="#1e3a8a" text-anchor="middle">Interno villetta</text>`;
+    out+=`<text x="484" y="232" font-size="10" fill="#1e40af" text-anchor="middle">Borchia PTU → ONT</text>`;
+    out+=`<text x="484" y="247" font-size="10" font-weight="700" fill="${tr&&tr.optical?'#166534':'#991b1b'}" text-anchor="middle">${tr&&tr.optical?ofFmt(b.pOnt,1)+' dBm':'LOS'}</text>`;
+    // ROE box outside
+    out+=`<rect x="132" y="246" width="54" height="40" rx="3" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>`;
+    out+=`<text x="159" y="264" font-size="9" font-weight="800" fill="#0f172a" text-anchor="middle">ROE</text>`;
+    out+=`<text x="159" y="276" font-size="8" fill="#0f172a" text-anchor="middle">BUL</text>`;
+    // Feeder + drop
+    out+=`<path d="M98,321 L159,321 L159,286" fill="none" stroke="#1e293b" stroke-width="4"/>`;
+    out+=`<path d="M186,266 L240,266 L240,224 L430,224" fill="none" stroke="${b.pathway==='canalina'?'#f59e0b':'#2563eb'}" stroke-width="3" stroke-dasharray="${b.pathway==='canalina'?'6 3':''}"/>`;
+    out+=`<text x="315" y="216" font-size="9.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">Drop G.657.A2</text>`;
+    out+=`<text x="405" y="75" font-size="12" font-weight="800" fill="#0f172a" text-anchor="middle">Aree Bianche BUL · PCN → CNO (1:16) → ROE → Casa</text>`;
+  }else{
+    // 4-storey Italian condominium cutaway
+    out+=`<path d="M168,60 L395,18 L622,60 Z" fill="#a87058" stroke="#6b4433" stroke-width="1.5"/>`;
+    out+=`<rect x="180" y="60" width="430" height="282" fill="#ece8df" stroke="#475569" stroke-width="2"/>`;
+    // Floor slabs
+    for(const y of [118,176,234,292])out+=`<line x1="180" y1="${y}" x2="610" y2="${y}" stroke="#64748b" stroke-width="3"/>`;
+    // Stairwell core
+    out+=`<rect x="355" y="60" width="80" height="282" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>`;
+    out+=`<text x="395" y="54" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">${info.boxKind==='CSOE'?'Condominio CEI 306-22':'Condominio · 4 piani · 8 UI'}</text>`;
+    // Underground locale contatori (-1)
+    out+=`<rect x="182" y="294" width="172" height="46" fill="#cbd5e1"/>`;
+    out+=`<text x="268" y="335" font-size="9.5" font-weight="800" fill="#334155" text-anchor="middle">−1 · Locale contatori</text>`;
+    out+=`<rect x="200" y="302" width="18" height="22" fill="#f8fafc" stroke="#64748b"/><rect x="222" y="302" width="18" height="22" fill="#f8fafc" stroke="#64748b"/>`;
+    // PTE / CSOE box
+    out+=`<rect x="278" y="299" width="54" height="28" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="1.6"/>`;
+    out+=`<rect x="283" y="303" width="44" height="5" fill="#aa5066"/>`;
+    out+=`<text x="305" y="320" font-size="8.5" font-weight="800" fill="#0f172a" text-anchor="middle">${info.boxKind}</text>`;
+    // Feeder from street muffola into PTE
+    out+=`<path d="M98,321 L278,313" fill="none" stroke="#1e293b" stroke-width="4"/>`;
+    out+=`<text x="148" y="313" font-size="9" font-weight="700" fill="#1e293b" text-anchor="middle">24 FO</text>`;
+
+    // Riser or Direct drop shaft
+    const shaftX=374;
+    if(sc==='direct'){
+      out+=`<path d="M332,312 L${shaftX},312 L${shaftX},88" fill="none" stroke="${b.pathway==='canalina'?'#f59e0b':'#2563eb'}" stroke-width="3" stroke-dasharray="${b.pathway==='canalina'?'6 3':''}"/>`;
+      out+=`<text x="398" y="205" font-size="9" font-weight="700" fill="#1e3a8a" text-anchor="middle" transform="rotate(-90 398 205)">Drop diretto G.657.A2</text>`;
+    }else{
+      out+=`<path d="M332,312 L${shaftX},312 L${shaftX},86" fill="none" stroke="${sc==='cei'?'#0284c7':'#475569'}" stroke-width="6"/>`;
+      out+=`<path d="M332,312 L${shaftX},312 L${shaftX},86" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>`;
+      out+=`<text x="415" y="205" font-size="9" font-weight="800" fill="#334155" text-anchor="middle" transform="rotate(-90 415 205)">${sc==='cei'?'Riser CEI Ø25':'Riser 24 FO LSZH'}</text>`;
+    }
+    // Floor boxes C0..C3
+    for(let k=0;k<4;k++){
+      const yy=262-k*58;
+      out+=`<rect x="${shaftX-10}" y="${yy-9}" width="20" height="18" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>`;
+      out+=`<text x="${shaftX+22}" y="${yy+3}" font-size="9" font-weight="800" fill="#334155">C${k}</text>`;
+      if(k===3){
+        // Active drop into 3A
+        out+=`<path d="M${shaftX-10},${yy} L344,${yy}" fill="none" stroke="${tr&&tr.drop?'#16a34a':'#2563eb'}" stroke-width="3"/>`;
+      }
+    }
+    // Draw 8 apartments
+    const rects=[
+      ['0A',192,240],['0B',446,240],
+      ['1A',192,182],['1B',446,182],
+      ['2A',192,124],['2B',446,124],
+      ['3A',192,66], ['3B',446,66]
+    ];
+    for(const [id,x,y] of rects){
+      const u=uMap[id];
+      const sw=id===ofSelectedUnit?2.8:1.5;
+      out+=`<rect x="${x}" y="${y}" width="152" height="46" rx="4" fill="${colorFor(id)}" stroke="${strokeFor(id)}" stroke-width="${sw}" style="cursor:pointer" data-ui-node="${id}"/>`;
+      out+=`<text x="${x+10}" y="${y+18}" font-size="11.5" font-weight="800" fill="#0f172a">${id}</text>`;
+      out+=`<text x="${x+142}" y="${y+17}" font-size="9.5" font-weight="700" fill="#475569" text-anchor="end">P${u.port} · ${u.op}</text>`;
+      out+=`<text x="${x+10}" y="${y+35}" font-size="9.5" fill="#334155">${u.state==='target'?'In attivazione · '+u.fiber:u.state==='active'?'Attiva · '+u.fiber:'Libera · scorta'}</text>`;
+    }
+    // Cantine label
+    out+=`<text x="522" y="324" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">Cantine / locali comuni</text>`;
+    // Conduit obstruction marker in stairwell when conduit selected on older building
+    if(b.pathway==='conduit'&&(sc==='riser'||sc==='direct')){
+      out+=`<circle cx="${shaftX}" cy="176" r="8" fill="#f97316" stroke="#fff" stroke-width="1.5"/>`;
+      out+=`<text x="${shaftX}" y="179" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">!</text>`;
+      out+=`<text x="412" y="179" font-size="8.5" font-weight="700" fill="#c2410c">Rame</text>`;
+    }
+  }
+  svgEl.innerHTML=out;
+  svgEl.querySelectorAll('[data-ui-node]').forEach(node=>{
+    node.addEventListener('click',()=>{ofSelectedUnit=node.dataset.uiNode;renderCondoLab(b,tr);});
+  });
+}
+
+function renderCondoLab(b,tr){
+  if(!$('ofCondoSvg'))return;
+  const sc=b.scenario||'riser';
+  const info=OF_SCENARIOS[sc]||OF_SCENARIOS.riser;
+  if($('ofCondoCaption'))$('ofCondoCaption').textContent=info.caption;
+  if($('ofSiteAlert'))$('ofSiteAlert').innerHTML=info.alert+(b.term==='mech'?' <strong>Borchia:</strong> connettore rapido meccanico (+0,30 dB, RL ≥ 50 dB).':' <strong>Borchia:</strong> giunzione a fusione con pigtail SC/APC (0,05 dB, RL ≥ 60 dB).');
+  renderCondoDiagram(b,tr);
+  const units=getCondoUnits(tr);
+  const grid=$('ofUiGrid');
+  if(grid){
+    grid.replaceChildren(...units.map(u=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='of-ui-chip '+(u.state==='target'?'is-target':u.state==='active'?'is-active':'is-free')+(u.id===ofSelectedUnit?' is-selected':'');
+      btn.textContent=`${u.id} · P${u.port}`;
+      btn.onclick=()=>{ofSelectedUnit=u.id;renderCondoLab(b,tr);};
+      return btn;
+    }));
+  }
+  const detail=$('ofUnitDetail');
+  if(detail){
+    const u=units.find(x=>x.id===ofSelectedUnit)||units[6];
+    const stText=u.state==='target'?'IN ATTIVAZIONE (ordinativo DEMO 3A)':u.state==='active'?'ATTIVA (servizio in esercizio)':'LIBERA (nessuna attivazione)';
+    detail.innerHTML=`<strong>Unità ${u.id} · Piano ${u.floor===0?'PT':u.floor+'°'}</strong> — <span class="of-tag ${u.state==='target'?'of-tag-target':u.state==='active'?'of-tag-occ':'of-tag-free'}">${stText}</span><br><strong>Porta ${info.boxKind}:</strong> ${u.port} · <strong>Tubetto:</strong> ${u.tube} · <strong>Fibra ST 1701:</strong> ${u.fiber}<br><strong>Operatore:</strong> ${u.op} · ${u.note}`;
+  }
+}
+
+// Wire Open Fiber subtabs and controls
+document.querySelectorAll('[data-of-tab]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const t=btn.dataset.ofTab;
+    document.querySelectorAll('[data-of-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    document.querySelectorAll('.of-pane').forEach(p=>{p.hidden=p.id!=='ofPane-'+t;});
+    if(t==='otdr'||t==='condo')renderOfLab();
+  });
+});
+if($('ofScenario'))$('ofScenario').addEventListener('change',()=>{
+  const sc=$('ofScenario').value;
+  if(sc==='bul'&&$('ofProfile')){$('ofProfile').value='bul';if($('ofClass'))$('ofClass').value='gpon_b';if($('ofLambda'))$('ofLambda').value='1490';}
+  else if(sc!=='bul'&&$('ofProfile')&&$('ofProfile').value==='bul'){$('ofProfile').value='ab';}
+  if(sc==='cei'&&$('ofPathway'))$('ofPathway').value='cei_duct';
+  else if(sc!=='cei'&&$('ofPathway')&&$('ofPathway').value==='cei_duct')$('ofPathway').value='conduit';
+  renderOfLab();
+  if(mode==='rete'){controls();render();}
+});
+if($('ofProfile'))$('ofProfile').addEventListener('change',()=>{
+  const pk=$('ofProfile').value;
+  if(pk==='xgs'){$('ofClass').value='xgs_n1';$('ofLambda').value='1577';}
+  else if($('ofClass').value.startsWith('xgs')){$('ofClass').value='gpon_b';$('ofLambda').value='1490';}
+  renderOfLab();
+});
+for(const id of ['ofPathway','ofTerm','ofClass','ofLambda','ofFiberType','ofDistPrim','ofDistSec','ofFaultDirty','ofFaultBend','ofFaultSplice']){
+  const el=$(id);
+  if(el){el.addEventListener('input',()=>renderOfLab());el.addEventListener('change',()=>renderOfLab());}
+}
+
+if(location.hash==='#tol60'){states.fiber={...init('fiber'),view:'tol60',tolStep:5,tolScheme:'tim'};change('fiber');}else{change(tabs.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'rete');}if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>drawDepth()).observe(svg);
+renderOfLab();
 </script><script src="assets/js/fibra-lesson-dialog.js"></script></body></html>
