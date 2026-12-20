@@ -14,10 +14,11 @@
       --rule: #cbd5e1;
       --accent: #2563eb;
       --accent-dark: #1d4ed8;
-      --nano-bg: #1a1a2e;
-      --nano-bar: #16213e;
-      --nano-hl: #0f3460;
-      --nano-cursor: #e94560;
+      --nano-bg: #0b0d10;
+      --nano-bar: #e2e8f0;
+      --nano-bar-ink: #0f172a;
+      --nano-hl: #264f78;
+      --nano-cursor: #f8fafc;
       --term-bg: #0d1117;
       --term-green: #39ff14;
       --term-yellow: #fbbf24;
@@ -74,51 +75,58 @@
     .badge-nano { background:#0f3460; color:#a5f3fc; }
     .badge-gcc  { background:#14532d; color:#bbf7d0; }
 
-    /* File tabs */
-    .file-tabs { display:flex; align-items:center; gap:2px; background:var(--nano-bar); padding:4px 8px 0; overflow-x:auto; flex-shrink:0; }
-    .file-tab { font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12px; color:#94a3b8; padding:5px 10px; border-radius:6px 6px 0 0; cursor:pointer; border:1px solid transparent; border-bottom:none; white-space:nowrap; transition:background .15s,color .15s; user-select:none; display:inline-flex; align-items:center; gap:6px; }
-    .file-tab.active { background:var(--nano-bg); color:#e2e8f0; border-color:#334155; }
-    .file-tab:hover:not(.active) { background:rgba(255,255,255,.07); color:#cbd5e1; }
+    /* File tabs (compact buffer strip above GNU nano) */
+    .file-tabs { display:flex; align-items:center; gap:2px; background:#050608; padding:4px 6px 0; overflow-x:auto; flex-shrink:0; border-bottom:1px solid #1f2937; scrollbar-width:thin; }
+    .file-tab { font-family:var(--terminal-font); font-size:11.5px; color:#94a3b8; padding:3px 9px; border-radius:4px 4px 0 0; cursor:pointer; border:1px solid transparent; border-bottom:none; white-space:nowrap; transition:background .12s,color .12s; user-select:none; display:inline-flex; align-items:center; gap:5px; }
+    .file-tab.active { background:#1c2128; color:#f8fafc; border-color:#30363d; }
+    .file-tab:hover:not(.active) { background:rgba(255,255,255,.08); color:#e2e8f0; }
     .file-tab-close { font-size:13px; line-height:1; color:#64748b; border:none; background:none; padding:0 2px; cursor:pointer; border-radius:3px; }
-    .file-tab-close:hover { color:#f87171; background:rgba(248,113,113,.14); }
-    .file-tab-add { font-size:16px; color:#64748b; padding:3px 8px; cursor:pointer; border-radius:4px; transition:color .15s; margin-left:4px; }
-    .file-tab-add:hover { color:#94a3b8; }
+    .file-tab-close:hover { color:#f87171; background:rgba(248,113,113,.16); }
+    .file-tab-add { font-family:var(--terminal-font); font-size:14px; line-height:1; color:#94a3b8; padding:3px 7px; cursor:pointer; border-radius:3px; border:none; background:transparent; transition:color .12s,background .12s; margin-left:2px; }
+    .file-tab-add:hover { color:#f8fafc; background:rgba(255,255,255,.1); }
 
-    /* GNU Nano editor */
-    .nano-wrap { background:var(--nano-bg); flex:1; display:flex; flex-direction:column; min-height:0; }
+    /* GNU Nano editor (realistic terminal look) */
+    .nano-wrap { background:var(--nano-bg); flex:1; display:flex; flex-direction:column; min-height:0; font-family:var(--terminal-font); }
     .nano-titlebar {
       background:var(--nano-bar);
-      color:#94a3b8;
+      color:var(--nano-bar-ink);
       font-family:var(--terminal-font);
       font-size:12px;
-      padding:3px 8px;
-      display:flex;
+      line-height:1.4;
+      padding:3px 10px;
+      display:grid;
+      grid-template-columns:1fr auto 1fr;
       align-items:center;
-      justify-content:space-between;
-      border-bottom:1px solid #1e293b;
+      gap:8px;
       user-select:none;
+      flex-shrink:0;
     }
-    .nano-titlebar-center { font-weight:700; color:#e2e8f0; letter-spacing:.02em; }
-    .nano-titlebar-modified { color:var(--nano-cursor); font-size:11px; }
-    .nano-editor-area { display:flex; flex:1; min-height:0; overflow:hidden; }
+    .nano-titlebar-left { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+    .nano-titlebar-center { font-weight:800; color:#000; letter-spacing:.01em; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nano-titlebar-modified { color:#991b1b; font-size:11.5px; font-weight:800; text-align:right; white-space:nowrap; }
+    .nano-editor-area { display:flex; flex:1; min-height:0; overflow:hidden; background:var(--nano-bg); }
     .nano-gutter {
-      background:#111827;
-      color:#374151;
+      background:#06080a;
+      color:#64748b;
       font-family:var(--terminal-font);
       font-size:13px;
       line-height:1.55;
       font-variant-ligatures:none;
-      padding:8px 6px;
+      padding:8px 8px 24px 6px;
       text-align:right;
-      min-width:38px;
+      min-width:40px;
+      flex:0 0 auto;
+      white-space:pre;
       user-select:none;
-      border-right:1px solid #1f2937;
+      border-right:1px solid #1e242c;
       overflow:hidden;
     }
+    .nano-gutter[hidden] { display:none !important; }
     .nano-editor {
       flex:1;
+      min-width:0;
       background:var(--nano-bg);
-      color:#e2e8f0;
+      color:#f1f5f9;
       font-family:var(--terminal-font);
       font-size:13px;
       line-height:1.55;
@@ -131,47 +139,139 @@
       white-space:pre;
       overflow:auto;
       caret-color:var(--nano-cursor);
-      spellcheck:false;
     }
-    .nano-editor::selection { background:var(--nano-hl); }
+    .nano-editor::selection { background:var(--nano-hl); color:#fff; }
     .nano-statusbar {
-      background:var(--nano-bar);
+      background:#06080a;
       color:#94a3b8;
-      font-family:ui-monospace,Consolas,"Courier New",monospace;
-      font-size:12px;
-      padding:2px 8px;
-      border-top:1px solid #1e293b;
+      font-family:var(--terminal-font);
+      font-size:11.5px;
+      padding:3px 8px;
+      border-top:1px solid #1e242c;
       display:flex;
       align-items:center;
       justify-content:space-between;
+      gap:8px;
       user-select:none;
-      min-height:22px;
+      min-height:24px;
+      flex-shrink:0;
+      overflow:hidden;
     }
-    .nano-statusbar-msg { color:var(--nano-cursor); font-weight:700; }
-    #nanoLiveCheck { flex:0 1 45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #nanoPos { white-space:nowrap; flex-shrink:0; color:#cbd5e1; }
+    .nano-statusbar-msg {
+      background:var(--nano-bar);
+      color:#000;
+      font-weight:700;
+      padding:1px 7px;
+      border-radius:1px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      min-width:0;
+    }
+    .nano-statusbar-msg:empty { display:none; }
+    #nanoLiveCheck { flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
     #nanoLiveCheck[data-state="ok"] { color:#86efac; }
     #nanoLiveCheck[data-state="warning"] { color:#fcd34d; }
     #nanoLiveCheck[data-state="error"] { color:#fca5a5; }
-    .nano-shortcutbar {
-      background:#111827;
-      display:flex;
-      flex-wrap:wrap;
-      gap:0;
-      padding:3px 4px;
-      border-top:1px solid #1f2937;
-    }
-    .nano-shortcut { font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:11px; color:#cbd5e1; padding:2px 6px; white-space:nowrap; }
-    .nano-shortcut span { background:#1e3a5f; color:#93c5fd; border-radius:3px; padding:1px 4px; margin-right:2px; font-weight:700; }
+    #nanoInfo { white-space:nowrap; flex-shrink:0; color:#94a3b8; font-size:11px; }
 
-    /* File manager sidebar */
-    .file-sidebar { background:#0d1117; border-right:1px solid #1f2937; min-width:130px; max-width:160px; display:flex; flex-direction:column; overflow:hidden; }
-    .file-sidebar-head { font-family:ui-monospace,Consolas,monospace; font-size:11px; color:#6b7280; padding:6px 8px 4px; border-bottom:1px solid #1f2937; text-transform:uppercase; letter-spacing:.06em; display:flex; align-items:center; justify-content:space-between; }
-    .file-list { flex:1; overflow-y:auto; }
-    .file-entry { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#94a3b8; padding:4px 10px; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-left:3px solid transparent; transition:background .12s; }
-    .file-entry:hover { background:rgba(255,255,255,.05); color:#e2e8f0; }
-    .file-entry.active { background:rgba(37,99,235,.12); color:#93c5fd; border-left-color:var(--accent); }
-    .file-entry.modified::after { content:'●'; color:var(--nano-cursor); font-size:10px; margin-left:auto; flex-shrink:0; }
-    .file-entry-icon { font-size:13px; flex-shrink:0; }
+    /* Inline GNU nano interactive prompt (Apri / Nuovo / Cerca / Riga / Elimina) */
+    .nano-promptbar {
+      background:var(--nano-bar);
+      color:#000;
+      font-family:var(--terminal-font);
+      font-size:12px;
+      padding:4px 8px;
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:6px;
+      border-top:1px solid #94a3b8;
+      flex-shrink:0;
+    }
+    .nano-prompt-label { font-weight:800; white-space:nowrap; color:#000; }
+    .nano-prompt-input {
+      flex:1 1 140px;
+      min-width:100px;
+      background:#0b0d10;
+      color:#f8fafc;
+      border:1px solid #334155;
+      border-radius:2px;
+      padding:2px 6px;
+      font-family:var(--terminal-font);
+      font-size:12px;
+      outline:none;
+    }
+    .nano-prompt-input:focus { border-color:#2563eb; box-shadow:0 0 0 1px #2563eb; }
+    .nano-prompt-files { display:flex; flex-wrap:wrap; align-items:center; gap:4px; flex:1 1 180px; min-width:0; }
+    .nano-prompt-btn {
+      font-family:var(--terminal-font);
+      font-size:11.5px;
+      font-weight:700;
+      padding:2px 7px;
+      border-radius:2px;
+      border:1px solid #334155;
+      background:#0f172a;
+      color:#f8fafc;
+      cursor:pointer;
+      white-space:nowrap;
+      line-height:1.35;
+    }
+    .nano-prompt-btn:hover { background:#1e293b; }
+    .nano-prompt-btn.is-active { background:#1d4ed8; border-color:#1e40af; color:#fff; }
+    .nano-prompt-btn.is-danger { background:#b91c1c; border-color:#991b1b; color:#fff; }
+    .nano-prompt-btn.is-danger:hover { background:#991b1b; }
+    .nano-prompt-btn.is-ghost { background:#cbd5e1; color:#0f172a; border-color:#64748b; }
+    .nano-prompt-btn.is-ghost:hover { background:#94a3b8; color:#000; }
+
+    /* Classic GNU nano 2-row clickable shortcut bar */
+    .nano-shortcutbar {
+      background:#000;
+      display:grid;
+      grid-template-columns:repeat(6, minmax(0, 1fr));
+      gap:2px 4px;
+      padding:4px 6px 5px;
+      border-top:1px solid #262626;
+      flex-shrink:0;
+    }
+    .nano-key {
+      font-family:var(--terminal-font);
+      font-size:11.5px;
+      line-height:1.25;
+      color:#e2e8f0;
+      background:transparent;
+      border:1px solid transparent;
+      border-radius:2px;
+      padding:3px 4px;
+      display:flex;
+      align-items:center;
+      gap:4px;
+      cursor:pointer;
+      text-align:left;
+      white-space:nowrap;
+      overflow:hidden;
+      min-width:0;
+      transition:background .12s, border-color .12s;
+    }
+    .nano-key:hover { background:#1e293b; border-color:#334155; color:#fff; }
+    .nano-key:active { background:#334155; }
+    .nano-key:focus-visible { outline:2px solid #60a5fa; outline-offset:-1px; }
+    .nano-key kbd {
+      background:var(--nano-bar);
+      color:#000;
+      font-family:var(--terminal-font);
+      font-size:11px;
+      font-weight:800;
+      padding:1px 4px;
+      border-radius:1px;
+      flex:0 0 auto;
+      line-height:1.2;
+    }
+    .nano-key.is-run kbd { background:#22c55e; color:#052e16; }
+    .nano-key.is-danger:hover { background:#3f1316; border-color:#7f1d1d; }
+    .nano-key-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .btn.is-pressed { background:#e2e8f0; border-color:#94a3b8; color:#0f172a; }
 
     /* Terminal */
     .term-wrap { background:#000; flex:1; display:flex; flex-direction:column; min-height:0; }
@@ -236,12 +336,55 @@
     .sep { width:1px; height:20px; background:var(--rule); margin:0 2px; }
     select.ctl { font-family:inherit; font-size:13px; padding:5px 8px; border-radius:8px; border:1px solid var(--rule); background:#fff; color:#334155; min-height:34px; }
 
-    /* Template picker */
-    .template-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:7px 14px; background:#eff6ff; border-bottom:1px solid #bfdbfe; font-size:12.5px; color:#1e3a8a; }
-    .template-row strong { font-weight:700; }
-    .tpl-btn { font-size:12px; font-weight:700; padding:4px 10px; border-radius:7px; border:1px solid #93c5fd; background:#dbeafe; color:#1e40af; cursor:pointer; white-space:nowrap; transition:background .12s; }
-    .tpl-btn:hover { background:#bfdbfe; }
-    .tpl-btn.active { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+    /* Lesson / Experience picker (same pattern as arduino.html) */
+    .lesson-bar {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:12px;
+      padding:8px 14px;
+      margin-bottom:14px;
+    }
+    .lesson-picker {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px;
+      flex:1 1 320px;
+      min-width:0;
+    }
+    .lesson-picker label {
+      font-size:13px;
+      font-weight:800;
+      color:#1e3a8a;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      white-space:nowrap;
+    }
+    .lesson-picker select {
+      flex:1 1 260px;
+      max-width:520px;
+      min-width:0;
+      font-family:inherit;
+      font-size:14px;
+      font-weight:700;
+      color:#0f172a;
+      background:#fff;
+      border:1px solid var(--rule);
+      border-radius:10px;
+      padding:6px 12px;
+      min-height:38px;
+      cursor:pointer;
+    }
+    .lesson-picker select:hover { background:#f1f5f9; border-color:#94a3b8; }
+    .lesson-picker select:focus-visible { outline:3px solid #60a5fa; outline-offset:2px; }
+    .lesson-nav { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .lesson-nav .btn { min-width:38px; justify-content:center; min-height:38px; padding:6px 10px; }
+    .lesson-nav .btn:disabled { opacity:.45; cursor:default; }
 
     /* Theory / reference panel */
     .ref-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:14px; }
@@ -276,10 +419,18 @@
     details.theory[open] > summary { border-bottom:1px solid var(--rule); }
     details.theory > .theory-body { padding:14px; }
 
+    @media (max-width:1180px) {
+      .nano-shortcutbar { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width:960px) {
+      .nano-shortcutbar { grid-template-columns:repeat(6, minmax(0, 1fr)); }
+    }
     @media (max-width:640px) {
       .mast-brand { font-size:22px; }
       .nano-editor, .term-output, .run-output { font-size:12px; }
-      .file-sidebar { display:none; }
+      .nano-shortcutbar { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+      .lesson-picker select { width:100%; }
+      #nanoLiveCheck { display:none; }
     }
   </style>
 </head>
@@ -314,22 +465,28 @@
       <span>Il TTY 2 avvia un <strong>kernel Linux x86 reale in WebAssembly (v86)</strong> con shell BusyBox <code>ash</code>/<code>bash</code> e filesystem condiviso in <code>/mnt/</code>. Nella shell Linux sono disponibili <code>gcc</code> / <code>cc</code> (C99 con puntatori, <code>struct</code>, stringhe, array, ricorsione, <code>malloc</code>, <code>fopen</code>, <code>scanf</code>, multi-file e <code>-c</code>), <code>make</code>, <code>nano</code>, <code>vi</code>, <code>joe</code>, <code>lua</code>, <code>help</code> e <code>man</code>. Usa <strong>▶ Esegui C</strong> per compilare ed eseguire direttamente in TTY 2, oppure <strong>▶ Compila &amp; Esegui</strong> per il pannello rapido sotto l’editor.</span>
     </div>
 
-    <!-- Template / file controls -->
-    <div class="template-row" style="border-radius:10px;border:1px solid #bfdbfe;margin-bottom:14px;">
-      <strong>Template:</strong>
-      <button class="tpl-btn active" data-tpl="hello">Hello World</button>
-      <button class="tpl-btn" data-tpl="variabili">Variabili &amp; tipi</button>
-      <button class="tpl-btn" data-tpl="ifelse">if / else</button>
-      <button class="tpl-btn" data-tpl="while">ciclo while</button>
-      <button class="tpl-btn" data-tpl="for">ciclo for</button>
-      <button class="tpl-btn" data-tpl="array">Array</button>
-      <button class="tpl-btn" data-tpl="funzioni">Funzioni</button>
-      <button class="tpl-btn" data-tpl="stringhe">Stringhe</button>
-      <button class="tpl-btn" data-tpl="puntatori">Puntatori</button>
-      <button class="tpl-btn" data-tpl="struct">Struct</button>
-      <button class="tpl-btn" data-tpl="scanf">scanf interattivo</button>
-      <div class="sep"></div>
-      <button class="btn btn-sm" id="btnNewFile">+ Nuovo file</button>
+    <!-- Experience selector (same pattern as arduino.html) -->
+    <div class="lesson-bar">
+      <div class="lesson-picker">
+        <label for="lesson">Esperienza</label>
+        <select id="lesson">
+          <option value="hello">01 · Hello World</option>
+          <option value="variabili">02 · Variabili &amp; tipi</option>
+          <option value="ifelse">03 · Condizioni if / else</option>
+          <option value="while">04 · Ciclo while e do-while</option>
+          <option value="for">05 · Ciclo for</option>
+          <option value="array">06 · Array</option>
+          <option value="funzioni">07 · Funzioni e ricorsione</option>
+          <option value="stringhe">08 · Stringhe</option>
+          <option value="puntatori">09 · Puntatori</option>
+          <option value="struct">10 · Struct</option>
+          <option value="scanf">11 · Input interattivo con scanf</option>
+        </select>
+      </div>
+      <div class="lesson-nav">
+        <button class="btn" id="prevLesson" type="button" title="Esperienza precedente" aria-label="Esperienza precedente">←</button>
+        <button class="btn" id="nextLesson" type="button" title="Esperienza successiva" aria-label="Esperienza successiva">→</button>
+      </div>
     </div>
 
     <!-- Main lab grid: editor left, terminal right -->
@@ -340,10 +497,11 @@
         <div class="card-head">
           <h2>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:#6366f1;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-            TTY 1 · Editor C
+            TTY 1 · GNU nano
             <span class="badge badge-nano">/mnt</span>
           </h2>
           <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn btn-sm is-pressed" id="btnToggleLines" type="button" aria-pressed="true" title="Mostra o nascondi numeri di riga (nano -l)"># Righe</button>
             <select class="ctl" id="fontSizeSel" title="Dimensione font">
               <option value="11">11px</option>
               <option value="12">12px</option>
@@ -351,44 +509,42 @@
               <option value="14">14px</option>
               <option value="16">16px</option>
             </select>
-            <button class="btn btn-sm" id="btnDownload" title="Scarica file .c">⬇ Scarica .c</button>
           </div>
         </div>
-        <!-- File tabs -->
-        <div class="file-tabs" id="fileTabs"></div>
-        <!-- Nano UI -->
+        <!-- Compact buffer tabs -->
+        <div class="file-tabs" id="fileTabs" aria-label="Buffer aperti in /mnt"></div>
+        <!-- Realistic GNU nano UI -->
         <div class="nano-wrap">
           <div class="nano-titlebar">
-            <span id="nanoVersion">Editor C · /mnt</span>
-            <span class="nano-titlebar-center" id="nanoFilename">main.c</span>
+            <span class="nano-titlebar-left" id="nanoVersion">GNU nano 7.2</span>
+            <span class="nano-titlebar-center" id="nanoFilename">/mnt/main.c</span>
             <span class="nano-titlebar-modified" id="nanoModified"></span>
           </div>
           <div class="nano-editor-area">
-            <!-- File sidebar -->
-            <div class="file-sidebar" id="fileSidebar">
-              <div class="file-sidebar-head">
-                <span>/mnt</span>
-              </div>
-              <div class="file-list" id="fileList"></div>
-            </div>
-            <!-- Actual editor -->
-            <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
-              <div style="display:flex;flex:1;min-height:0;">
-                <div class="nano-gutter" id="nanoGutter"></div>
-                <textarea class="nano-editor" id="nanoEditor" spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off" aria-label="Editor di codice C"></textarea>
-              </div>
-            </div>
+            <div class="nano-gutter" id="nanoGutter" aria-hidden="true"></div>
+            <textarea class="nano-editor" id="nanoEditor" spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off" aria-label="Editor di codice C"></textarea>
           </div>
           <div class="nano-statusbar">
-            <span id="nanoPos">Ln 1, Col 1</span>
-            <span class="nano-statusbar-msg" id="nanoMsg"></span>
+            <span id="nanoPos">Ln 1/1, Col 1</span>
+            <span class="nano-statusbar-msg" id="nanoMsg" aria-live="polite"></span>
             <span id="nanoLiveCheck" aria-live="polite"></span>
             <span id="nanoInfo">UTF-8 · C</span>
           </div>
-          <div class="nano-shortcutbar">
-            <span class="nano-shortcut"><span>^O</span> Salva in /mnt</span>
-            <span class="nano-shortcut"><span>^Shift+B</span> Compila &amp; Esegui</span>
-            <span class="nano-shortcut"><span>Tab</span> Indenta (4 spazi)</span>
+          <div class="nano-promptbar" id="nanoPromptBar" hidden></div>
+          <input type="file" id="nanoFileInput" accept=".c,.h,.txt,.cpp,.cc,.md" hidden>
+          <div class="nano-shortcutbar" role="toolbar" aria-label="Azioni GNU nano">
+            <button type="button" class="nano-key" id="nanoBtnSave" title="Salva il file corrente in /mnt (Ctrl+O)"><kbd>^O</kbd><span class="nano-key-label">Salva</span></button>
+            <button type="button" class="nano-key" id="nanoBtnOpen" title="Apri un file da /mnt o dal computer"><kbd>^R</kbd><span class="nano-key-label">Apri</span></button>
+            <button type="button" class="nano-key" id="nanoBtnNew" title="Crea un nuovo file in /mnt"><kbd>^N</kbd><span class="nano-key-label">Nuovo</span></button>
+            <button type="button" class="nano-key" id="nanoBtnSearch" title="Cerca testo nell'editor"><kbd>^W</kbd><span class="nano-key-label">Cerca</span></button>
+            <button type="button" class="nano-key" id="nanoBtnGoto" title="Vai a una riga specifica"><kbd>^_</kbd><span class="nano-key-label">Riga</span></button>
+            <button type="button" class="nano-key is-run" id="nanoBtnCompile" title="Compila ed esegui (Ctrl+Shift+B)"><kbd>^B</kbd><span class="nano-key-label">Compila</span></button>
+            <button type="button" class="nano-key is-danger" id="nanoBtnDelete" title="Chiudi/elimina il file corrente"><kbd>^X</kbd><span class="nano-key-label">Elimina</span></button>
+            <button type="button" class="nano-key" id="btnDownload" title="Scarica il file .c sul computer"><kbd>^S</kbd><span class="nano-key-label">Scarica</span></button>
+            <button type="button" class="nano-key" id="nanoBtnCut" title="Taglia la riga corrente (Ctrl+K)"><kbd>^K</kbd><span class="nano-key-label">Taglia</span></button>
+            <button type="button" class="nano-key" id="nanoBtnPaste" title="Incolla l'ultima riga tagliata (Ctrl+U)"><kbd>^U</kbd><span class="nano-key-label">Incolla</span></button>
+            <button type="button" class="nano-key" id="nanoBtnUndo" title="Annulla ultima modifica (Ctrl+Z)"><kbd>^Z</kbd><span class="nano-key-label">Annulla</span></button>
+            <button type="button" class="nano-key" id="nanoBtnHelp" title="Apri il riferimento rapido C (Ctrl+G)"><kbd>^G</kbd><span class="nano-key-label">Guida</span></button>
           </div>
           <div class="run-panel" id="runPanel" hidden>
             <div class="run-panel-head">
@@ -1124,7 +1280,7 @@ int main() {
           if (activeFile === name) {
             activeFile = Object.keys(files)[0];
             document.getElementById('nanoEditor').value = files[activeFile].code;
-            document.getElementById('nanoFilename').textContent = activeFile;
+            document.getElementById('nanoFilename').textContent = '/mnt/' + activeFile;
             activeUpdated = true;
           }
         }
@@ -1163,11 +1319,13 @@ int main() {
 
   function saveActive() {
     if (!activeFile) return;
-    files[activeFile].code = getActiveCode();
+    const code = getActiveCode();
+    files[activeFile].code = code;
     files[activeFile].modified = false;
     syncFileToVm(activeFile);
     renderFileUI();
-    nanoMsg('Scritto in /mnt/' + activeFile + '  [ ^O ]', 2000);
+    const lineCount = code.length === 0 ? 0 : code.split('\n').length;
+    nanoMsg('[ ' + lineCount + (lineCount === 1 ? ' riga scritta' : ' righe scritte') + ' in /mnt/' + activeFile + ' ]', 2600);
   }
 
   function switchFile(name) {
@@ -1179,7 +1337,8 @@ int main() {
     const ed = document.getElementById('nanoEditor');
     ed.value = files[name].code;
     files[name].modified = false;
-    document.getElementById('nanoFilename').textContent = name;
+    document.getElementById('nanoFilename').textContent = '/mnt/' + name;
+    syncLessonDropdownToFile(name);
     renderFileUI();
     updateGutter();
     updatePos();
@@ -1187,26 +1346,23 @@ int main() {
   }
 
   function deleteFile(name) {
-    if (Object.keys(files).length <= 1) { nanoMsg('Impossibile eliminare l\'unico file.', 2000); return; }
+    if (Object.keys(files).length <= 1) { nanoMsg('[ Impossibile eliminare l\'unico file ]', 2400); return; }
     delete files[name];
     deleteFileFromVm(name);
     if (activeFile === name) switchFile(Object.keys(files)[0]);
     else renderFileUI();
-    nanoMsg('Eliminato: /mnt/' + name, 2000);
+    nanoMsg('[ Eliminato /mnt/' + name + ' ]', 2400);
   }
 
   function renderFileUI() {
     const tabs = document.getElementById('fileTabs');
-    const list = document.getElementById('fileList');
     const fileNames = Object.keys(files);
     tabs.innerHTML = '';
-    list.innerHTML = '';
     for (const name of fileNames) {
-      // Tab
       const tab = document.createElement('div');
       tab.className = 'file-tab' + (name === activeFile ? ' active' : '') + (files[name].modified ? ' modified' : '');
       const label = document.createElement('span');
-      label.textContent = name + (files[name].modified ? ' ●' : '');
+      label.textContent = name + (files[name].modified ? ' *' : '');
       tab.appendChild(label);
       if (fileNames.length > 1) {
         const closeBtn = document.createElement('button');
@@ -1222,56 +1378,76 @@ int main() {
       }
       tab.onclick = () => switchFile(name);
       tabs.appendChild(tab);
-      // Sidebar entry
-      const entry = document.createElement('div');
-      entry.className = 'file-entry' + (name === activeFile ? ' active' : '') + (files[name].modified ? ' modified' : '');
-      const icon = document.createElement('span');
-      icon.className = 'file-entry-icon';
-      icon.textContent = '📄';
-      const entryName = document.createElement('span');
-      entryName.textContent = name;
-      entryName.style.overflow = 'hidden';
-      entryName.style.textOverflow = 'ellipsis';
-      entry.appendChild(icon);
-      entry.appendChild(entryName);
-      entry.onclick = () => switchFile(name);
-      list.appendChild(entry);
     }
-    // Add button
-    const addBtn = document.createElement('div');
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
     addBtn.className = 'file-tab-add';
     addBtn.textContent = '+';
-    addBtn.title = 'Nuovo file';
-    addBtn.onclick = addNewFile;
+    addBtn.title = 'Nuovo file in /mnt';
+    addBtn.setAttribute('aria-label', 'Nuovo file in /mnt');
+    addBtn.onclick = () => openNanoPrompt('new');
     tabs.appendChild(addBtn);
-    document.getElementById('nanoModified').textContent = files[activeFile]?.modified ? '(modificato)' : '';
+    document.getElementById('nanoModified').textContent = files[activeFile]?.modified ? 'Modificato' : '';
   }
 
-  function addNewFile() {
+  function suggestNewFileName() {
     let n = 1;
     while (files['file' + n + '.c']) n++;
-    const name = newFile('file' + n + '.c');
+    return 'file' + n + '.c';
+  }
+
+  function addNewFile(customName) {
+    const raw = (customName || suggestNewFileName()).trim();
+    const normalized = normalizeVmFileName(raw) || suggestNewFileName();
+    if (files[normalized]) {
+      switchFile(normalized);
+      nanoMsg('[ File già aperto: /mnt/' + normalized + ' ]', 2200);
+      return;
+    }
+    const name = newFile(normalized);
     switchFile(name);
+    nanoMsg('[ Nuovo buffer: /mnt/' + name + ' ]', 2200);
   }
 
   // ── GNU Nano editor behaviours ─────────────────────────────────────────
   const editor = document.getElementById('nanoEditor');
+  let nanoCutBuffer = '';
+  let nanoLastSearch = '';
+  let nanoLineNumbers = true;
 
   function updateGutter() {
-    const lines = editor.value.split('\n').length;
     const gutter = document.getElementById('nanoGutter');
-    let html = '';
-    for (let i = 1; i <= Math.max(lines, 1); i++) html += i + '\n';
-    gutter.textContent = html;
+    if (!nanoLineNumbers) {
+      gutter.hidden = true;
+      return;
+    }
+    gutter.hidden = false;
+    const lines = Math.max(editor.value.split('\n').length, 1);
+    const nums = [];
+    for (let i = 1; i <= lines; i++) nums.push(i);
+    gutter.textContent = nums.join('\n') + '\n';
+    gutter.style.minWidth = Math.max(38, String(lines).length * 9 + 18) + 'px';
+  }
+
+  function toggleLineNumbers() {
+    nanoLineNumbers = !nanoLineNumbers;
+    const btn = document.getElementById('btnToggleLines');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(nanoLineNumbers));
+      btn.classList.toggle('is-pressed', nanoLineNumbers);
+    }
+    updateGutter();
+    nanoMsg(nanoLineNumbers ? '[ Numeri di riga attivi ]' : '[ Numeri di riga nascosti ]', 1800);
   }
 
   function updatePos() {
     const val = editor.value;
+    const totalLines = Math.max(val.split('\n').length, 1);
     const pos = editor.selectionStart;
     const before = val.slice(0, pos);
     const ln = before.split('\n').length;
     const col = pos - before.lastIndexOf('\n');
-    document.getElementById('nanoPos').textContent = 'Ln ' + ln + ', Col ' + col;
+    document.getElementById('nanoPos').textContent = 'Ln ' + ln + '/' + totalLines + ', Col ' + col;
   }
 
   let nanoMsgTimer = null;
@@ -1280,6 +1456,249 @@ int main() {
     el.textContent = msg;
     if (nanoMsgTimer) clearTimeout(nanoMsgTimer);
     if (ms) nanoMsgTimer = setTimeout(() => { el.textContent = ''; }, ms);
+  }
+
+  function closeNanoPrompt(refocusEditor = true) {
+    const bar = document.getElementById('nanoPromptBar');
+    if (!bar) return;
+    bar.hidden = true;
+    bar.innerHTML = '';
+    if (refocusEditor) editor.focus();
+  }
+
+  function makePromptBtn(text, cls, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nano-prompt-btn' + (cls ? ' ' + cls : '');
+    b.textContent = text;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function nanoSearchNext(query) {
+    const q = String(query || '');
+    if (!q) {
+      nanoMsg('[ Cerca: testo vuoto ]', 1800);
+      return false;
+    }
+    nanoLastSearch = q;
+    const hay = editor.value;
+    const lowerHay = hay.toLowerCase();
+    const lowerQ = q.toLowerCase();
+    const from = editor.selectionEnd;
+    let idx = lowerHay.indexOf(lowerQ, from);
+    let wrapped = false;
+    if (idx === -1) {
+      idx = lowerHay.indexOf(lowerQ, 0);
+      wrapped = true;
+    }
+    if (idx === -1) {
+      nanoMsg('[ "' + q + '" non trovato ]', 2200);
+      return false;
+    }
+    editor.focus();
+    editor.setSelectionRange(idx, idx + q.length);
+    const lineNum = hay.slice(0, idx).split('\n').length;
+    const lineHeight = parseFloat(getComputedStyle(editor).lineHeight) || 20;
+    editor.scrollTop = Math.max(0, (lineNum - 4) * lineHeight);
+    updatePos();
+    nanoMsg(wrapped ? '[ Ricerca dall\'inizio · riga ' + lineNum + ' ]' : '[ Trovato alla riga ' + lineNum + ' ]', 2000);
+    return true;
+  }
+
+  function nanoGotoLine(lineNum) {
+    const lines = editor.value.split('\n');
+    const target = Math.max(1, Math.min(lines.length, parseInt(lineNum, 10) || 1));
+    let offset = 0;
+    for (let i = 0; i < target - 1; i++) offset += lines[i].length + 1;
+    editor.focus();
+    editor.setSelectionRange(offset, offset);
+    const lineHeight = parseFloat(getComputedStyle(editor).lineHeight) || 20;
+    editor.scrollTop = Math.max(0, (target - 4) * lineHeight);
+    updatePos();
+    nanoMsg('[ Posizionato alla riga ' + target + '/' + lines.length + ' ]', 1800);
+  }
+
+  function nanoCutLine() {
+    const val = editor.value;
+    const pos = editor.selectionStart;
+    const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+    let lineEnd = val.indexOf('\n', pos);
+    if (lineEnd === -1) lineEnd = val.length;
+    else lineEnd += 1;
+    const cut = val.slice(lineStart, lineEnd);
+    if (!cut && val.length === 0) return;
+    nanoCutBuffer = cut;
+    editor.value = val.slice(0, lineStart) + val.slice(lineEnd);
+    editor.selectionStart = editor.selectionEnd = lineStart;
+    editor.dispatchEvent(new Event('input'));
+    nanoMsg('[ Riga tagliata (^U per incollare) ]', 2000);
+  }
+
+  function nanoPasteLine() {
+    if (!nanoCutBuffer) {
+      nanoMsg('[ Buffer di taglio vuoto ]', 1800);
+      return;
+    }
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    const val = editor.value;
+    editor.value = val.slice(0, start) + nanoCutBuffer + val.slice(end);
+    editor.selectionStart = editor.selectionEnd = start + nanoCutBuffer.length;
+    editor.dispatchEvent(new Event('input'));
+    nanoMsg('[ Buffer incollato ]', 1600);
+  }
+
+  function nanoUndo() {
+    editor.focus();
+    try {
+      document.execCommand('undo');
+      updateGutter();
+      updatePos();
+      nanoMsg('[ Annullato ]', 1400);
+    } catch (_) {
+      nanoMsg('[ Usa Ctrl+Z nell\'editor ]', 1800);
+    }
+  }
+
+  function openTheoryGuide() {
+    const theory = document.querySelector('details.theory');
+    if (theory) {
+      theory.open = true;
+      theory.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function openNanoPrompt(mode) {
+    const bar = document.getElementById('nanoPromptBar');
+    if (!bar) return;
+    bar.innerHTML = '';
+    bar.hidden = false;
+
+    const onEsc = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeNanoPrompt();
+      }
+    };
+
+    if (mode === 'open') {
+      const label = document.createElement('span');
+      label.className = 'nano-prompt-label';
+      label.textContent = 'Apri da /mnt:';
+      bar.appendChild(label);
+
+      const list = document.createElement('div');
+      list.className = 'nano-prompt-files';
+      for (const name of Object.keys(files)) {
+        const cls = name === activeFile ? 'is-active' : '';
+        list.appendChild(makePromptBtn(name, cls, () => {
+          switchFile(name);
+          closeNanoPrompt();
+          nanoMsg('[ Aperto /mnt/' + name + ' ]', 1800);
+        }));
+      }
+      bar.appendChild(list);
+      bar.appendChild(makePromptBtn('Carica da PC…', '', () => {
+        document.getElementById('nanoFileInput').click();
+      }));
+      bar.appendChild(makePromptBtn('Esc', 'is-ghost', () => closeNanoPrompt()));
+      const firstBtn = bar.querySelector('.nano-prompt-btn');
+      if (firstBtn) firstBtn.focus();
+      return;
+    }
+
+    if (mode === 'new') {
+      const label = document.createElement('span');
+      label.className = 'nano-prompt-label';
+      label.textContent = 'Nuovo file /mnt/:';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'nano-prompt-input';
+      input.value = suggestNewFileName();
+      input.setAttribute('aria-label', 'Nome del nuovo file');
+      const confirm = () => {
+        addNewFile(input.value);
+        closeNanoPrompt();
+      };
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); confirm(); }
+        else onEsc(e);
+      });
+      bar.append(label, input, makePromptBtn('Crea', 'is-active', confirm), makePromptBtn('Esc', 'is-ghost', () => closeNanoPrompt()));
+      input.focus();
+      input.select();
+      return;
+    }
+
+    if (mode === 'search') {
+      const label = document.createElement('span');
+      label.className = 'nano-prompt-label';
+      label.textContent = 'Cerca:';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'nano-prompt-input';
+      input.placeholder = 'es. printf';
+      input.value = nanoLastSearch;
+      input.setAttribute('aria-label', 'Testo da cercare');
+      const runSearch = () => {
+        nanoSearchNext(input.value);
+      };
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); runSearch(); }
+        else onEsc(e);
+      });
+      bar.append(label, input, makePromptBtn('Trova succ.', 'is-active', runSearch), makePromptBtn('Esc', 'is-ghost', () => closeNanoPrompt()));
+      input.focus();
+      input.select();
+      return;
+    }
+
+    if (mode === 'goto') {
+      const total = Math.max(editor.value.split('\n').length, 1);
+      const label = document.createElement('span');
+      label.className = 'nano-prompt-label';
+      label.textContent = 'Vai a riga (1-' + total + '):';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '1';
+      input.max = String(total);
+      input.className = 'nano-prompt-input';
+      input.style.maxWidth = '110px';
+      input.placeholder = '1';
+      input.setAttribute('aria-label', 'Numero riga');
+      const jump = () => {
+        nanoGotoLine(input.value);
+        closeNanoPrompt();
+      };
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); jump(); }
+        else onEsc(e);
+      });
+      bar.append(label, input, makePromptBtn('Vai', 'is-active', jump), makePromptBtn('Esc', 'is-ghost', () => closeNanoPrompt()));
+      input.focus();
+      return;
+    }
+
+    if (mode === 'delete') {
+      if (Object.keys(files).length <= 1) {
+        closeNanoPrompt();
+        nanoMsg('[ Impossibile eliminare l\'unico file ]', 2400);
+        return;
+      }
+      const target = activeFile;
+      const label = document.createElement('span');
+      label.className = 'nano-prompt-label';
+      label.textContent = 'Eliminare /mnt/' + target + '?';
+      const yesBtn = makePromptBtn('Sì, elimina', 'is-danger', () => {
+        deleteFile(target);
+        closeNanoPrompt();
+      });
+      const noBtn = makePromptBtn('No (Esc)', 'is-ghost', () => closeNanoPrompt());
+      bar.append(label, yesBtn, noBtn);
+      noBtn.focus();
+      return;
+    }
   }
 
   editor.addEventListener('input', () => {
@@ -1313,8 +1732,39 @@ int main() {
       editor.selectionStart = editor.selectionEnd = start + 4;
       editor.dispatchEvent(new Event('input'));
     }
-    // Ctrl+O → save
-    if (e.ctrlKey && !e.shiftKey && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); saveActive(); }
+    // Ctrl+O / Ctrl+S → save to /mnt
+    if (e.ctrlKey && !e.shiftKey && (e.key === 'o' || e.key === 'O' || e.key === 's' || e.key === 'S')) {
+      e.preventDefault();
+      saveActive();
+      return;
+    }
+    // Ctrl+K → cut current line (classic nano)
+    if (e.ctrlKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      nanoCutLine();
+      return;
+    }
+    // Ctrl+U → paste cut buffer (classic nano)
+    if (e.ctrlKey && !e.shiftKey && (e.key === 'u' || e.key === 'U')) {
+      e.preventDefault();
+      nanoPasteLine();
+      return;
+    }
+    // Ctrl+G → open reference guide
+    if (e.ctrlKey && !e.shiftKey && (e.key === 'g' || e.key === 'G')) {
+      e.preventDefault();
+      openTheoryGuide();
+      return;
+    }
+    // Esc → close inline nano prompt if open
+    if (e.key === 'Escape') {
+      const bar = document.getElementById('nanoPromptBar');
+      if (bar && !bar.hidden) {
+        e.preventDefault();
+        closeNanoPrompt();
+        return;
+      }
+    }
     // Auto-close brackets/quotes
     const pairs = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
     if (pairs[e.key] && !e.ctrlKey && !e.metaKey) {
@@ -3141,21 +3591,60 @@ exec "$@"
     if (linuxTerm) linuxTerm.focus();
   }
 
-  // ── Template picker ─────────────────────────────────────────────────────
-  document.querySelectorAll('.tpl-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
-      this.classList.add('active');
-      const tpl = TEMPLATES[this.dataset.tpl];
-      if (!tpl) return;
-      if (!files[tpl.name]) newFile(tpl.name, tpl.code);
-      else {
-        files[tpl.name].code = tpl.code;
-        syncFileToVm(tpl.name);
+  // ── Experience picker (same pattern as arduino.html) ───────────────────
+  const lessonSelect = document.getElementById('lesson');
+  const prevLessonBtn = document.getElementById('prevLesson');
+  const nextLessonBtn = document.getElementById('nextLesson');
+
+  function updateLessonNav() {
+    if (!lessonSelect || !prevLessonBtn || !nextLessonBtn) return;
+    const idx = lessonSelect.selectedIndex;
+    prevLessonBtn.disabled = idx <= 0;
+    nextLessonBtn.disabled = idx >= lessonSelect.options.length - 1;
+  }
+
+  function syncLessonDropdownToFile(fileName) {
+    if (!lessonSelect) return;
+    for (const [key, tpl] of Object.entries(TEMPLATES)) {
+      if (tpl.name === fileName) {
+        lessonSelect.value = key;
+        updateLessonNav();
+        return;
       }
-      switchFile(tpl.name);
-      nanoMsg('Template caricato in /mnt/' + tpl.name, 2000);
-    });
+    }
+  }
+
+  function loadTemplate(tplKey) {
+    const tpl = TEMPLATES[tplKey];
+    if (!tpl) return;
+    if (!files[tpl.name]) newFile(tpl.name, tpl.code);
+    else {
+      files[tpl.name].code = tpl.code;
+      files[tpl.name].modified = false;
+      syncFileToVm(tpl.name);
+    }
+    if (lessonSelect && lessonSelect.value !== tplKey) {
+      lessonSelect.value = tplKey;
+    }
+    switchFile(tpl.name);
+    updateLessonNav();
+    nanoMsg('[ Caricato /mnt/' + tpl.name + ' ]', 2200);
+  }
+
+  lessonSelect.addEventListener('change', () => loadTemplate(lessonSelect.value));
+  prevLessonBtn.addEventListener('click', () => {
+    const idx = lessonSelect.selectedIndex;
+    if (idx > 0) {
+      lessonSelect.selectedIndex = idx - 1;
+      loadTemplate(lessonSelect.value);
+    }
+  });
+  nextLessonBtn.addEventListener('click', () => {
+    const idx = lessonSelect.selectedIndex;
+    if (idx < lessonSelect.options.length - 1) {
+      lessonSelect.selectedIndex = idx + 1;
+      loadTemplate(lessonSelect.value);
+    }
   });
 
   // ── Keyboard shortcuts ─────────────────────────────────────────────────
@@ -3163,9 +3652,15 @@ exec "$@"
     if (e.ctrlKey && e.shiftKey && (e.key === 'B' || e.key === 'b')) {
       e.preventDefault();
       compileAndRun();
-    } else if (e.ctrlKey && !e.shiftKey && (e.key === 'o' || e.key === 'O') && document.activeElement === editor) {
+    } else if (e.ctrlKey && !e.shiftKey && (e.key === 'o' || e.key === 'O' || e.key === 's' || e.key === 'S') && document.activeElement === editor) {
       e.preventDefault();
       saveActive();
+    } else if (e.key === 'Escape') {
+      const bar = document.getElementById('nanoPromptBar');
+      if (bar && !bar.hidden) {
+        e.preventDefault();
+        closeNanoPrompt();
+      }
     }
   });
 
@@ -3192,10 +3687,40 @@ exec "$@"
     }
     await syncAllFilesToVm();
     await syncFilesFromVm({ notify: true });
-    nanoMsg('Cartella /mnt sincronizzata', 2000);
+    nanoMsg('[ Cartella /mnt sincronizzata ]', 2000);
   });
   document.getElementById('btnRestartVm').addEventListener('click', restartLinuxVm);
-  document.getElementById('btnNewFile').addEventListener('click', addNewFile);
+
+  // GNU nano action bar buttons
+  document.getElementById('btnToggleLines').addEventListener('click', toggleLineNumbers);
+  document.getElementById('nanoBtnSave').addEventListener('click', saveActive);
+  document.getElementById('nanoBtnOpen').addEventListener('click', () => openNanoPrompt('open'));
+  document.getElementById('nanoBtnNew').addEventListener('click', () => openNanoPrompt('new'));
+  document.getElementById('nanoBtnSearch').addEventListener('click', () => openNanoPrompt('search'));
+  document.getElementById('nanoBtnGoto').addEventListener('click', () => openNanoPrompt('goto'));
+  document.getElementById('nanoBtnCompile').addEventListener('click', () => compileAndRun());
+  document.getElementById('nanoBtnDelete').addEventListener('click', () => openNanoPrompt('delete'));
+  document.getElementById('nanoBtnCut').addEventListener('click', nanoCutLine);
+  document.getElementById('nanoBtnPaste').addEventListener('click', nanoPasteLine);
+  document.getElementById('nanoBtnUndo').addEventListener('click', nanoUndo);
+  document.getElementById('nanoBtnHelp').addEventListener('click', openTheoryGuide);
+
+  document.getElementById('nanoFileInput').addEventListener('change', function() {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const cleanName = normalizeVmFileName(file.name) || suggestNewFileName();
+      const content = String(reader.result || '');
+      files[cleanName] = { code: content, modified: false, lastSyncedCode: content };
+      syncFileToVm(cleanName);
+      switchFile(cleanName);
+      closeNanoPrompt();
+      nanoMsg('[ Caricato ' + cleanName + ' in /mnt ]', 2400);
+    };
+    reader.readAsText(file);
+    this.value = '';
+  });
 
   document.getElementById('btnDownload').addEventListener('click', () => {
     const code = getActiveCode();
@@ -3205,13 +3730,14 @@ exec "$@"
     a.download = activeFile || 'main.c';
     a.click();
     URL.revokeObjectURL(a.href);
-    nanoMsg('File scaricato: ' + (activeFile || 'main.c'), 2000);
+    nanoMsg('[ Scaricato ' + (activeFile || 'main.c') + ' ]', 2200);
   });
 
   // ── Init ────────────────────────────────────────────────────────────────
   const firstTpl = TEMPLATES['hello'];
   const firstName = newFile(firstTpl.name, firstTpl.code);
   switchFile(firstName);
+  updateLessonNav();
   startLinuxVm();
   updateGutter();
   updatePos();
