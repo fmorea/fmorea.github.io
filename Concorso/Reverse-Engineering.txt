@@ -1,0 +1,115 @@
+il problema del concorso docenti si riduce a un sistema di Item Generation basato su template parametrici, vincoli di bilanciamento (Blueprint) e tassonomie di distrattori.
+Il sistema d'esame non pesca domande a caso da un unico calderone piatto: costruisce istanze di test equispecificate (per garantire l'equità tra i vari turni mattutini e pomeridiani) assemblando oggetti JSON/XML conformi a uno schema rigido.
+
+1. Data Model del singolo Item (Schema JSON)
+
+Ogni quesito presente nel database ministeriale può essere modellato come un'entità strutturata con metadati di tracciamento, vincoli di rendering e metriche psicometriche:
+json
+{
+  "item_id": "MMSS_2025_T03_Q14",
+  "blueprint_slot": {
+    "domain": "PSICOPEDAGOGICO",
+    "subtopic_ref": "DM214_2026_ALL2TER_B2",
+    "cognitive_level": "APPLICATION", 
+    "difficulty_index": 0.62
+  },
+  "stem": {
+    "archetype": "SCENARIO_MAPPING",
+    "context_actor": "docente_scuola_secondaria",
+    "action_trigger": "riduce gradualmente il supporto man mano che lo studente acquisisce autonomia",
+    "query_target": "CONSTRUCT_IDENTIFICATION"
+  },
+  "options": [
+    { "id": "A", "text": "Scaffolding (Bruner)", "is_correct": true, "distractor_type": null },
+    { "id": "B", "text": "Assimilazione (Piaget)", "is_correct": false, "distractor_type": "ADJACENT_THEORY_SWAP" },
+    { "id": "C", "text": "Condizionamento operante (Skinner)", "is_correct": false, "distractor_type": "PARADIGM_OPPOSITION" },
+    { "id": "D", "text": "Apprendimento latente (Tolman)", "is_correct": false, "distractor_type": "LEXICAL_SIMILARITY" }
+  ],
+  "constraints": {
+    "shuffle_options": true,
+    "mutually_exclusive_group": "GROUP_BRUNER_ZSP_04"
+  }
+}
+Use code with caution.
+• mutually_exclusive_group (Vincolo di collisione). È il parametro più critico per l'algoritmo di estrazione del turno: impedisce che nello stesso test di 50 domande vengano estratti due item che si suggeriscono la risposta a vicenda (es. una domanda che chiede cos'è lo scaffolding e un'altra che nel testo cita "lo scaffolding teorizzato da Bruner...").
+
+2. Pattern di generazione degli Stem (Template testuali)
+
+Analizzando i testi delle batterie ufficiali (V81–V90, T01–T07), si nota che gli autori dei quesiti (commissioni universitarie o enti formatori incaricati) utilizzano 4 template sintattici ricorrenti:
+• Template A — SCENARIO -> CONSTRUCT (Il più frequente).
+	• Formula: [Contesto classe] + [Azione didattica osservabile] + [Obiettivo dello studente] -> Quale concetto/autore descrive questa pratica?
+	• Variabili sostituibili: L'azione osservabile è quasi sempre la traduzione operativa di una parola chiave del programma (es. "lavorano in piccoli gruppi con ruoli interdipendenti" → Cooperative Learning).
+• Template B — AUTHOR/NORM -> ATTRIBUTE (Verifica diretta).
+	• Formula: Secondo [Autore X / Norma Y], [Soggetto] si caratterizza per: oppure Quale tra le seguenti affermazioni NON è coerente con [Teoria X]?
+	• Nota ingegneristica: Le domande con negazione (NON, eccetto) servono ad aumentare l'indice di difficoltà quando un argomento ha definizioni troppo note.
+• Template C — CLOZE / COMPLETION (Specie in Inglese B2 e Normativa).
+	• Formula: Frase con gap sintattico o lessicale [ ___ ] -> Scegli il connettivo/phrasal verb/termine normativo corretto.
+• Template D — PROBLEM -> TOOL (Ambito Digitale e Inclusione).
+	• Formula: Un docente intende [Goal didattico/inclusivo] per studenti con [Profilo]. Quale strumento è più idoneo?
+
+3. Algoritmo di costruzione dei Distrattori (Error Injection)
+
+Un buon generatore di quiz non inserisce 3 risposte assurde: usa regole di mutazione controllata per creare distrattori plausibili che intercettino gli errori cognitivi tipici del candidato:
+
+Codice Errore (Distractor Type)	Logica di generazione del distrattore	Esempio concreto nei quiz MIM
+SAME_DOMAIN_SWAP
+	Prende un concetto reale dello stesso autore o della stessa legge, ma con funzione opposta.	Scambiare valutazione formativa con valutazione sommativa, o assimilazione con accomodamento.
+AUTHOR_MISMATCH
+	Associa il concetto giusto all'autore sbagliato (appartenente allo stesso macro-periodo).	Attribuire il pensiero divergente a Gardner invece che a Guilford.
+SCOPE_DISTORTION
+	Modifica la risposta corretta inserendo quantificatori universali (sempre, tutti, esclusivamente) o invertendo la relazione causa-effetto.	"Il PDP è obbligatorio per tutti gli studenti con svantaggio socio-economico" (falso: per i BES non certificati è a discrezione del Consiglio di Classe).
+OBSOLETE_NORM
+	Inserisce riferimenti a norme abrogate o superate per testare l'aggiornamento.	Citare i Programmi Ministeriali al posto delle Indicazioni Nazionali / Linee Guida.
+TOOL_CATEGORY_DRIFT
+	Nei quesiti digitali, inserisce un software reale ma appartenente a una categoria funzionale diversa.	Proporre Trello (Kanban/project management) quando lo stem chiede uno strumento per podcasting o quiz sincroni.
+
+
+4. Algoritmo di assemblaggio del Test (Test Assembly Engine)
+
+Per generare N sessioni d'esame (mattina/pomeriggio su più giorni) che abbiano la stessa difficoltà media e zero sovrapposizioni, il motore di erogazione applica una Linear Programming / Constraint Satisfaction con queste regole:
+1. Partizionamento rigido per slot:
+	• Slot 01..10: Domain = PEDAGOGIA
+	• Slot 11..25: Domain = PSICOPEDAGOGIA
+	• Slot 26..40: Domain = METODOLOGIA_DIDATTICA
+	• Slot 41..45: Domain = INGLESE_B2 (spesso raggruppati in un Item Set legato a un singolo brano di reading comprehension)
+	• Slot 46..50: Domain = COMPETENZE_DIGITALI
+2. Bilanciamento della difficoltà (IRT / Classical Test Theory): La somma dei pesi di difficoltà dei 50 item deve rientrare in un intervallo stretto (es. punteggio atteso medio intorno a 68–72/100) per evitare che un turno sia statisticamente più facile di un altro.
+3. Randomizzazione a due livelli:
+	• A livello di turno: Estrazione di un set disgiunto di 50 ID dal pool (es. Pool_Turno_1 $\cap$ Pool_Turno_2 = $\emptyset$).
+	• A livello di singola postazione client: Permutazione dell'ordine delle domande (o almeno delle 4 opzioni A, B, C, D) per annullare il copying tra postazioni adiacenti in aula.
+
+Dataset e generazione domande
+
+1. Il "Gold Standard" (Ground Truth obbligatoria)
+
+Prima di scrivere o generare una singola domanda, serve un Knowledge Graph vincolato che funga da unica fonte di verità legale. Ogni singolo item nel database deve avere una foreign key verso uno di questi nodi, altrimenti il sistema lo scarta in fase di compilazione:
+• Nodo Normativo (Corpus Legis). Ingestion strutturata da fonti ufficiali (Normattiva/MIM) dei testi vigenti: Legge 107/2015, D.Lgs. 59/2017, Legge 170/2010 (DSA), Direttiva BES 2012, Linee Guida Educazione Civica, Indicazioni Nazionali e Linee Guida per la secondaria.
+• Nodo Programmatico (Allegato 2-ter del D.M. 214/2026). Parsing del sillabo ministeriale scomposto in micro-argomenti atomici (tag_id).
+• Nodo Accademico (Manualistica di riferimento). Testi universitari adottati nei percorsi abilitanti (es. i 60 CFU del DPCM 4 agosto 2023) per estrarre definizioni consolidate su autori e modelli (Piaget, Vygotskij, Bruner, Bloom, ecc.).
+• Nodo Linguistico e Digitale. Framework europei ufficiali: QCER (descrittori di livello B2 per l'inglese) e DigCompEdu (quadro europeo per le competenze digitali dei docenti).
+
+2. La Pipeline di Generazione (3 Sorgenti parallele)
+
+Per ottenere migliaia di quesiti inediti, tarati e giuridicamente inattaccabili, combinerei il lavoro di esperti umani con una pipeline di generazione assistita:
+• Sorgente A — Authoring umano (Commissioni / Atenei / Consorzi come CINECA o Formez).
+	• Come funziona: Affiderei a gruppi di docenti universitari e ricercatori di didattica la creazione di Item "Seed" (matrici) tramite una web-app interna dotata di linter semantico.
+	• Ruolo nel dataset: Costituiscono il nucleo ad altissima affidabilità (circa il 30-40% del pool) e servono soprattutto per i quesiti situazionali più complessi.
+• Sorgente B — Generazione Sintetica Controllata (RAG + LLM con vincoli rigidi).
+	• Come funziona: Utilizzerei una pipeline Retrieval-Augmented Generation (RAG) collegata esclusivamente al Knowledge Graph del punto 1 (temperatura bassa, zero accesso a conoscenza esterna non verificata).
+	• Prompting strutturato: Dato un paragrafo della Legge 170/2010 o un concetto del DigCompEdu, il modello genera 5 varianti di stem (es. un caso d'uso in aula, una domanda negativa, un completamento) e applica le regole di mutazione per creare i 3 distrattori plausibili.
+	• Perché serve: Permette di scalare rapidamente il numero di varianti per coprire decine di turni d'esame evitando che i candidati dei giorni successivi trovino le stesse domande dei primi turni.
+• Sorgente C — Riuso e Mutazione del Dataset Storico.
+	• Come funziona: Prenderei le batterie dei concorsi precedenti (V81–V90, T01–T07) e applicherei una trasformazione isomorfa: mantengo intatto il costrutto logico e il livello di difficoltà verificato sul campo, ma riscrivo lo scenario (cambiando ordine di scuola, disciplina del caso d'uso o formulazione dei distrattori) in modo che un algoritmo di similarity check (es. cosine similarity sugli embeddings) garantisca una distanza lessicale sufficiente da renderlo un item nuovo.
+
+3. Quality Assurance e Validazione (Il "Filtro anti-ricorso")
+
+In un concorso pubblico italiano, il vero collo di bottiglia non è creare le domande, ma garantire che non esistano due risposte interpretabili come corrette. Prima che un item entri nel database di produzione (status: READY_FOR_EXAM), passerebbe attraverso 4 gate automatici e umani:
+1. Deduplicazione semantica (Vector DB). Calcolo degli embeddings di ogni nuovo quesito contro l'intero database storico e corrente. Se la similarità supera una soglia (es. 0.85), l'item viene flaggato come duplicato/variante troppo stretta e messo in mutually_exclusive_group o scartato.
+2. Adversarial AI Check (Il "Solutore Cieco"). Un secondo modello LLM (diverso dal generatore) riceve la domanda senza conoscere la risposta corretta e deve risolverla motivando ogni opzione. Se il solutore trova ambiguità, errori logici o giudica plausibile uno dei distrattori, l'item viene bocciato automaticamente.
+3. Human-in-the-Loop (Validazione cieca). Un revisore disciplinare (diverso dall'autore del punto A) legge e risolve l'item; solo se la sua risposta coincide al 100% con il flag is_correct del sistema, il quesito viene approvato.
+4. Calibrazione psicometrica (Post-turno / Pre-test). Monitoraggio continuo dei log d'esame: se dopo i primi turni un quesito ha una percentuale di risposte esatte anomala (es. < 15% o > 95%) o correlazione negativa con il punteggio totale, il sistema lo mette automaticamente in quarantena per evitare squilibri tra le sessioni.
+
+Cosa si puo' replicare:
+• Il perimetro del Knowledge Graph. Le fonti normative (Legge 170/2010, D.Lgs. 59/2017, BES), l'Allegato 2-ter del D.M. 214/2026, i framework europei (QCER B2, DigCompEdu) e le batterie storiche (V81–V90, T01–T07) sono tutti documenti pubblici. Chiunque può indicizzarli in un Vector DB.
+• L'architettura e il Blueprint. La distribuzione degli slot (10+15+15+5+5), i template sintattici (SCENARIO -> CONSTRUCT, PROBLEM -> TOOL) e le regole di mutazione dei distrattori sono perfettamente modellabili.
+• Il livello cognitivo e il tono. Allenando o istruendo un pipeline RAG su quei documenti con gli stessi vincoli di Adversarial Check, un simulatore privato genera domande indistinguibili per stile, difficoltà e struttura logica da quelle ministeriali.

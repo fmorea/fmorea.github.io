@@ -1,0 +1,36 @@
+Dall'analisi delle tracce ufficiali emerge un'impostazione molto costante, utile per calibrare lo studio:
+• Autori e modelli teorici. Compaiono regolarmente domande su Piaget, Vygotskij, Bruner, Gardner, Dewey, Morin, Kolb, Bandura, Gentile e sulla didattica metacognitiva.
+• Didattica, inclusione e valutazione. Sono frequenti i quesiti su stili cognitivi, valutazione formativa e sommativa, PTOF, curricolo, BES e disturbi specifici dell'apprendimento (Legge 170/2010).
+• Inglese e digitale. I 5 quesiti di inglese consistono in brevi brani o frasi a completamento di livello B2, mentre i 5 quesiti digitali vertono su metodologie didattiche supportate dalle tecnologie (es. didattica asincrona, ambienti di apprendimento, sicurezza e strumenti collaborativi).
+
+Il reverse engineering delle batterie ufficiali MIM (cicli PNRR 1 e PNRR 2, come le prove V81–V90 e MMSS T01–T07) mostra che i quesiti non testano la memoria nozionistica, ma applicano schemi costruttivi ricorrenti su nuclei concettuali fissi.
+
+Anatomia dei quesiti e micro-pattern
+
+Dall'analisi delle tracce ministeriali emergono quattro tipologie strutturali prevalenti che si ripetono in tutte le sessioni:
+• Il "trasferimento situazionale" (60-65% della prova). La domanda non chiede la definizione di una teoria, ma descrive un docente in aula che compie un'azione specifica (es. usa il modellamento o riduce gradualmente il supporto) e chiede quale costrutto o autore stia applicando (es. scaffolding di Bruner o zona di sviluppo prossimale di Vygotskij).
+• Il riconoscimento per "citazione mascherata". Viene riportato un breve estratto o una parafrasi di un pedagogista classico o contemporaneo (es. Dewey, Bruner, Morin, Socrate, Freinet) chiedendo di individuare il principio sottostante (es. costruttivismo, apprendimento per scoperta, pensiero complesso).
+• L'aggancio normativo operativo. Nei quesiti di ambito metodologico e inclusivo, la domanda parte da un bisogno concreto dello studente (es. DSA o BES) per verificare la distinzione esatta tra strumenti previsti dalle norme, come didattica individualizzata vs personalizzata (Legge 170/2010) o i nuclei dell'educazione civica aggiornati.
+• Il "caso d'uso" digitale. I 5 quesiti informatici non chiedono quasi mai specifiche tecniche astratte, ma associano un obiettivo didattico (es. creare mappe mentali condivise, bacheche collaborative, quiz istantanei o e-portfolio) al relativo strumento digitale (es. MindMeister, Padlet, Kahoot, Canva).
+
+Mappa dei nuclei ad alta ricorrenza
+
+
+Ambito	Micro-temi più frequenti nelle batterie	Tipo di distrattore tipico
+Pedagogico (10)
+	Attivismo (Dewey, Montessori, Freinet), pedagogia critica, cittadinanza e sfida educativa del XXI secolo	Confusione tra autore e concetto chiave (es. attribuire il learning by doing a Piaget)
+Psicopedagogico (15)
+	Stadi cognitivi (Piaget), socio-costruttivismo (Vygotskij, Bruner), intelligenze multiple (Gardner), autoefficacia (Bandura), metacognizione	Scambio tra termini affini (es. assimilazione vs accomodamento, empatia vs simpatia)
+Metodologico (15)
+	Cooperative learning, flipped classroom, valutazione formativa/sommativa/autentica, PTOF, curricolo, BES e DSA	Inversione tra valutazione formativa (in itinere, per migliorare) e sommativa (finale, certificativa)
+Inglese B2 (5)
+	Reading comprehension breve (3-4 quesiti) e use of English su phrasal verbs, connettivi o periodi ipotetici (1-2 quesiti)	Falsi amici o opzioni grammaticalmente corrette ma fuori contesto rispetto al testo
+Digitale (5)
+	Ambienti di apprendimento, podcast, mappe concettuali digitali, sicurezza e cittadinanza digitale	Strumenti reali ma con funzione diversa (es. un tool di project management al posto di uno per mappe)
+
+
+Come smontare i distrattori (tecnica d'esame)
+
+• Regola della specificità pedagogica. Quando due opzioni sembrano entrambe plausibili, la risposta corretta nei quiz elaborati su matrice accademica è quasi sempre quella che usa il lessico tecnico preciso del programma (es. interdipendenza positiva invece di genericamente lavoro di gruppo).
+• Esclusione degli assolutismi. Nei quesiti didattici e inclusivi, le opzioni che contengono avverbi rigidi come sempre, mai, esclusivamente o che propongono soluzioni standardizzate uguali per tutta la classe sono sistematicamente distrattori errati.
+• Coerenza tra problema e strumento. Nella valutazione e nell'inclusione, verifica sempre che la risposta rispetti il perimetro normativo: ad esempio, gli strumenti compensativi (sintesi vocale, calcolatrice) sostituiscono o facilitano una prestazione deficitaria, mentre le misure dispensative (evitare la lettura ad alta voce) esonerano da un'attività.
