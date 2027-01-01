@@ -490,6 +490,27 @@
     "explanation": "La progettazione a ritroso allinea prima risultati attesi ed evidenze, poi seleziona attività e supporti che preparano gli studenti alla prestazione."
   },
   {
+    "id": "met-26", "domain": "methodological", "topicId": "curriculum", "pattern": "situational-transfer", "sourceIds": ["syllabus", "manual-facile"], "cardId": "card-curriculum",
+    "prompt": "Un dipartimento deve rendere coerenti, per più anni di corso, gli obiettivi formativi, la progressione delle competenze e le evidenze attese, nel quadro del PTOF. Quale strumento di progettazione risponde più direttamente a questo compito?",
+    "options": ["Il curricolo di istituto, che organizza il percorso formativo nel contesto della scuola", "Il registro delle singole lezioni svolte da un docente", "Il Rapporto di autovalutazione, che sostituisce la programmazione disciplinare", "Il piano didattico personalizzato, predisposto per ogni classe"],
+    "correctOption": 0,
+    "explanation": "Il curricolo traduce le finalità e i riferimenti nazionali in un percorso coerente con il contesto dell'istituto e con il PTOF. La sezione su PTOF, curricolo e orientamento del manuale (pp. 274-291, schema a p. 279) offre un riferimento per distinguere i livelli di progettazione."
+  },
+  {
+    "id": "met-27", "domain": "methodological", "topicId": "assessment", "pattern": "situational-transfer", "sourceIds": ["patterns", "manual-facile"], "cardId": "card-assessment",
+    "prompt": "Durante un lavoro di gruppo, l'insegnante vuole capire quando ciascuno studente propone idee, ascolta i compagni o porta a termine il proprio incarico. Quale procedura raccoglie evidenze più utili prima di formulare un giudizio?",
+    "options": ["Definire indicatori osservabili e annotare i comportamenti in momenti e contesti concordati", "Scrivere a fine mese un'impressione generale sul carattere di ogni studente", "Assegnare un voto al gruppo basandosi soltanto sul prodotto finale", "Dedurre la partecipazione dal numero di interventi senza considerare l'attività"],
+    "correctOption": 0,
+    "explanation": "Indicatori espliciti e annotazioni legate al contesto rendono l'osservazione più sistematica e separano i fatti dalle interpretazioni. Il manuale tratta metodi di osservazione a p. 325; la scelta dello strumento va collegata alla domanda e alle evidenze che si vogliono raccogliere."
+  },
+  {
+    "id": "met-28", "domain": "methodological", "topicId": "assessment", "pattern": "situational-transfer", "sourceIds": ["patterns", "manual-facile"], "cardId": "card-assessment",
+    "prompt": "Prima di consegnare una relazione, ogni studente usa criteri condivisi per individuare un punto riuscito, un aspetto da rivedere e la modifica da tentare. Quale uso della valutazione descrive meglio questa attività?",
+    "options": ["Autovalutazione formativa, che aiuta a pianificare il passo successivo", "Valutazione sommativa, perché assegna necessariamente il voto conclusivo", "Certificazione delle competenze, perché lo studente si attribuisce un titolo", "Selezione degli studenti, perché confronta i risultati tra compagni"],
+    "correctOption": 0,
+    "explanation": "Confrontare il proprio lavoro con criteri espliciti e usare il riscontro per rivederlo sostiene autoregolazione e apprendimento. La sezione del manuale su osservazione e valutazione (pp. 324-326) inquadra il rapporto tra evidenze, criteri e giudizio."
+  },
+  {
     "id": "eng-06", "domain": "english", "topicId": "english-reading", "pattern": "reading-comprehension", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-reading",
     "prompt": "Read the passage: “The teacher gave students a checklist before the group presentation. They used it to review whether each claim was supported by evidence. The checklist did not assign marks; it helped groups revise their slides.” What was the checklist mainly used for?",
     "options": ["Helping groups check evidence and improve their work", "Giving each student a final mark", "Replacing the teacher during every lesson", "Choosing the topic of the presentation"],
