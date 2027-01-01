@@ -79,7 +79,7 @@
         { "title": "Piaget · costruzione individuale", "nodes": ["schemi", "assimilazione", "accomodamento"], "relation": "Il disequilibrio tra schema e caso nuovo può sollecitare una riorganizzazione." },
         { "title": "Vygotskij · mediazione sociale", "nodes": ["livello attuale", "guida o collaborazione", "zona di sviluppo prossimale"], "relation": "Il compito didattico si colloca oltre il già autonomo, ma entro ciò che l'allievo può fare con aiuto." },
         { "title": "Bruner · rappresentare e scoprire", "nodes": ["azione", "immagini", "simboli e linguaggio"], "relation": "La guida temporanea rende affrontabile il compito; l'aiuto si riduce mentre cresce il controllo dell'allievo." },
-        { "title": "Sviluppo · traiettoria", "nodes": ["cognizione", "relazioni ed emozioni", "contesto e differenze individuali"], "relation": "Usa le teorie come lenti, non come diagnosi o calendario rigido per ogni studente." }
+        { "title": "Sviluppo affettivo e sociale", "nodes": ["Freud ed Erikson", "Bowlby e Ainsworth", "Kohlberg e Selman"], "relation": "Le teorie descrivono dimensioni diverse dello sviluppo; non sono etichette diagnostiche da assegnare in classe." }
       ]
     },
     "lessons": [
@@ -111,6 +111,10 @@
       {
         "heading": "4. Bloom: rendere visibile la qualità dell'apprendimento",
         "body": "Bloom è associato sia alla tassonomia degli obiettivi cognitivi sia agli studi sul mastery learning. La tassonomia aiuta a descrivere operazioni diverse: ricordare informazioni, comprenderle, applicarle, analizzarle, valutarle e produrre qualcosa di nuovo. Le revisioni successive hanno riformulato la classificazione, ma il suo uso didattico resta utile se non diventa un'etichetta automatica. Un verbo come “conoscere” è troppo generico per progettare una verifica; “confrontare due spiegazioni usando tre evidenze” indica invece un'azione osservabile e criteri possibili.\n\nNel mastery learning il punto non è che tutti debbano impiegare lo stesso tempo o che l'apprendimento sia garantito da una tecnica. L'idea è organizzare obiettivi chiari, verifiche formative e opportunità di recupero prima di procedere, in modo che le lacune non si accumulino senza essere viste. Se una prova intermedia mostra che molti allievi confondono due concetti, il docente rivede spiegazione, esempi e pratica invece di attribuire l'insuccesso soltanto agli studenti.\n\nPer usare Bloom in modo professionale, collega sempre l'operazione mentale al contenuto e all'evidenza: “analizzare” che cosa? Con quali dati? Come si riconosce una risposta adeguata? Un'attività complessa non è automaticamente di livello alto se consiste nel seguire istruzioni; una domanda apparentemente semplice può richiedere ragionamento profondo se costringe a giustificare una scelta."
+      },
+      {
+        "heading": "5. Dall'autore alla scelta didattica: leggere gli indizi di una traccia",
+        "body": "Le teorie diventano più facili da distinguere quando si osservano insieme quattro elementi: come viene descritto l'allievo, che cosa conta come apprendimento, quale ruolo ha il docente e quale attività rende visibile il cambiamento. Se il caso insiste su conseguenze e frequenza di una risposta, l'indizio è comportamentista; se evidenzia l'organizzazione di schemi o il ragionamento, è cognitivo-costruttivista; se mette al centro linguaggio, collaborazione e aiuto competente, richiama prospettive socio-culturali.\n\nQueste associazioni non devono diventare abbinamenti meccanici. Una stessa lezione può includere spiegazione, esercizio, confronto e riflessione, purché si riconosca quale idea giustifica ciascun passaggio. Dewey non equivale a qualunque laboratorio; Skinner non significa punizione; Piaget non prescrive di lasciare il bambino da solo; Vygotskij non trasforma ogni lavoro in coppia in una ZSP. Per ogni autore individua il problema teorico e il tipo di evidenza che potrebbe sostenerne l'interpretazione.\n\nIn prova, sottolinea i verbi della traccia e cerca l'azione descritta: chi formula l'ipotesi, chi fornisce il feedback, che cosa viene osservato, quale forma di aiuto cambia? Poi escludi le opzioni che riportano parole familiari ma attribuiscono all'autore un ruolo o una finalità incoerenti. Il confronto tra autori serve a leggere la situazione con precisione, non a imporre una sola metodologia a ogni contesto."
       }
     ],
     "topicIds": ["active-pedagogy"],
@@ -126,7 +130,8 @@
         { "title": "Educazione come esperienza", "nodes": ["Dewey", "problema significativo", "riflessione sull'esperienza"], "relation": "Learning by doing è attività riflessiva orientata a un problema, non “fare” senza obiettivo." },
         { "title": "Ambiente e autonomia", "nodes": ["Montessori", "ambiente preparato", "materiali e autoattività"], "relation": "L'ambiente e i materiali rendono possibili esplorazione e autonomia con responsabilità." },
         { "title": "Cooperazione e partecipazione", "nodes": ["Freinet e scuole attive", "produzione e comunicazione", "voce degli allievi"], "relation": "La classe diventa comunità che lavora, documenta, discute e condivide prodotti." },
-        { "title": "Cittadinanza e complessità", "nodes": ["dialogo e responsabilità", "pluralità di prospettive", "problemi del presente"], "relation": "Collega i saperi a partecipazione, convivenza e lettura non riduzionista dei problemi." }
+        { "title": "Cittadinanza e complessità", "nodes": ["dialogo e responsabilità", "pluralità di prospettive", "problemi del presente"], "relation": "Collega i saperi a partecipazione, convivenza e lettura non riduzionista dei problemi." },
+        { "title": "Obiettivi e padronanza", "nodes": ["Bloom", "prestazioni osservabili", "recupero e verifica"], "relation": "Descrivi l'operazione cognitiva e usa evidenze formative per decidere il passo successivo." }
       ]
     },
     "lessons": [
@@ -167,7 +172,7 @@
     "topicIds": ["education-citizenship", "pedagogical-challenges", "school-wellbeing", "european-frameworks"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
     "reading": [
-      { "sourceId": "manual-edises", "locator": "Indice PDF pp. 3-4 · educazione alla cittadinanza, temi contemporanei e competenze europee" },
+      { "sourceId": "manual-edises", "locator": "Indice PDF pp. 3-4 · Cap. 7: comunicazione, gestione del gruppo, bullismo, co-teaching e comunità di pratica" },
       { "sourceId": "manual-facile", "locator": "PDF pp. 6-8 · indice: pedagogia, sfide contemporanee e riferimenti europei" },
       { "sourceId": "syllabus", "locator": "Parte A.1 · educazione civica, bullismo e cyberbullismo, Agenda 2030 e competenze chiave europee" }
     ],
@@ -175,7 +180,7 @@
       "root": "Quale finalità educativa è in gioco e quale ambiente permette di perseguirla?",
       "branches": [
         { "title": "Cittadinanza", "nodes": ["diritti e responsabilità", "partecipazione", "dialogo e regole comuni"], "relation": "Si apprende cittadinanza anche esercitando responsabilità e confronto rispettoso." },
-        { "title": "Benessere e convivenza", "nodes": ["clima di classe", "relazioni e appartenenza", "prevenzione e tutela"], "relation": "La sicurezza relazionale è una condizione per partecipare, non un premio dopo il successo." },
+        { "title": "Benessere e convivenza", "nodes": ["clima di classe", "comunicazione docente", "prevenzione e tutela"], "relation": "La sicurezza relazionale è una condizione per partecipare, non un premio dopo il successo." },
         { "title": "Problemi contemporanei", "nodes": ["sostenibilità", "pluralità culturale", "media e disinformazione"], "relation": "Problemi complessi richiedono fonti, prospettive e connessioni tra saperi." },
         { "title": "Quadri di riferimento", "nodes": ["competenze chiave europee", "Agenda 2030", "educazione civica"], "relation": "I framework indicano finalità e competenze; la progettazione decide esperienze e criteri." }
       ]
@@ -209,12 +214,16 @@
       {
         "heading": "5. Apprendimento esperienziale e modelli degli stili: utilità e limiti",
         "body": "Il ciclo esperienziale associato a Kolb organizza l'apprendimento in momenti collegati: esperienza concreta, osservazione riflessiva, costruzione di concetti e sperimentazione di nuove azioni. Non è una ricetta che impone una lezione in quattro fasi identiche; è una lente per verificare se l'attività offre anche occasioni di interpretare l'esperienza e trasferire ciò che si è ricavato. Un laboratorio seguito da una riflessione sui dati e da un nuovo tentativo è più completo del solo “fare”.\n\nNel manuale sono presentati anche modelli di preferenze o stili, tra cui Dunn e Dunn, VARK di Fleming e Felder-Silverman per l'ambito scientifico. Sono classificazioni storiche utili per riconoscere il lessico che può comparire nei quesiti, ma non vanno trasformate in diagnosi o in assegnazioni permanenti dello studente a un canale. Le evidenze non giustificano l'idea che insegnare sempre secondo uno stile dichiarato produca necessariamente risultati migliori.\n\nLa decisione didattica più solida parte dall'obiettivo: per imparare la pronuncia serve ascoltare e produrre suoni; per comprendere una relazione spaziale può essere utile un diagramma; per argomentare occorre lavorare con enunciati e prove. Variare modalità e rappresentazioni dà accesso a più studenti, ma ogni scelta va collegata al contenuto, al carico cognitivo e alla verifica. Quando un allievo preferisce una modalità, la si può valorizzare senza rinunciare a sviluppare altre strategie."
+      },
+      {
+        "heading": "6. Una routine di studio autoregolato",
+        "body": "L'autoregolazione si insegna rendendo il processo osservabile. Prima di iniziare, lo studente traduce un obiettivo ampio in un risultato controllabile: invece di “ripassare Piaget”, decide di spiegare assimilazione e accomodamento e applicarli a un esempio. Durante il lavoro alterna lettura breve, richiamo senza appunti e verifica della risposta. Alla fine annota un errore ricorrente e stabilisce quando e con quale attività lo riprenderà. Il piano viene adattato ai risultati: non è una tabella rigida da rispettare indipendentemente da ciò che si è imparato.\n\nIl docente può modellare una strategia ad alta voce, mostrare come si riconosce una falsa sensazione di padronanza e offrire un feedback specifico. Un test a basso rischio non serve soltanto a produrre un voto: restituisce informazioni su quali concetti recuperare e rende più efficace il ripasso successivo. La difficoltà deve essere calibrata: se ogni tentativo è troppo semplice non rivela i limiti, se è troppo complesso senza sostegno può consolidare la rinuncia.\n\nPer la motivazione conta anche l'attribuzione del risultato. Un commento come “sei portato” descrive un tratto immutabile; “hai controllato i passaggi e corretto l'errore quando il risultato non tornava” collega il successo a strategie modificabili. L'obiettivo non è lodare sempre, ma aiutare l'allievo a capire quali azioni sono state efficaci, quando riutilizzarle e quale supporto chiedere."
       }
     ],
     "topicIds": ["bandura", "metacognition", "multiple-intelligences"],
     "sourceIds": ["patterns", "manual-edises", "manual-facile"],
     "reading": [
-      { "sourceId": "manual-edises", "locator": "PDF pp. 11-39 · Cap. 1; stili di apprendimento e motivazione nel Cap. 8 (indice PDF p. 4)" },
+      { "sourceId": "manual-edises", "locator": "Cap. 1 · apprendimento e metacognizione; Cap. 8 · Kolb, Dunn e Dunn, Fleming e Felder (indice PDF p. 4)" },
       { "sourceId": "manual-facile", "locator": "PDF pp. 8-9 · indice: Bandura, teorie cognitive, emozioni e intelligenza" }
     ],
     "map": {
@@ -223,7 +232,7 @@
         { "title": "Elaborare e ricordare", "nodes": ["attenzione", "strategie", "recupero"], "relation": "La pratica efficace include recupero e feedback, non solo rilettura." },
         { "title": "Bandura", "nodes": ["modello osservato", "aspettative", "autoefficacia"], "relation": "Il modello rende visibile una strategia; il successo calibrato alimenta fiducia e perseveranza." },
         { "title": "Metacognizione", "nodes": ["pianificare", "monitorare", "valutare e adattare"], "relation": "L'allievo controlla il processo e sceglie la strategia successiva sulla base delle evidenze." },
-        { "title": "Differenze individuali", "nodes": ["risorse molteplici", "preferenze e contesto", "strategie flessibili"], "relation": "Variare le rappresentazioni amplia l'accesso; non imprigiona lo studente in un'etichetta di stile." }
+        { "title": "Differenze individuali", "nodes": ["Kolb · esperienza e riflessione", "modelli di preferenza", "strategie flessibili"], "relation": "Usa i modelli per conoscere il lessico e variare l'accesso, non per etichettare o prescrivere uno stile fisso." }
       ]
     },
     "lessons": [
@@ -256,6 +265,10 @@
       {
         "heading": "5. Spiegazione, lezione frontale e scoperta: scegliere con criterio",
         "body": "La lezione espositiva può essere efficace quando il docente organizza una spiegazione breve, rende visibile la struttura del contenuto, controlla i prerequisiti e inserisce domande che fanno recuperare o collegare le idee. Diventa fragile quando si protrae senza riscontri e presume che ascoltare equivalga a capire. La scelta non è tra “lezione tradizionale” e “attività innovativa”: è tra una sequenza coerente con l'obiettivo e una che non produce evidenze di apprendimento.\n\nUn metodo induttivo parte da casi, dati o fenomeni e accompagna gli studenti a formulare una regola o una spiegazione; un metodo deduttivo presenta prima un principio e poi ne esplora le applicazioni. Nessuno dei due è sempre superiore: per una convenzione nuova può essere efficiente una spiegazione esplicita, mentre per confrontare ipotesi può servire un percorso d'indagine. In entrambi i casi, il docente delimita il problema, seleziona esempi, anticipa gli errori e conclude con una formalizzazione.\n\nNel Reciprocal Teaching gli studenti esercitano strategie di comprensione — prevedere, porre domande, chiarire, riassumere — con ruoli e modellamento iniziali che diventano progressivamente meno necessari. La Community of Learners mette al centro una comunità che indaga e condivide responsabilità epistemiche, con l'insegnante come guida esperta. Per scegliere tra questi approcci chiediti: quale pensiero voglio rendere praticabile, quale sostegno serve e come saprò che ogni studente ha imparato?"
+      },
+      {
+        "heading": "6. Flipped classroom ed EAS: la sequenza conta più del dispositivo",
+        "body": "Nella flipped classroom la prima esposizione a una parte del contenuto può avvenire prima dell'incontro, mentre il tempo condiviso è impiegato per applicazione, discussione e sostegno. Il video non è la metodologia: servono materiali accessibili, una consegna che orienti la visione e un controllo iniziale che mostri ciò che gli studenti hanno capito. Va prevista un'alternativa per chi non ha connessione o non può fruire del formato assegnato; diversamente, la preparazione domestica rischia di ampliare le differenze di accesso.\n\nL'EAS, Episodio di Apprendimento Situato, organizza un episodio in una fase preparatoria, una fase operativa e una fase di ristrutturazione e riflessione. La preparazione attiva idee e domande; l'attività operativa propone un compito circoscritto e un prodotto; la ristrutturazione aiuta a discutere il processo, nominare i concetti e collegarli al sapere disciplinare. Non basta suddividere una lezione in tre tempi per ottenere un EAS: ogni fase deve contribuire al traguardo.\n\nPer confrontare i modelli, descrivi che cosa accade prima, durante e dopo l'incontro, quale responsabilità hanno gli studenti e quale feedback ricevono. Poi verifica l'allineamento con l'obiettivo e la possibilità di partecipare. Una tecnologia può facilitare la distribuzione del materiale o la condivisione dei prodotti, ma non definisce da sola né la flipped classroom né l'EAS."
       }
     ],
     "topicIds": ["cooperative-learning"],
@@ -270,7 +283,8 @@
         { "title": "Indagine e scoperta guidata", "nodes": ["problema", "ipotesi", "evidenza e conclusione"], "relation": "Il docente struttura materiali e domande, senza anticipare ogni passaggio." },
         { "title": "Apprendimento cooperativo", "nodes": ["interdipendenza positiva", "responsabilità individuale", "revisione del gruppo"], "relation": "Il successo comune dipende da contributi riconoscibili e da ruoli o procedure." },
         { "title": "Apprendimento tra pari", "nodes": ["spiegare", "ascoltare", "riformulare"], "relation": "Il dialogo è utile quando gli allievi hanno un compito cognitivo e criteri per il confronto." },
-        { "title": "Reciprocal teaching e debate", "nodes": ["strategie esplicite", "turni e ruoli", "argomentazione basata su evidenze"], "relation": "La struttura del dialogo guida la comprensione o la qualità dell'argomentazione." }
+        { "title": "Reciprocal teaching e debate", "nodes": ["strategie esplicite", "turni e ruoli", "argomentazione basata su evidenze"], "relation": "La struttura del dialogo guida la comprensione o la qualità dell'argomentazione." },
+        { "title": "Spiegazione e scoperta", "nodes": ["modellamento", "guida esplicita", "indagine e formalizzazione"], "relation": "Scegli l'alternanza tra esposizione e indagine in base al contenuto e ai prerequisiti." }
       ]
     },
     "lessons": [
@@ -303,12 +317,16 @@
       {
         "heading": "5. Continuità e orientamento come progettazione nel tempo",
         "body": "La continuità educativa non significa ripetere gli stessi contenuti in ogni ordine di scuola. Richiede di costruire passaggi comprensibili fra esperienze, linguaggi, aspettative e livelli di autonomia, condividendo informazioni pertinenti nel rispetto dei ruoli e della riservatezza. Una classe che accoglie studenti provenienti da percorsi diversi può rilevare i prerequisiti con attività iniziali, rendere espliciti i nuovi criteri e offrire ponti didattici senza presumere che tutti abbiano svolto le stesse attività.\n\nL'orientamento è un processo che aiuta lo studente a leggere interessi, competenze, progressi e possibilità formative. Non consiste nel predire una scelta definitiva sulla base di un voto o di un singolo colloquio. Compiti autentici, portfolio ragionati, restituzioni descrittive e informazioni chiare sulle alternative possono sostenere decisioni più consapevoli. Il docente contribuisce offrendo esperienze e domande, ma non decide al posto dello studente né riduce l'orientamento a un modulo burocratico.\n\nPer progettare la continuità, il team individua quali apprendimenti sono già disponibili, quali nuovi traguardi si aprono e quali evidenze consentiranno di seguire il progresso. Un passaggio informativo è utile se guida una scelta educativa concreta; accumulare dati o etichette senza una finalità non migliora il percorso. Il curricolo diventa così una traiettoria leggibile, collegata al contesto e capace di lasciare spazio a revisioni."
+      },
+      {
+        "heading": "6. Un controllo di coerenza per progettare una unità",
+        "body": "Una progettazione diventa leggibile quando ogni decisione risponde alla successiva. Parti dal contesto e dai prerequisiti; formula uno o pochi risultati attesi che descrivano cosa lo studente saprà fare; scegli un compito in cui quell'azione sia osservabile; definisci criteri di qualità prima di preparare le attività. A quel punto pianifica modellamento, esercitazione, feedback, materiali e supporti. Questa sequenza riduce il rischio di costruire attività coinvolgenti ma scollegate dal traguardo.\n\nPer esempio, se l'obiettivo è argomentare una scelta usando dati, la prestazione finale deve richiedere una decisione motivata con dati pertinenti. Una scheda che chiede solo definizioni non misura l'argomentazione; una presentazione decorativa non dimostra l'uso corretto delle evidenze. Durante il percorso raccogli brevi tracce: una previsione individuale, una bozza, una domanda di controllo o una revisione commentata. Queste evidenze consentono di intervenire prima della prova conclusiva.\n\nInfine controlla accessibilità e fattibilità: tempi, materiali, carico linguistico, partecipazione individuale e modalità alternative. Dopo l'attività, confronta il risultato con i criteri e annota che cosa cambieresti nella progettazione. L'unità non è un copione immutabile, ma un'ipotesi argomentata che può essere rivista sulla base di ciò che gli studenti mostrano."
       }
     ],
     "topicIds": ["curriculum", "school-autonomy", "orientation"],
     "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
     "reading": [
-      { "sourceId": "manual-edises", "locator": "PDF pp. 178-199 · Cap. 5: autonomia e curricoli" },
+      { "sourceId": "manual-edises", "locator": "PDF pp. 178-199 · Cap. 5: autonomia e curricoli; Cap. 10.1-10.2: continuità e orientamento" },
       { "sourceId": "manual-facile", "locator": "PDF pp. 10-11 · indice: PTOF, curricolo, PECUP, risultati di apprendimento, programmazione, UD e UDA" }
     ],
     "map": {
@@ -317,6 +335,7 @@
         { "title": "Scuola", "nodes": ["autonomia", "contesto e priorità", "PTOF"], "relation": "Il PTOF esplicita l'identità e le scelte formative dell'istituzione." },
         { "title": "Percorso", "nodes": ["curricolo", "competenze e obiettivi", "risultati attesi"], "relation": "La progettazione curricolare collega finalità, discipline, progressione e valutazione." },
         { "title": "Unità e attività", "nodes": ["UD / UDA", "sequenza di attività", "materiali e inclusione"], "relation": "L'unità descrive un percorso coerente; la denominazione esatta dipende dal quadro adottato." },
+        { "title": "Continuità e orientamento", "nodes": ["passaggi tra percorsi", "competenze e interessi", "scelte consapevoli"], "relation": "Costruisci una traiettoria nel tempo e rendi leggibili progressi e possibilità." },
         { "title": "Verifica", "nodes": ["compito", "criteri", "evidenze"], "relation": "Le evidenze permettono di decidere che cosa è stato appreso e che cosa va riprogettato." }
       ]
     },
@@ -351,12 +370,16 @@
       {
         "heading": "4. Qualità della valutazione: criteri, prove e interpretazione",
         "body": "Una valutazione informativa richiede coerenza tra obiettivo, compito e criterio. Se si vuole osservare la capacità di argomentare con fonti, una prova che chiede soltanto di ripetere definizioni non fornisce evidenza sufficiente; se si vuole valutare il calcolo, una consegna ambigua sul testo può introdurre una barriera estranea all'obiettivo. Prima della prova il docente esplicita che cosa conta, quali livelli di qualità si distinguono e quali supporti sono ammessi.\n\nUna rubrica analitica descrive dimensioni separate — per esempio accuratezza, uso delle prove, organizzazione e chiarezza — e rende più trasparente il feedback. Non garantisce da sola una valutazione giusta: i descrittori devono essere comprensibili, pertinenti e applicati con attenzione. Confrontare elaborati campione, discutere criteri e rivedere giudizi discordanti aiuta il team a costruire interpretazioni più coerenti. L'autovalutazione e la valutazione tra pari sono formative quando gli studenti usano criteri condivisi per individuare un passo migliorabile; non sostituiscono la responsabilità valutativa del docente.\n\nOgni prova ha limiti: campiona solo una parte delle competenze e può essere influenzata da familiarità, ansia, accessibilità o condizioni di somministrazione. Per decisioni importanti conviene triangolare fonti diverse e osservare il progresso nel tempo. La precisione non significa accumulare più voti, ma raccogliere evidenze adeguate e spiegare che cosa consentono — e che cosa non consentono — di concludere."
+      },
+      {
+        "heading": "5. Feedback formativo: informazione utilizzabile per il passo successivo",
+        "body": "Un feedback è formativo quando arriva in tempo per essere usato e rende chiaro come procedere. Dire soltanto “bravo”, “sbagliato” o assegnare un voto comunica un esito, ma offre poche indicazioni sul processo. Una restituzione utile descrive il criterio raggiunto, individua una distanza specifica e suggerisce un'azione successiva: “hai scelto dati pertinenti; ora spiega perché sostengono la conclusione”. Il commento resta collegato al compito e non definisce l'identità dello studente.\n\nIl feedback può provenire dal docente, dai pari, da una risposta automatica o dall'autovalutazione, ma ogni fonte richiede un controllo. Gli studenti devono conoscere i criteri, capire il linguaggio usato e avere un'occasione concreta per rivedere il lavoro; altrimenti la correzione resta un messaggio senza conseguenze. Una revisione tra pari può concentrarsi su una dimensione alla volta, usando esempi e domande guida, evitando giudizi vaghi o personali.\n\nPer valutare se il feedback funziona, osserva il tentativo successivo: lo studente corregge l'errore? trasferisce il criterio a un caso diverso? sa spiegare la strategia? Se una classe ripete lo stesso equivoco, la risposta può richiedere di rivedere l'insegnamento, non di moltiplicare le annotazioni. La valutazione formativa è un ciclo di evidenze, interpretazione, azione didattica e nuova osservazione."
       }
     ],
     "topicIds": ["assessment", "school-evaluation", "school-agencies"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
     "reading": [
-      { "sourceId": "manual-edises", "locator": "Indice PDF pp. 4-5, Cap. 10 §10.3; valutazione degli studenti, PDF p. 458" },
+      { "sourceId": "manual-edises", "locator": "Cap. 10.3 · valutazione degli studenti (PDF p. 458 nell'edizione consultata); controlla gli atti vigenti" },
       { "sourceId": "manual-facile", "locator": "Indice PDF p. 12 · osservazione didattica e valutazione, pp. 324-326" }
     ],
     "map": {
@@ -459,7 +482,8 @@
         { "title": "Principi e sistema", "nodes": ["Costituzione", "diritto all'istruzione", "ordinamenti"], "relation": "Colloca il quesito nel livello di sistema e nel ciclo interessato." },
         { "title": "Autonomia e governance", "nodes": ["D.P.R. 275/1999", "PTOF e progettazione", "organi e partecipazione"], "relation": "Distingui l'autonomia della scuola, i documenti collegiali e i compiti dei soggetti." },
         { "title": "Norme e aggiornamento", "nodes": ["numero e data", "oggetto", "modifiche successive"], "relation": "Una norma va letta nella versione vigente e per lo specifico ambito che disciplina." },
-        { "title": "Valutazione e miglioramento", "nodes": ["SNV · D.P.R. 80/2013", "INVALSI e INDIRE", "evidenze e azioni"], "relation": "Usa i dati per comprendere processi e migliorare; non confondere enti, strumenti e fini." }
+        { "title": "Valutazione e miglioramento", "nodes": ["SNV · D.P.R. 80/2013", "INVALSI e INDIRE", "evidenze e azioni"], "relation": "Usa i dati per comprendere processi e migliorare; non confondere enti, strumenti e fini." },
+        { "title": "Fonti e responsabilità", "nodes": ["livello dell'atto", "soggetto competente", "testo vigente"], "relation": "La ricostruzione EdiSES è storica: per procedure e denominazioni verifica il programma e le fonti ufficiali aggiornate." }
       ]
     },
     "lessons": [
@@ -493,12 +517,16 @@
       {
         "heading": "4. Libri di testo e risorse digitali: selezionare, non accumulare",
         "body": "La scelta di un libro o di una risorsa digitale è una decisione didattica collegata a curricolo, destinatari e obiettivi. Si esaminano accuratezza dei contenuti, progressione, chiarezza, qualità degli esempi, pluralità delle rappresentazioni, accessibilità e possibilità di usare i materiali in modo flessibile. Una ricca dotazione di video o esercizi interattivi non garantisce che una risorsa sostenga l'apprendimento: occorre vedere che cosa lo studente farà, quale feedback riceverà e come il docente userà le evidenze.\n\nPer un materiale digitale si verificano anche requisiti tecnici e organizzativi: compatibilità con i dispositivi disponibili, leggibilità, sottotitoli o alternative accessibili, modalità offline quando necessaria, licenza d'uso, raccolta dei dati e condizioni del servizio. La scelta e l'adozione di libri di testo seguono procedure e responsabilità collegiali definite; il singolo docente può proporre risorse, ma deve rispettare le decisioni e gli atti applicabili all'istituto.\n\nUn ambiente di apprendimento comprende arredi, strumenti, relazioni, regole, tempi e opportunità di partecipazione. Cambiare la disposizione dei banchi o introdurre una LIM ha valore solo se modifica in modo intenzionale l'interazione o rende accessibile un'attività. Prima di adottare una novità, descrivi il problema didattico, il vantaggio atteso e l'indicatore che ti dirà se il vantaggio si è realizzato. Se non puoi nominare il valore aggiunto, la tecnologia rischia di essere solo decorazione."
+      },
+      {
+        "heading": "5. Usare l'IA come oggetto di verifica, non come autorità",
+        "body": "Un'attività con un sistema generativo può sviluppare competenze digitali se lo studente deve formulare una richiesta, esaminare la risposta, controllarne l'attendibilità e documentare le modifiche. Per esempio, una bozza di spiegazione può essere confrontata con il libro di testo e con una fonte istituzionale; la classe evidenzia affermazioni non supportate, omissioni e formulazioni che confondono correlazione e causa. Il prodotto didattico non è l'output della macchina, ma la valutazione ragionata compiuta dagli studenti.\n\nPrima dell'uso il docente chiarisce scopo, limiti, modalità di dichiarazione e criteri di verifica. Non si inseriscono dati personali, elaborati identificabili o informazioni riservate in strumenti non autorizzati; si controllano le procedure dell'istituto, i destinatari ammessi e i requisiti di protezione dei dati. Occorre prevedere un'alternativa equivalente per chi non può o non deve usare il servizio, così che l'accesso allo strumento non diventi un prerequisito occulto.\n\nIl controllo umano riguarda accuratezza disciplinare, adeguatezza all'età, inclusività e possibili distorsioni. Un testo fluido può contenere errori o inventare riferimenti: chiedere la fonte, verificare il passaggio originale e correggere la risposta sono parte dell'apprendimento. L'IA non assume la responsabilità del docente e non sostituisce il giudizio professionale; può essere una risorsa solo entro un'attività progettata, sorvegliata e coerente con le regole vigenti."
       }
     ],
     "topicIds": ["digital-pedagogy", "digital-citizenship", "digital-frameworks", "school-ai"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
     "reading": [
-      { "sourceId": "manual-edises", "locator": "PDF pp. 200-238 · Cap. 6: libri digitali, risorse, LIM e ambienti di apprendimento" },
+      { "sourceId": "manual-edises", "locator": "PDF pp. 200-238 · Cap. 6: libri di testo, risorse digitali, LIM e ambienti di apprendimento; IA e riferimenti attuali provengono dall'Allegato 2-ter" },
       { "sourceId": "manual-facile", "locator": "PDF pp. 11-12 · indice: TIC, media, tecnologie, inclusione e strumenti didattici digitali" }
     ],
     "map": {
@@ -507,7 +535,8 @@
         { "title": "Funzione didattica", "nodes": ["creare", "collaborare", "esercitarsi o documentare"], "relation": "Il tool si sceglie in base all'azione cognitiva e al prodotto atteso." },
         { "title": "Ambiente", "nodes": ["sincrono o asincrono", "interazione", "feedback e accesso"], "relation": "Organizzazione, consegne e accessibilità contano quanto l'applicazione." },
         { "title": "Cittadinanza e sicurezza", "nodes": ["identità e dati", "condivisione", "comportamento responsabile"], "relation": "Prevedi regole, destinatari, permessi e protezione dei dati." },
-        { "title": "Quadri digitali", "nodes": ["DigComp 3.0", "DigCompEdu", "linee guida IA scuola"], "relation": "Distingui competenze per cittadini, competenze professionali dei docenti e indicazioni sull'IA." }
+        { "title": "Quadri digitali", "nodes": ["DigComp 3.0", "DigCompEdu", "linee guida IA scuola"], "relation": "Distingui competenze per cittadini, competenze professionali dei docenti e indicazioni sull'IA." },
+        { "title": "Risorse e progettazione", "nodes": ["libro e contenuto", "accessibilità", "licenze e dati"], "relation": "Valuta qualità, accesso e condizioni d'uso prima di integrare una risorsa nel percorso." }
       ]
     },
     "lessons": [
@@ -539,6 +568,10 @@
       {
         "heading": "4. Grammatica in contesto: controllare tempo, riferimento e forma",
         "body": "Nei quesiti a scelta multipla, la grammatica si risolve meglio procedendo per indizi. Prima identifica il tipo di parola o struttura richiesto; poi controlla il riferimento temporale, il soggetto e il collegamento con la frase precedente. Con i tempi verbali, chiediti se l'azione è conclusa, abituale, in corso o collegata al presente; con i pronomi, verifica a quale nome rinviano; con i connettivi, stabilisci se la relazione è di causa, contrasto, concessione, risultato o successione.\n\nUn esempio originale: “Although the students had prepared carefully, they ___ the instructions before starting the experiment.” La concessione introdotta da although non determina da sola il tempo della seconda forma; il contesto indica quale azione è avvenuta e quando. Risolvi prima la relazione, poi valuta le opzioni grammaticali. Per le preposizioni e i phrasal verbs, considera la collocazione completa, non tradurre separatamente ogni parola.\n\nPer fissare una regola, annota una frase corretta, una variante che cambia significato e la prova che ti ha permesso di scegliere. Errori ricorrenti come confondere present perfect e past simple, omettere l'ausiliare nelle domande indirette o scegliere un connettivo solo per familiarità si correggono con esempi comparati e recupero distribuito, non con liste isolate da memorizzare."
+      },
+      {
+        "heading": "5. Una procedura B2 per eliminare i distrattori",
+        "body": "In una prova a tempo, applica una sequenza breve e ripetibile. Leggi il testo per coglierne argomento, scopo e tono; passa alla domanda e individua il punto preciso da verificare; torna al brano e marca l'evidenza; confronta ogni opzione con il grado di certezza espresso. Infine rileggi la frase completa con la risposta scelta. Questa routine limita gli errori dovuti a un'opzione che ripete parole del testo ma ne cambia il significato.\n\nControlla in particolare quantificatori e riferimenti: “some” non significa “all”, “may” non equivale a “must” e un pronome può riferirsi a un elemento citato due frasi prima. Per l'inferenza, la risposta corretta deve essere sostenuta dagli indizi, senza introdurre conoscenze esterne. Nei cloze, identifica la funzione dello spazio prima di guardare le alternative: connettivo, tempo verbale, preposizione, pronome o collocazione. Se due forme sembrano possibili, verifica la relazione logica e la reggenza nella frase intera.\n\nAllena la procedura su brani brevi e registra il tipo di errore, non soltanto il punteggio. Se il problema è lessicale, costruisci famiglie di parole e collocazioni; se è grammaticale, compara frasi minime; se è inferenziale, giustifica ogni risposta con una prova testuale. Il livello B2 richiede comprensione indipendente di testi complessi, ma non la traduzione parola per parola di ogni termine."
       }
     ],
     "topicIds": ["english-reading", "english-use"],
