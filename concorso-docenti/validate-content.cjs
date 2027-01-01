@@ -129,6 +129,9 @@ units.forEach((unit) => {
   if (!Array.isArray(unit.topicIds) || unit.topicIds.length === 0) {
     addError(`Argomenti mancanti nell'unità ${unit.id}`);
   }
+  if (!Array.isArray(unit.lessons) || unit.lessons.length < 3) {
+    addError(`Il capitolo ${unit.id} deve sviluppare almeno tre sezioni.`);
+  }
   (unit.topicIds || []).forEach((topicId) => {
     if (!topicsById.has(topicId)) addError(`Argomento non riconosciuto nell'unità ${unit.id}: ${topicId}`);
   });
@@ -142,10 +145,18 @@ units.forEach((unit) => {
     }
   });
   (unit.lessons || []).forEach((lesson) => {
-    if (!lesson.heading || !lesson.body || lesson.body.length < 250) {
+    const paragraphs = (lesson.body || "").split(/\n\s*\n/).filter((paragraph) => paragraph.trim());
+    if (!lesson.heading || lesson.body.length < 1000 || paragraphs.length < 2) {
       addError(`Spiegazione troppo breve o incompleta nell'unità ${unit.id}`);
     }
   });
+  const lessonCharacters = (unit.lessons || []).reduce((total, lesson) => total + (lesson.body || "").length, 0);
+  const lessonWords = (unit.lessons || []).reduce((total, lesson) => {
+    return total + (lesson.body || "").trim().split(/\s+/).filter(Boolean).length;
+  }, 0);
+  if (lessonCharacters < 3500 || lessonWords < 500) {
+    addError(`Capitolo non sufficientemente sviluppato nell'unità ${unit.id}: ${lessonCharacters} caratteri.`);
+  }
   (unit.contrasts || []).forEach((contrast) => {
     if (!contrast.left || !contrast.right || !contrast.difference) {
       addError(`Distinzione concettuale incompleta nell'unità ${unit.id}`);

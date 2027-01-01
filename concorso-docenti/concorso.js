@@ -9,6 +9,8 @@
   var timerId = null;
   var reviewFilter = "all";
   var storageAvailable = true;
+  var selectedDomainId = "pedagogical";
+  var selectedUnitId = null;
 
   function createEmptyProgress() {
     return { version: STORAGE_VERSION, telemetry: {}, activeAttempt: null, lastResult: null };
@@ -314,22 +316,6 @@
     byId("resume-exam").hidden = !progress.activeAttempt;
   }
 
-  function renderTopicFilter() {
-    var select = byId("topic-filter");
-    var selected = select.value || "all";
-    var options = data.blueprint.domains.map(function (domain) {
-      return '<optgroup label="' + escapeHtml(domain.label) + '">' +
-        '<option value="' + escapeHtml(domain.id) + '">Tutto l’ambito · ' +
-        escapeHtml(domain.label) + "</option>" +
-        data.knowledge.topics.filter(function (topic) { return topic.domain === domain.id; })
-          .map(function (topic) {
-            return '<option value="' + escapeHtml(topic.id) + '">' + escapeHtml(topic.label) + "</option>";
-          }).join("") + "</optgroup>";
-    }).join("");
-    select.innerHTML = '<option value="all">Tutti gli ambiti</option>' + options;
-    select.value = selected;
-  }
-
   function renderCourseMap() {
     byId("course-map").innerHTML = data.blueprint.domains.map(function (domain) {
       var topics = data.knowledge.topics.filter(function (topic) { return topic.domain === domain.id; });
@@ -339,12 +325,14 @@
         });
       }).length;
       return '<button class="course-map-item" type="button" data-action="filter-domain" data-domain-id="' +
-        escapeHtml(domain.id) + '"><strong>' + escapeHtml(domain.label) + "</strong><span>" +
+        escapeHtml(domain.id) + '" aria-pressed="' + String(selectedDomainId === domain.id) +
+        '"><strong>' + escapeHtml(domain.label) + "</strong><span>" +
         unitCount + " unità · " + topics.length + " nuclei</span></button>";
     }).join("");
   }
 
-  function renderTheoryUnit(unit) {
+  function renderTheoryUnit(unit, chapterIndex, chapterCount) {
+    var chapterTitle = unit.title.replace(/^\d+\s*[·.-]\s*/, "");
     var mapBranches = unit.map.branches.map(function (branch) {
       return '<section class="theory-map-branch"><h3>' + escapeHtml(branch.title) +
         '</h3><div class="theory-map-nodes">' + branch.nodes.map(function (node) {
@@ -352,8 +340,11 @@
         }).join("") + "</div><p>" + escapeHtml(branch.relation) + "</p></section>";
     }).join("");
     var lessons = unit.lessons.map(function (lesson) {
+      var paragraphs = lesson.body.split(/\n\s*\n/).map(function (paragraph) {
+        return "<p>" + escapeHtml(paragraph.trim()) + "</p>";
+      }).join("");
       return '<section class="theory-lesson"><h3>' + escapeHtml(lesson.heading) +
-        "</h3><p>" + escapeHtml(lesson.body) + "</p></section>";
+        "</h3>" + paragraphs + "</section>";
     }).join("");
     var contrasts = unit.contrasts.map(function (contrast) {
       return '<div class="contrast-row"><strong>' + escapeHtml(contrast.left) +
@@ -370,26 +361,24 @@
         '" target="_blank" rel="noopener">' + escapeHtml(source.label) +
         "</a><span> · " + escapeHtml(reading.locator) + "</span></li>";
     }).join("");
-    var cards = data.cards.filter(function (card) {
-      return unit.topicIds.indexOf(card.topicId) !== -1;
-    }).map(function (card) {
-      return '<article class="study-card"><span class="domain-pill">' +
-        escapeHtml(getTopic(card.topicId).label) + "</span><h3>" + escapeHtml(card.title) + "</h3>" +
-        '<p><span class="card-label">In breve</span>' + escapeHtml(card.takeaway) + "</p>" +
-        '<p><span class="card-label">Attenzione a non confondere</span>' + escapeHtml(card.confusion) + "</p>" +
-        '<p><span class="card-label">Scenario in classe</span>' + escapeHtml(card.scenario) + "</p></article>";
-    }).join("");
     var domainNames = Array.from(new Set(unit.topicIds.map(function (topicId) {
       return getDomain(getTopic(topicId).domain).label;
     })));
+    var previous = chapterIndex > 0
+      ? '<button class="button" type="button" data-action="previous-unit">← Capitolo precedente</button>'
+      : '<span></span>';
+    var next = chapterIndex < chapterCount - 1
+      ? '<button class="button button-primary" type="button" data-action="next-unit">Capitolo successivo →</button>'
+      : '<span></span>';
 
-    return '<details class="theory-unit" id="' + escapeHtml(unit.id) + '">' +
-      '<summary class="theory-unit-summary"><div><span class="eyebrow">' +
-      escapeHtml(domainNames.join(" · ")) + '</span><h2>' + escapeHtml(unit.title) +
-      "</h2><p>" + escapeHtml(unit.subtitle) + "</p></div></summary>" +
-      '<div class="theory-unit-body"><section class="theory-map" aria-label="Mappa concettuale">' +
+    return '<article class="theory-unit" id="' + escapeHtml(unit.id) + '">' +
+      '<header class="chapter-heading"><span class="eyebrow">' +
+      escapeHtml(domainNames.join(" · ")) + " · Capitolo " + (chapterIndex + 1) +
+      " di " + chapterCount + '</span><h2>' + escapeHtml(chapterTitle) +
+      "</h2><p>" + escapeHtml(unit.subtitle) + "</p></header>" +
+      '<div class="theory-unit-body"><details class="theory-map"><summary>La mappa del capitolo</summary>' +
       '<div class="theory-map-root">' + escapeHtml(unit.map.root) + "</div>" +
-      '<div class="theory-map-branches">' + mapBranches + "</div></section>" +
+      '<div class="theory-map-branches">' + mapBranches + "</div></details>" +
       '<div class="theory-lessons">' + lessons + "</div>" +
       '<h3 class="theory-section-heading">Distinzioni da tenere ferme</h3>' +
       '<div class="contrast-list">' + contrasts + "</div>" +
@@ -403,55 +392,49 @@
       escapeHtml(unit.retrieval.answer) + "</p></details></section>" +
       (readings ? '<section class="theory-sources"><h3>Da dove proseguire nei materiali</h3><ul class="theory-reading-list">' +
         readings + "</ul></section>" : "") +
-      (cards ? '<details class="rapid-review rapid-review-inline"><summary>Richiami rapidi di questo argomento</summary>' +
-        '<div class="study-grid">' + cards + "</div></details>" : "") +
-      "</div></details>";
+      '</div><nav class="chapter-pagination" aria-label="Navigazione capitoli">' +
+      previous + next + "</nav></article>";
   }
 
   function renderStudyUnits(focusTopicId) {
-    var filter = focusTopicId || byId("topic-filter").value;
-    var search = byId("card-search").value.trim().toLocaleLowerCase("it");
+    if (focusTopicId) {
+      var topic = getTopic(focusTopicId);
+      if (topic) selectedDomainId = topic.domain;
+    }
     var units = data.units.filter(function (unit) {
       var unitTopics = unit.topicIds.map(getTopic);
-      var matchesFilter = filter === "all" || unit.topicIds.indexOf(filter) !== -1 ||
-        unitTopics.some(function (topic) { return topic.domain === filter; });
-      var searchable = [unit.title, unit.subtitle, unit.map.root]
-        .concat(unit.map.branches.map(function (branch) {
-          return [branch.title, branch.relation].concat(branch.nodes).join(" ");
-        }))
-        .concat(unit.lessons.map(function (lesson) { return lesson.heading + " " + lesson.body; }))
-        .concat(unit.contrasts.map(function (item) { return item.left + " " + item.right + " " + item.difference; }))
-        .concat([unit.case.context, unit.case.teacherMove, unit.case.avoid, unit.retrieval.question, unit.retrieval.answer])
-        .concat(data.cards.filter(function (card) {
-          return unit.topicIds.indexOf(card.topicId) !== -1;
-        }).map(function (card) {
-          return [card.title, card.takeaway, card.confusion, card.scenario].join(" ");
-        }))
-        .join(" ").toLocaleLowerCase("it");
-      return matchesFilter && (!search || searchable.indexOf(search) !== -1);
+      return unitTopics.some(function (item) { return item.domain === selectedDomainId; });
     });
-    byId("study-unit-list").innerHTML = units.length
-      ? units.map(renderTheoryUnit).join("")
-      : '<div class="empty-recommendations">Nessuna unità corrisponde ai filtri selezionati.</div>';
-    if (focusTopicId) {
-      var focused = units.find(function (unit) { return unit.topicIds.indexOf(focusTopicId) !== -1; });
-      var element = focused && byId(focused.id);
-      if (element) {
-        element.open = true;
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+    if (!units.some(function (unit) { return unit.id === selectedUnitId; })) {
+      selectedUnitId = null;
     }
+    var focused = focusTopicId && units.find(function (unit) {
+      return unit.topicIds.indexOf(focusTopicId) !== -1;
+    });
+    if (focused) selectedUnitId = focused.id;
+    if (!selectedUnitId && units.length) selectedUnitId = units[0].id;
+
+    var selected = units.find(function (unit) { return unit.id === selectedUnitId; });
+    var chapterList = units.map(function (unit, index) {
+      return '<button class="chapter-link' + (unit.id === selectedUnitId ? " is-selected" : "") +
+        '" type="button" data-action="select-unit" data-unit-id="' + escapeHtml(unit.id) +
+        '" aria-current="' + (unit.id === selectedUnitId ? "page" : "false") + '">' +
+        '<span>Capitolo ' + (index + 1) + "</span><strong>" + escapeHtml(unit.title.replace(/^\d+\s*[·.-]\s*/, "")) +
+        "</strong></button>";
+    }).join("");
+    byId("study-unit-list").innerHTML = selected
+      ? '<div class="chapter-layout"><nav class="chapter-index" aria-label="Indice dei capitoli">' +
+        "<h2>Indice dei capitoli</h2>" + chapterList + "</nav>" +
+        '<div class="chapter-content">' + renderTheoryUnit(selected, units.indexOf(selected), units.length) +
+        "</div></div>"
+      : '<div class="empty-recommendations">Nessun capitolo disponibile per questo ambito.</div>';
+    renderCourseMap();
   }
 
   function renderStudyCards(focusCardId) {
-    var filter = byId("topic-filter").value;
-    var search = byId("card-search").value.trim().toLocaleLowerCase("it");
     var cards = data.cards.filter(function (card) {
       var topic = getTopic(card.topicId);
-      var content = [card.title, card.takeaway, card.confusion, card.scenario, topic.label]
-        .join(" ").toLocaleLowerCase("it");
-      return (filter === "all" || card.topicId === filter || topic.domain === filter) &&
-        (!search || content.indexOf(search) !== -1);
+      return topic.domain === selectedDomainId;
     });
     byId("study-card-list").innerHTML = cards.length ? cards.map(function (card) {
       var topic = getTopic(card.topicId);
@@ -471,17 +454,33 @@
 
   function openStudy(cardId) {
     showScreen("screen-study");
-    byId("topic-filter").value = "all";
-    byId("card-search").value = "";
+    var card = getCard(cardId);
+    if (card) selectedDomainId = getTopic(card.topicId).domain;
+    renderCourseMap();
+    renderStudyUnits();
     renderStudyCards(cardId);
   }
 
   function openTopicStudy(topicId) {
     showScreen("screen-study");
-    byId("topic-filter").value = topicId;
-    byId("card-search").value = "";
+    selectedUnitId = null;
     renderStudyUnits(topicId);
     renderStudyCards();
+  }
+
+  function moveUnit(offset) {
+    var units = data.units.filter(function (unit) {
+      return unit.topicIds.some(function (topicId) {
+        var topic = getTopic(topicId);
+        return topic && topic.domain === selectedDomainId;
+      });
+    });
+    var currentIndex = units.findIndex(function (unit) { return unit.id === selectedUnitId; });
+    var next = units[currentIndex + offset];
+    if (!next) return;
+    selectedUnitId = next.id;
+    renderStudyUnits();
+    byId(selectedUnitId).scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function startExam(mode) {
@@ -754,6 +753,7 @@
         renderRecommendations();
       } else if (action === "study") {
         showScreen("screen-study");
+        selectedUnitId = null;
         renderStudyUnits();
         renderStudyCards();
       } else if (action === "open-card") {
@@ -762,9 +762,17 @@
         openTopicStudy(actionElement.getAttribute("data-topic-id"));
       } else if (action === "filter-domain") {
         showScreen("screen-study");
-        byId("topic-filter").value = actionElement.getAttribute("data-domain-id");
+        selectedDomainId = actionElement.getAttribute("data-domain-id");
+        selectedUnitId = null;
         renderStudyUnits();
         renderStudyCards();
+      } else if (action === "select-unit") {
+        selectedUnitId = actionElement.getAttribute("data-unit-id");
+        renderStudyUnits();
+      } else if (action === "previous-unit") {
+        moveUnit(-1);
+      } else if (action === "next-unit") {
+        moveUnit(1);
       } else if (action === "start-exam") {
         startExam("exam");
       } else if (action === "start-practice") {
@@ -807,14 +815,6 @@
 
   function bindEvents() {
     document.addEventListener("click", handleClick);
-    byId("topic-filter").addEventListener("change", function () {
-      renderStudyUnits();
-      renderStudyCards();
-    });
-    byId("card-search").addEventListener("input", function () {
-      renderStudyUnits();
-      renderStudyCards();
-    });
     window.addEventListener("hashchange", function () {
       if (window.location.hash === "#study") {
         showScreen("screen-study");
@@ -860,7 +860,6 @@
       progress = readProgress();
       bindEvents();
       renderBlueprint();
-      renderTopicFilter();
       renderCourseMap();
       renderRecommendations();
       if (progress.lastResult) renderResults();

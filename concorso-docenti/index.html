@@ -35,7 +35,7 @@
         <button class="button button-primary" type="button" data-action="start-exam">Avvia simulazione completa</button>
         <button id="resume-exam" class="button" type="button" data-action="resume-exam" hidden>Riprendi la prova salvata</button>
         <button class="button" type="button" data-action="start-practice">Quiz di rinforzo mirato</button>
-        <button class="button" type="button" data-action="study">Apri le schede di teoria</button>
+        <button class="button" type="button" data-action="study">Apri il manuale di studio</button>
       </div>
 
       <section class="panel" aria-labelledby="recommendations-heading">
@@ -55,30 +55,18 @@
     <section id="screen-study" class="screen" aria-labelledby="study-heading" hidden>
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Percorso di studio · mappe e casi</p>
-          <h1 id="study-heading">Teoria progettata per capire e applicare</h1>
-          <p class="muted">Segui la mappa, chiarisci le distinzioni, osserva il concetto in un caso d’aula e prova a richiamarlo senza guardare la risposta.</p>
+          <p class="eyebrow">Manuale di studio · percorso guidato</p>
+          <h1 id="study-heading">Teoria del concorso docenti</h1>
+          <p class="muted">Scegli l’ambito e leggi i capitoli in ordine. Ogni capitolo sviluppa i concetti, li collega alla pratica scolastica e chiude con un caso e una domanda di ripasso.</p>
         </div>
         <button class="button" type="button" data-action="dashboard">← Percorso</button>
       </div>
-      <ol class="study-sequence" aria-label="Metodo di studio">
-        <li><strong>Orientati</strong><span>Leggi il nodo centrale e i collegamenti della mappa.</span></li>
-        <li><strong>Confronta</strong><span>Usa le distinzioni per evitare gli scambi tra concetti vicini.</span></li>
-        <li><strong>Applica</strong><span>Segui il ragionamento nel caso e prova la domanda di richiamo.</span></li>
-      </ol>
+      <p class="study-guidance"><strong>Come studiare:</strong> segui l’indice dei capitoli, procedi con “Capitolo successivo” e usa le schede lampo solo dopo aver letto le spiegazioni.</p>
       <div id="course-map" class="course-map" aria-label="Percorso per ambito"></div>
-      <div class="study-controls">
-        <label for="topic-filter">Filtra argomento</label>
-        <select id="topic-filter">
-          <option value="all">Tutti gli ambiti</option>
-        </select>
-        <label class="search-label" for="card-search">Cerca nel percorso</label>
-        <input id="card-search" type="search" placeholder="Autore, teoria, norma o concetto">
-      </div>
       <div id="study-unit-list" class="study-unit-list"></div>
       <details class="rapid-review">
-        <summary>Schede lampo: richiami rapidi per argomento</summary>
-        <p class="muted small">Usale per ripassare dopo il percorso: non sostituiscono le spiegazioni, i confronti e i casi delle unità sopra.</p>
+        <summary>Ripasso rapido facoltativo · schede lampo</summary>
+        <p class="muted small">Queste sintesi servono a richiamare ciò che hai già studiato. Non sostituiscono i capitoli spiegati sopra.</p>
         <div id="study-card-list" class="study-grid"></div>
       </details>
       <p class="source-disclaimer">Le unità sintetizzano e riorganizzano i temi dei materiali locali senza sostituirli. Per interpretazioni normative e aggiornamenti consulta sempre gli atti ufficiali; i riferimenti 2026 vanno controllati sul bando vigente.</p>

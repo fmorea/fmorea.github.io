@@ -33,18 +33,18 @@ Piattaforma telematica d'esame eseguibile direttamente da **GitHub Pages** (`fmo
 I modelli elettrici e ottici sono semplificati a scopo didattico; il bilancio ottico non assegna parametri impliciti alla rete FTTH.
 
 ## Modulo Concorso docenti
-Il percorso `concorso-docenti/` aggiunge una simulazione statica e schede di teoria per la preparazione al concorso della scuola secondaria. La home page rimanda al modulo senza cambiare il flusso degli esami esistente.
+Il percorso `concorso-docenti/` aggiunge una simulazione statica e un manuale di studio per la preparazione al concorso della scuola secondaria. La home page rimanda al modulo senza cambiare il flusso degli esami esistente.
 
 - `concorso-docenti/data/blueprint.json` contiene durata, punteggio e distribuzione dei 50 quesiti.
 - `concorso-docenti/data/knowledge-base.json` mappa gli argomenti ai domini e ai materiali sorgente in `Concorso/`.
 - `concorso-docenti/data/question-bank.json` contiene i quesiti originali, le chiavi, le spiegazioni, i pattern e i riferimenti.
-- `concorso-docenti/data/theory-units.json` organizza il percorso in unità con mappe concettuali, spiegazioni, distinzioni, casi d'aula, richiamo attivo e riferimenti di lettura ai manuali locali.
+- `concorso-docenti/data/theory-units.json` contiene 12 capitoli sviluppati in prosa didattica, ordinati in sezioni e navigabili per ambito; ogni capitolo collega concetti, distinzioni, caso d'aula, richiamo attivo e pagine dei manuali locali.
 - `concorso-docenti/data/study-cards.json` contiene schede di richiamo rapido con concetto, confusioni frequenti e scenario in classe.
 - Risposte, timer, flag, risultati e statistiche per argomento sono conservati in `localStorage` sul dispositivo; non vengono inviati a un server.
 
-Le unità sono state riprogettate consultando l'indice e le sezioni pertinenti di `Concorso/Il nuovo concorso a cattedra.pdf` e `Concorso/Concorso docenti 2024-25 facile .pdf`, oltre alle mappe concettuali di `Concorso/Manuale_per_il_Concorso_Docenti_PNRR_3_Guida_per_la_Preparazione (Unknown) (z-library.sk, 1lib.sk, z-lib.sk).pdf`. Il percorso usa una progressione concetto → mappa → confronto → caso → richiamo, con localizzatori PDF per approfondire.
+I capitoli sono una rielaborazione originale dei temi pertinenti in `Concorso/Il nuovo concorso a cattedra.pdf`, `Concorso/Concorso docenti 2024-25 facile .pdf` e nelle mappe di `Concorso/Manuale_per_il_Concorso_Docenti_PNRR_3_Guida_per_la_Preparazione (Unknown) (z-library.sk, 1lib.sk, z-lib.sk).pdf`; non riproducono il testo dei manuali. La navigazione presenta un capitolo alla volta, con indice per ambito, spiegazione articolata, confronti, caso d'aula, richiamo attivo e riferimenti PDF.
 
-Per modificare o ampliare il contenuto, aggiornare unità, schede e mappature, quindi eseguire `node concorso-docenti/validate-content.cjs`. Il controllo verifica distribuzione, quattro alternative distinte, chiavi, duplicati dei prompt, copertura degli argomenti, struttura minima delle spiegazioni e riferimenti. Non può certificare la correttezza disciplinare o normativa: i quesiti e le sintesi restano contenuti editoriali che richiedono revisione esperta. La cartella `Concorso/` è materiale sorgente; non viene modificata dal modulo.
+Per modificare o ampliare il contenuto, aggiornare capitoli, schede e mappature, quindi eseguire `node concorso-docenti/validate-content.cjs`. Il controllo verifica distribuzione, quattro alternative distinte, chiavi, duplicati dei prompt, copertura degli argomenti, sviluppo minimo dei capitoli e riferimenti. Non può certificare la correttezza disciplinare o normativa: i quesiti e le sintesi restano contenuti editoriali che richiedono revisione esperta. La cartella `Concorso/` è materiale sorgente; non viene modificata dal modulo.
 
 La struttura della prova è quella richiesta per questa simulazione, non una dichiarazione di conformità ufficiale. Verificare durata, punteggio e riferimenti normativi sui bandi e sugli atti ministeriali vigenti prima di usare il modulo come riproduzione ufficiale della prova.
 
