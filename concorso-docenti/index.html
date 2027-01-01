@@ -16,6 +16,7 @@
       <a href="../index.html">← Piattaforma</a>
       <a href="#dashboard" data-action="dashboard">Percorso</a>
       <a href="#study" data-action="study">Teoria</a>
+      <button class="topbar-exam-button" type="button" data-action="start-exam">Simulazione</button>
     </nav>
   </header>
 
@@ -56,13 +57,13 @@
     <section id="screen-study" class="screen" aria-labelledby="study-heading" hidden>
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Manuale di studio · percorso guidato</p>
           <h1 id="study-heading">Teoria del concorso docenti</h1>
-          <p class="muted">Il manuale si legge dall’inizio alla fine: ogni capitolo porta al successivo, anche quando cambia l’ambito. Puoi usare l’indice o i pulsanti colorati per raggiungere direttamente una parte del percorso.</p>
         </div>
-        <button class="button" type="button" data-action="dashboard">← Percorso</button>
+        <div class="study-header-actions">
+          <button class="button button-primary" type="button" data-action="start-exam">Avvia simulazione completa</button>
+          <button class="button" type="button" data-action="dashboard">← Percorso</button>
+        </div>
       </div>
-      <p class="study-guidance"><strong>Come studiare:</strong> parti dal capitolo 1 e procedi con “Capitolo successivo”. Il percorso attraversa tutti gli ambiti; indice e scorciatoie servono per orientarti, non interrompono la sequenza.</p>
       <div id="course-map" class="course-map" aria-label="Scorciatoie ai capitoli per ambito"></div>
       <div id="study-unit-list" class="study-unit-list"></div>
       <details class="rapid-review">

@@ -1038,8 +1038,9 @@
       renderBlueprint();
       renderCourseMap();
       renderRecommendations();
-      if (progress.lastResult) renderResults();
-      if (window.location.hash === "#study") {
+      if (window.location.hash === "#dashboard") {
+        showScreen("screen-dashboard");
+      } else {
         showScreen("screen-study");
         renderStudyUnits();
         renderStudyCards();

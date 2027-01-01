@@ -70,6 +70,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .topbar nav { display: flex; gap: 8px; }
 .topbar nav a:hover { background: #ffffff25; }
+.topbar-exam-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 7px 13px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--red-900);
+  font-size: 13px;
+  font-weight: 800;
+}
+.topbar-exam-button:hover { background: #fee2e2; }
+.study-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 #app {
   width: min(1240px, calc(100% - 32px));
@@ -331,6 +345,8 @@ h3 { margin: 12px 0 5px; font-size: 16px; }
   .topbar { padding: 8px 10px; }
   .brand-link { font-size: 21px; }
   .topbar nav a { min-height: 34px; padding: 5px 8px; font-size: 11px; }
+  .topbar nav a[href="../index.html"] { display: none; }
+  .topbar-exam-button { min-height: 34px; padding: 5px 8px; font-size: 11px; }
   .topbar nav { gap: 5px; }
   #app { width: calc(100% - 16px); margin: 8px auto; padding: 14px; border-radius: 13px; }
   .blueprint-grid { grid-template-columns: repeat(2, 1fr); }
@@ -347,6 +363,7 @@ h3 { margin: 12px 0 5px; font-size: 16px; }
   .contrast-row span:last-child { grid-column: 1 / -1; }
   .section-heading { flex-direction: column; }
   .section-heading > .button { align-self: flex-start; }
+  .study-header-actions { width: 100%; }
   .exam-topline { align-items: flex-start; }
   .timer-box { min-width: 105px; padding: 7px 8px; }
   .timer-box strong { font-size: 21px; }
