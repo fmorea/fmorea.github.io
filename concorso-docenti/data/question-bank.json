@@ -348,5 +348,215 @@
     "options": ["D.M. 9 agosto 2025, n. 166", "D.M. 15 settembre 2023, n. 184", "D.M. 22 dicembre 2022, n. 328", "D.M. 7 settembre 2024, n. 183"],
     "correctOption": 0,
     "explanation": "L'Allegato 2-ter indica le Linee guida per l'introduzione dell'IA nelle istituzioni scolastiche, adottate con D.M. 166/2025."
+  },
+  {
+    "id": "ped-11", "domain": "pedagogical", "topicId": "school-wellbeing", "pattern": "situational-transfer", "sourceIds": ["syllabus", "manual-edises"], "cardId": "card-school-wellbeing",
+    "prompt": "In una chat di classe alcuni studenti prendono di mira ripetutamente un compagno e condividono contenuti umilianti. Quale intervento iniziale è più coerente con una funzione educativa e di tutela?",
+    "options": ["Interrompere la condotta, tutelare lo studente coinvolto e attivare le procedure e il confronto educativo previsti dalla scuola", "Chiedere al destinatario di uscire dalla chat e considerare conclusa la situazione", "Attendere che gli studenti risolvano autonomamente senza raccogliere elementi", "Pubblicare nel gruppo una punizione collettiva senza accertare i fatti"],
+    "correctOption": 0,
+    "explanation": "La scuola deve tutelare chi è coinvolto, interrompere la condotta e agire secondo ruoli e procedure applicabili; escludere la vittima o ignorare la situazione non rimuove il rischio."
+  },
+  {
+    "id": "ped-12", "domain": "pedagogical", "topicId": "school-wellbeing", "pattern": "concept-discrimination", "sourceIds": ["syllabus", "manual-edises"], "cardId": "card-school-wellbeing",
+    "prompt": "Quale caratteristica distingue più chiaramente un fenomeno di bullismo da un singolo conflitto tra pari?",
+    "options": ["La ripetizione nel tempo di condotte aggressive con uno squilibrio di potere", "Qualunque disaccordo occasionale tra due studenti", "La presenza di una divergenza di opinioni durante un lavoro", "Il fatto che un docente debba intervenire in una discussione"],
+    "correctOption": 0,
+    "explanation": "La ripetizione e l'asimmetria di potere sono elementi caratterizzanti del bullismo; un conflitto episodico non è automaticamente bullismo."
+  },
+  {
+    "id": "ped-13", "domain": "pedagogical", "topicId": "european-frameworks", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-european-frameworks",
+    "prompt": "Una docente progetta attività sulle competenze chiave per l'apprendimento permanente facendo riferimento alla raccomandazione europea del 22 maggio 2018. Quale quadro sta consultando?",
+    "options": ["Raccomandazione del Consiglio dell'Unione Europea sulle competenze chiave", "Agenda 2030 delle Nazioni Unite", "Sistema Nazionale di Valutazione", "DigCompEdu"],
+    "correctOption": 0,
+    "explanation": "Il programma richiama la Raccomandazione del Consiglio dell'Unione Europea del 22 maggio 2018 sulle competenze chiave per l'apprendimento permanente."
+  },
+  {
+    "id": "ped-14", "domain": "pedagogical", "topicId": "european-frameworks", "pattern": "concept-discrimination", "sourceIds": ["syllabus"], "cardId": "card-european-frameworks",
+    "prompt": "Quale abbinamento distingue correttamente il quadro DigComp dall'Agenda 2030?",
+    "options": ["DigComp descrive competenze digitali; Agenda 2030 definisce obiettivi globali di sviluppo sostenibile", "DigComp è una legge italiana; Agenda 2030 è un regolamento scolastico", "DigComp riguarda esclusivamente i docenti; Agenda 2030 soltanto la valutazione scolastica", "DigComp stabilisce i cicli scolastici; Agenda 2030 definisce gli organi collegiali"],
+    "correctOption": 0,
+    "explanation": "DigComp è un quadro di competenze digitali, mentre l'Agenda 2030 è il programma d'azione globale per lo sviluppo sostenibile: hanno oggetti differenti."
+  },
+  {
+    "id": "ped-15", "domain": "pedagogical", "topicId": "european-frameworks", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-european-frameworks",
+    "prompt": "Un percorso lavora su educazione plurilingue e interculturale per la cultura democratica. Quale organismo del Consiglio d'Europa è associato alla raccomandazione del 2 febbraio 2022 citata nel programma?",
+    "options": ["Comitato dei Ministri", "Consiglio dell'Unione Europea", "Parlamento italiano", "Consiglio Superiore della Pubblica Istruzione"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter richiama la raccomandazione del Comitato dei Ministri del Consiglio d'Europa del 2 febbraio 2022 su educazione plurilingue e interculturale."
+  },
+  {
+    "id": "psy-16", "domain": "psychopedagogical", "topicId": "development", "pattern": "situational-transfer", "sourceIds": ["syllabus", "manual-edises"], "cardId": "card-development",
+    "prompt": "Un adolescente reagisce in modo diverso allo stesso feedback ricevuto davanti ai compagni e in un colloquio individuale. Quale scelta professionale è più fondata?",
+    "options": ["Considerare il contesto relazionale e raccogliere altre evidenze prima di interpretare la reazione come un tratto stabile", "Concludere da un solo episodio che l'adolescente non accetta mai osservazioni", "Applicare una diagnosi psicologica senza coinvolgere le figure competenti", "Evitare qualsiasi feedback per il resto dell'anno"],
+    "correctOption": 0,
+    "explanation": "Lo sviluppo adolescenziale va letto nella relazione tra persona e contesto; un episodio isolato non giustifica diagnosi o conclusioni stabili."
+  },
+  {
+    "id": "psy-17", "domain": "psychopedagogical", "topicId": "development", "pattern": "concept-discrimination", "sourceIds": ["syllabus", "manual-edises"], "cardId": "card-development",
+    "prompt": "Quale descrizione è coerente con la teoria dell'attaccamento associata a Bowlby?",
+    "options": ["Il legame con le figure di riferimento contribuisce alla sicurezza da cui il bambino può esplorare l'ambiente", "Lo sviluppo morale consiste soltanto nel ricevere rinforzi", "Le abilità cognitive compaiono esclusivamente dopo una lezione esplicita", "L'attaccamento è una preferenza didattica per materiali visivi"],
+    "correctOption": 0,
+    "explanation": "Bowlby ha descritto il legame di attaccamento come base di sicurezza che sostiene l'esplorazione; le altre alternative appartengono ad altri costrutti o sono improprie."
+  },
+  {
+    "id": "psy-18", "domain": "psychopedagogical", "topicId": "multiple-intelligences", "pattern": "concept-discrimination", "sourceIds": ["syllabus", "manual-edises"], "cardId": "card-gardner",
+    "prompt": "Una docente offre più modalità per accedere a un contenuto, ma mantiene comuni gli obiettivi e usa criteri espliciti. Quale uso della teoria delle intelligenze multiple è più prudente?",
+    "options": ["Variare le opportunità senza assegnare agli studenti etichette fisse", "Diagnosticare uno stile immutabile per ciascun allievo e limitare le attività", "Sostituire gli obiettivi disciplinari con un test di intelligenza", "Presumere che ogni modalità produca gli stessi risultati per ogni studente"],
+    "correctOption": 0,
+    "explanation": "La pluralità di modalità può ampliare le opportunità, ma non giustifica etichette rigide o una diagnosi dei profili individuali."
+  },
+  {
+    "id": "psy-19", "domain": "psychopedagogical", "topicId": "bandura", "pattern": "author-concept", "sourceIds": ["syllabus", "manual-edises"], "cardId": "card-bandura",
+    "prompt": "Uno studente osserva un compagno affrontare un compito, ne riprende i passaggi e poi prova a svolgerlo. Quale concetto di Bandura è più direttamente richiamato?",
+    "options": ["Apprendimento osservativo", "Accomodamento", "Condizionamento classico", "Conservazione del volume"],
+    "correctOption": 0,
+    "explanation": "Bandura ha studiato l'apprendimento attraverso l'osservazione di modelli; la scena descrive acquisizione osservativa, non i processi degli altri autori."
+  },
+  {
+    "id": "psy-20", "domain": "psychopedagogical", "topicId": "metacognition", "pattern": "situational-transfer", "sourceIds": ["syllabus", "manual-edises"], "cardId": "card-metacognition",
+    "prompt": "Prima di una verifica una studentessa individua ciò che sa, pianifica il ripasso e controlla se la strategia scelta funziona. Quale processo sta esercitando?",
+    "options": ["Regolazione metacognitiva dell'apprendimento", "Condizionamento rispondente", "Dispensa dalla prestazione", "Interdipendenza positiva"],
+    "correctOption": 0,
+    "explanation": "Pianificare, monitorare e adattare le strategie sono processi di regolazione metacognitiva."
+  },
+  {
+    "id": "met-16", "domain": "methodological", "topicId": "school-law", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-school-law",
+    "prompt": "Quale disposizione costituzionale riconosce che la scuola è aperta a tutti e prevede l'istruzione inferiore obbligatoria e gratuita?",
+    "options": ["Articolo 34 della Costituzione", "Articolo 3 della Costituzione", "Articolo 33 della Costituzione", "Articolo 97 della Costituzione"],
+    "correctOption": 0,
+    "explanation": "L'articolo 34 afferma che la scuola è aperta a tutti e disciplina l'obbligatorietà e gratuità dell'istruzione inferiore; l'articolo 33 tutela, tra l'altro, libertà d'insegnamento e istituzione di scuole."
+  },
+  {
+    "id": "met-17", "domain": "methodological", "topicId": "school-law", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-school-law",
+    "prompt": "Una candidata deve associare l'autonomia scolastica al riferimento quadro, senza confonderlo con la legge di riforma del 2015. Quale abbinamento è corretto?",
+    "options": ["D.P.R. 275/1999: regolamento sull'autonomia delle istituzioni scolastiche", "D.P.R. 80/2013: regolamento sull'autonomia delle istituzioni scolastiche", "Legge 170/2010: regolamento sull'autonomia delle istituzioni scolastiche", "D.M. 328/2022: regolamento sull'autonomia delle istituzioni scolastiche"],
+    "correctOption": 0,
+    "explanation": "Il D.P.R. 275/1999 è il regolamento sull'autonomia scolastica; gli altri atti hanno oggetti differenti."
+  },
+  {
+    "id": "met-18", "domain": "methodological", "topicId": "school-cycles", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-school-cycles",
+    "prompt": "Un quesito riguarda valutazione, certificazione delle competenze ed esami nel primo ciclo. Quale riferimento legislativo del programma è pertinente?",
+    "options": ["D.lgs. 62/2017", "D.lgs. 66/2017", "D.lgs. 65/2017", "D.lgs. 63/2017"],
+    "correctOption": 0,
+    "explanation": "Il programma richiama il D.lgs. 62/2017 in materia di valutazione e certificazione delle competenze nel primo ciclo ed esami."
+  },
+  {
+    "id": "met-19", "domain": "methodological", "topicId": "school-governance", "pattern": "concept-discrimination", "sourceIds": ["syllabus", "manual-edises"], "cardId": "card-school-governance",
+    "prompt": "Un quesito chiede di distinguere gli organi collegiali d'istituto dalla progettazione quotidiana di una singola lezione. Quale criterio è più utile?",
+    "options": ["Riconoscere il livello istituzionale della decisione e verificare le competenze attribuite dalla normativa", "Attribuire ogni decisione didattica al consiglio d'istituto", "Considerare gli organi collegiali gruppi informali senza funzioni distinte", "Confondere il PTOF con il piano personale di ciascun docente"],
+    "correctOption": 0,
+    "explanation": "Gli organi collegiali hanno compiti distinti definiti dal quadro normativo; occorre identificare oggetto e livello della decisione, senza generalizzare."
+  },
+  {
+    "id": "met-20", "domain": "methodological", "topicId": "teacher-profession", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-teacher-profession",
+    "prompt": "Una docente neoassunta deve individuare il riferimento ministeriale per il periodo di formazione e prova indicato nel programma. Quale atto consulta?",
+    "options": ["D.M. 16 agosto 2022, n. 226", "D.M. 22 dicembre 2022, n. 328", "D.M. 7 settembre 2024, n. 183", "D.P.R. 28 marzo 2013, n. 80"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter include il D.M. 226/2022 per la disciplina del periodo di formazione e prova del personale docente."
+  },
+  {
+    "id": "met-21", "domain": "methodological", "topicId": "school-agencies", "pattern": "concept-discrimination", "sourceIds": ["syllabus"], "cardId": "card-school-agencies",
+    "prompt": "Una scuola utilizza il Rapporto di autovalutazione per individuare priorità e obiettivi di miglioramento. Quale affermazione è più corretta?",
+    "options": ["Il RAV è uno strumento del percorso di autovalutazione e miglioramento nell'ambito del Sistema Nazionale di Valutazione", "Il RAV è una prova individuale che assegna il voto finale agli studenti", "Il RAV sostituisce il PTOF e ogni decisione collegiale", "Il RAV è una diagnosi delle capacità dei singoli docenti"],
+    "correctOption": 0,
+    "explanation": "Il RAV supporta l'autovalutazione d'istituto e la definizione di priorità di miglioramento nel quadro del SNV; non è una valutazione individuale di studenti o docenti."
+  },
+  {
+    "id": "met-22", "domain": "methodological", "topicId": "inclusion-disability", "pattern": "situational-transfer", "sourceIds": ["syllabus"], "cardId": "card-inclusion-disability",
+    "prompt": "Nel predisporre il PEI, quale approccio riflette la corresponsabilità educativa indicata dal quadro dell'inclusione scolastica?",
+    "options": ["Progettazione collegiale con la partecipazione dei soggetti previsti, collegata al contesto e agli obiettivi educativi", "Documento riservato alla sola iniziativa del docente di sostegno", "Elenco di attività separate dal percorso della classe, senza verifica", "Sostituzione automatica degli obiettivi con obiettivi uguali per tutti i casi"],
+    "correctOption": 0,
+    "explanation": "Il PEI è parte di una progettazione collegiale e contestualizzata, con partecipazione dei soggetti previsti; non è responsabilità esclusiva del docente di sostegno."
+  },
+  {
+    "id": "met-23", "domain": "methodological", "topicId": "inclusion-background", "pattern": "situational-transfer", "sourceIds": ["syllabus"], "cardId": "card-inclusion-background",
+    "prompt": "Uno studente neoarrivato comprende i concetti disciplinari ma ha ancora una conoscenza iniziale dell'italiano per lo studio. Quale scelta didattica è più adeguata?",
+    "options": ["Rendere accessibili lessico e consegne con supporti e occasioni d'uso della lingua, mantenendo visibili gli obiettivi disciplinari", "Escluderlo dalle attività disciplinari finché non padroneggia ogni forma linguistica", "Abbassare stabilmente ogni obiettivo senza osservare i progressi", "Attribuire ogni difficoltà a un disturbo dell'apprendimento"],
+    "correctOption": 0,
+    "explanation": "Si sostiene l'accesso alla lingua di scolarizzazione e ai contenuti, osservando i bisogni concreti senza trasformare una differenza linguistica in diagnosi o esclusione."
+  },
+  {
+    "id": "met-24", "domain": "methodological", "topicId": "assessment", "pattern": "concept-discrimination", "sourceIds": ["patterns", "manual-facile"], "cardId": "card-assessment",
+    "prompt": "Dopo una prova breve, il docente raggruppa gli errori ricorrenti, modifica gli esempi della lezione successiva e controlla se la classe ha superato la difficoltà. Quale funzione valutativa prevale?",
+    "options": ["Formativa, perché le evidenze guidano le decisioni didattiche successive", "Sommativa, perché ogni prova assegna necessariamente un voto finale", "Diagnostica esclusivamente, perché le informazioni non vengono usate", "Certificativa, perché il risultato conclude il percorso scolastico"],
+    "correctOption": 0,
+    "explanation": "La funzione formativa si riconosce dall'uso delle evidenze per adattare insegnamento e apprendimento, non dal formato della prova."
+  },
+  {
+    "id": "met-25", "domain": "methodological", "topicId": "curriculum", "pattern": "situational-transfer", "sourceIds": ["syllabus", "manual-facile"], "cardId": "card-curriculum",
+    "prompt": "In una progettazione a ritroso, dopo aver definito il risultato atteso e le evidenze che lo dimostrano, quale passaggio viene pianificato?",
+    "options": ["Le attività, i materiali e i supporti necessari per preparare la prestazione", "L'elenco di applicazioni digitali da usare senza collegarle agli obiettivi", "Il voto finale prima di stabilire i criteri", "La scelta dei contenuti senza considerare prerequisiti e compiti"],
+    "correctOption": 0,
+    "explanation": "La progettazione a ritroso allinea prima risultati attesi ed evidenze, poi seleziona attività e supporti che preparano gli studenti alla prestazione."
+  },
+  {
+    "id": "eng-06", "domain": "english", "topicId": "english-reading", "pattern": "reading-comprehension", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-reading",
+    "prompt": "Read the passage: “The teacher gave students a checklist before the group presentation. They used it to review whether each claim was supported by evidence. The checklist did not assign marks; it helped groups revise their slides.” What was the checklist mainly used for?",
+    "options": ["Helping groups check evidence and improve their work", "Giving each student a final mark", "Replacing the teacher during every lesson", "Choosing the topic of the presentation"],
+    "correctOption": 0,
+    "explanation": "The passage says students checked evidence and revised their slides; it explicitly states that the checklist did not assign marks."
+  },
+  {
+    "id": "eng-07", "domain": "english", "topicId": "english-reading", "pattern": "reading-comprehension", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-reading",
+    "prompt": "Read the passage: “Although the online course included recorded lessons, students also met their tutor every week. These meetings were optional, but most learners attended when they needed feedback.” Which statement is supported?",
+    "options": ["The course offered weekly tutor meetings that students could choose to attend.", "Every student had to attend the weekly meetings.", "Recorded lessons were unavailable to students.", "The tutor meetings took place only after the course ended."],
+    "correctOption": 0,
+    "explanation": "The passage states that weekly meetings were optional and that most learners attended when they needed feedback."
+  },
+  {
+    "id": "eng-08", "domain": "english", "topicId": "english-use", "pattern": "use-of-english", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-use",
+    "prompt": "Choose the correct form: “The teacher asked the students whether they ___ the instructions clearly.”",
+    "options": ["had understood", "understand", "will understand", "are understanding"],
+    "correctOption": 0,
+    "explanation": "In reported speech after a past reporting verb, “had understood” appropriately places understanding before the asking; the other options do not fit the sequence indicated."
+  },
+  {
+    "id": "eng-09", "domain": "english", "topicId": "english-use", "pattern": "use-of-english", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-use",
+    "prompt": "Choose the correct connector: “The students checked the source carefully ___ they wanted to avoid repeating inaccurate information.”",
+    "options": ["because", "although", "unless", "whereas"],
+    "correctOption": 0,
+    "explanation": "“Because” introduces the reason for checking the source; the other connectors express concession, condition or contrast."
+  },
+  {
+    "id": "eng-10", "domain": "english", "topicId": "english-use", "pattern": "use-of-english", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-use",
+    "prompt": "Complete the sentence with the correct phrasal verb: “Before submitting the report, the student decided to ___ the figures against the original data.”",
+    "options": ["check", "look after", "give up", "turn into"],
+    "correctOption": 0,
+    "explanation": "“Check the figures against the original data” means compare them for accuracy; the other options do not express this meaning."
+  },
+  {
+    "id": "dig-06", "domain": "digital", "topicId": "digital-pedagogy", "pattern": "digital-use-case", "sourceIds": ["syllabus", "patterns"], "cardId": "card-digital-pedagogy",
+    "prompt": "Una classe deve co-scrivere un testo e rendere visibili le revisioni dei compagni. Quale criterio guida la scelta dello strumento?",
+    "options": ["La presenza di funzioni collaborative e di tracciamento delle modifiche utili all'obiettivo", "La popolarità dello strumento indipendentemente dalle attività", "La quantità di funzioni disponibili anche se non accessibili alla classe", "L'obbligo di usare un dispositivo personale per ogni studente"],
+    "correctOption": 0,
+    "explanation": "Lo strumento va scelto in base alle affordance necessarie per l'attività e all'accessibilità, non alla popolarità o al numero di funzioni."
+  },
+  {
+    "id": "dig-07", "domain": "digital", "topicId": "digital-citizenship", "pattern": "digital-use-case", "sourceIds": ["syllabus"], "cardId": "card-digital-citizenship",
+    "prompt": "Prima di condividere online un elaborato con fotografie degli studenti, quale controllo è prioritario?",
+    "options": ["Verificare autorizzazioni, destinatari, necessità dei dati e procedure di protezione adottate dalla scuola", "Pubblicarlo con accesso pubblico perché il materiale è prodotto a scuola", "Rimuovere soltanto i nomi lasciando ogni altro dato identificativo", "Affidarsi alle impostazioni predefinite del servizio senza controllarle"],
+    "correctOption": 0,
+    "explanation": "La condivisione richiede di valutare dati personali, destinatari, autorizzazioni e procedure istituzionali; la sola rimozione dei nomi può non rendere anonimo il contenuto."
+  },
+  {
+    "id": "dig-08", "domain": "digital", "topicId": "digital-frameworks", "pattern": "concept-discrimination", "sourceIds": ["syllabus"], "cardId": "card-digcomp",
+    "prompt": "Una docente vuole analizzare la propria capacità di selezionare risorse digitali, progettare attività e usare tecnologie per la valutazione. Quale quadro è rivolto specificamente alle competenze digitali professionali degli educatori?",
+    "options": ["DigCompEdu", "DigComp per i cittadini", "Agenda 2030", "Quadro europeo delle qualifiche"],
+    "correctOption": 0,
+    "explanation": "DigCompEdu descrive le competenze digitali professionali di docenti e formatori; DigComp riguarda le competenze digitali dei cittadini."
+  },
+  {
+    "id": "dig-09", "domain": "digital", "topicId": "school-ai", "pattern": "digital-use-case", "sourceIds": ["syllabus"], "cardId": "card-school-ai",
+    "prompt": "Un sistema generativo produce una spiegazione disciplinare fluida ma con un riferimento bibliografico sospetto. Quale azione didattica è più responsabile?",
+    "options": ["Verificare il riferimento su fonti attendibili e discutere gli errori prima di usare il testo", "Accettare la citazione perché il testo è scritto in modo convincente", "Chiedere agli studenti di condividere dati personali per migliorare il risultato", "Trattare l'output come valutazione definitiva delle conoscenze"],
+    "correctOption": 0,
+    "explanation": "Gli output generativi possono contenere errori o riferimenti inventati: accuratezza e fonti vanno controllate da una persona responsabile."
+  },
+  {
+    "id": "dig-10", "domain": "digital", "topicId": "school-ai", "pattern": "digital-use-case", "sourceIds": ["syllabus"], "cardId": "card-school-ai",
+    "prompt": "Una scuola valuta una piattaforma di IA per un'attività con studenti minorenni. Quale criterio deve precedere l'uso didattico?",
+    "options": ["Verificare le indicazioni dell'istituto, i dati trattati, i destinatari ammessi e un'alternativa accessibile", "Consentire l'accesso con qualunque account personale senza esaminare i termini", "Inserire elaborati identificabili per verificare la qualità delle risposte", "Delegare al fornitore le decisioni educative e la valutazione finale"],
+    "correctOption": 0,
+    "explanation": "La scelta deve rispettare le procedure scolastiche e considerare dati, destinatari e alternative; la responsabilità didattica resta al docente e all'istituzione."
   }
 ]

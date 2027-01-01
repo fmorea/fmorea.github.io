@@ -16,6 +16,39 @@
     return { version: STORAGE_VERSION, telemetry: {}, activeAttempt: null, lastResult: null };
   }
 
+  function selectExamQuestions() {
+    return data.blueprint.domains.reduce(function (selected, domain) {
+      var buckets = {};
+      shuffle(data.questions.filter(function (question) {
+        return question.domain === domain.id;
+      })).forEach(function (question) {
+        if (!buckets[question.topicId]) buckets[question.topicId] = [];
+        buckets[question.topicId].push(question);
+      });
+      var topicIds = shuffle(Object.keys(buckets));
+      var domainSelection = [];
+      if (data.questions.filter(function (question) { return question.domain === domain.id; }).length < domain.count) {
+        throw new Error("Banca insufficiente per l'ambito " + domain.label + ".");
+      }
+      while (domainSelection.length < domain.count && topicIds.length) {
+        var remainingTopics = [];
+        topicIds.forEach(function (topicId) {
+          if (domainSelection.length >= domain.count) return;
+          var question = buckets[topicId].shift();
+          if (question) {
+            domainSelection.push(question);
+            if (buckets[topicId].length) remainingTopics.push(topicId);
+          }
+        });
+        topicIds = shuffle(remainingTopics);
+      }
+      if (domainSelection.length !== domain.count) {
+        throw new Error("Impossibile comporre la quota prevista per l'ambito " + domain.label + ".");
+      }
+      return selected.concat(domainSelection);
+    }, []);
+  }
+
   function byId(id) {
     return document.getElementById(id);
   }
@@ -160,6 +193,23 @@
         errors.push("Scheda di teoria mancante per l'argomento " + topic.id);
       }
     });
+    if (data.questions.length < expectedTotal) {
+      errors.push("La banca contiene meno quesiti della durata prevista per una prova.");
+    }
+    var blueprintTotal = data.blueprint.domains.reduce(function (total, domain) {
+      return total + domain.count;
+    }, 0);
+    if (blueprintTotal !== expectedTotal) errors.push("La distribuzione per ambito non coincide con il numero di quesiti per prova.");
+    data.blueprint.domains.forEach(function (domain) {
+      if (questionCounts[domain.id] < domain.count) {
+        errors.push("Banca insufficiente per l'ambito " + domain.label + ".");
+      }
+    });
+    data.knowledge.topics.forEach(function (topic) {
+      if (!data.questions.some(function (question) { return question.topicId === topic.id; })) {
+        errors.push("Nessun quesito disponibile per l'argomento " + topic.id);
+      }
+    });
     data.units.forEach(function (unit) {
       if (unitIds.has(unit.id)) errors.push("ID unità teorica duplicato: " + unit.id);
       unitIds.add(unit.id);
@@ -198,14 +248,6 @@
       }
     });
 
-    if (data.questions.length !== expectedTotal) {
-      errors.push("Attesi " + expectedTotal + " quesiti, trovati " + data.questions.length + ".");
-    }
-    data.blueprint.domains.forEach(function (domain) {
-      if (questionCounts[domain.id] !== domain.count) {
-        errors.push(domain.label + ": attesi " + domain.count + ", trovati " + questionCounts[domain.id] + ".");
-      }
-    });
     data.cards.forEach(function (card) {
       if (!topicIds.has(card.topicId)) errors.push("Argomento mancante nella scheda " + card.id);
       (card.sourceIds || []).forEach(function (sourceId) {
@@ -247,7 +289,7 @@
     return shuffle(question.options.map(function (_, index) { return index; }));
   }
 
-  function makeAttempt(questions, mode, timed) {
+  function makeAttempt(questions, mode, timed, focusTopicIds) {
     var ids = shuffle(questions.map(function (question) { return question.id; }));
     var order = {};
     ids.forEach(function (questionId) {
@@ -257,6 +299,7 @@
     return {
       mode: mode,
       questionIds: ids,
+      focusTopicIds: focusTopicIds || [],
       currentIndex: 0,
       answers: {},
       flags: [],
@@ -285,7 +328,8 @@
     }).join("") +
       '<p class="blueprint-summary-meta">' + data.blueprint.questionsPerAttempt + " quesiti · " +
       data.blueprint.durationMinutes + " minuti · " + data.blueprint.pointsPerCorrect +
-      " punti per risposta corretta · soglia " + data.blueprint.passScore + "/100</p>";
+      " punti per risposta corretta · soglia " + data.blueprint.passScore + "/100 · banca di " +
+      data.questions.length + " quesiti, estratti secondo le quote per ambito</p>";
   }
 
   function createSourceLinks(sourceIds) {
@@ -302,13 +346,12 @@
     return Object.keys(progress.telemetry).map(function (topicId) {
       var record = progress.telemetry[topicId];
       var errors = record.wrong + record.omitted;
-      return { topic: getTopic(topicId), record: record, errors: errors };
+      var errorRate = errors / Math.max(1, record.seen);
+      return { topic: getTopic(topicId), record: record, errors: errors, errorRate: errorRate };
     }).filter(function (item) {
       return item.topic && item.errors > 0;
     }).sort(function (first, second) {
-      var firstRate = first.errors / Math.max(1, first.record.seen);
-      var secondRate = second.errors / Math.max(1, second.record.seen);
-      return second.errors - first.errors || secondRate - firstRate;
+      return second.errorRate - first.errorRate || second.errors - first.errors;
     });
   }
 
@@ -337,7 +380,9 @@
       return '<article class="recommendation-card"><span class="domain-pill">' +
         escapeHtml(getDomain(item.topic.domain).label) + '</span><h3>' +
         escapeHtml(item.topic.label) + '</h3><p>' + item.errors + " errori o omissioni su " +
-        item.record.seen + " risposte registrate.</p>" + patternNote +
+        item.record.seen + " risposte (" + Math.round(item.errorRate * 100) + "% di errore).</p>" + patternNote +
+        '<p class="small">Evidenza corretta: ' + (item.record.seen - item.errors) + " su " +
+        item.record.seen + " · ripassa e poi rifai esercizi mirati.</p>" +
         '<button class="button" type="button" data-action="open-topic" data-topic-id="' +
         escapeHtml(item.topic.id) + '">Apri l’unità di teoria</button>' +
         "</article>";
@@ -564,12 +609,13 @@
       return;
     }
     var questions;
+    var selectedTopicIds = [];
     var timed = mode === "exam";
     if (timed) {
-      questions = data.questions;
+      questions = selectExamQuestions();
     } else {
       var weakTopics = buildRecommendations();
-      var selectedTopicIds = weakTopics.slice(0, 2).map(function (item) { return item.topic.id; });
+      selectedTopicIds = weakTopics.slice(0, 2).map(function (item) { return item.topic.id; });
       questions = selectedTopicIds.length
         ? data.questions.filter(function (question) { return selectedTopicIds.indexOf(question.topicId) !== -1; })
         : [];
@@ -588,7 +634,7 @@
       }
       questions = shuffle(questions).slice(0, Math.min(10, questions.length));
     }
-    progress.activeAttempt = makeAttempt(questions, mode, timed);
+    progress.activeAttempt = makeAttempt(questions, mode, timed, selectedTopicIds);
     saveProgress();
     renderExam();
     setStatus(mode === "exam" ? "Simulazione avviata. Il tempo continua a scorrere anche se ricarichi la pagina." : "Quiz di rinforzo avviato senza timer.");
@@ -654,7 +700,13 @@
     if (!attempt) return;
     showScreen("screen-exam");
     byId("question-total").textContent = String(attempt.questionIds.length);
-    byId("exam-mode-label").textContent = attempt.mode === "exam" ? "Simulazione completa" : "Quiz di rinforzo · senza timer";
+    var focusLabels = (attempt.focusTopicIds || []).map(function (topicId) {
+      var topic = getTopic(topicId);
+      return topic ? topic.label : "";
+    }).filter(Boolean);
+    byId("exam-mode-label").textContent = attempt.mode === "exam"
+      ? "Simulazione completa · estrazione bilanciata"
+      : "Quiz di rinforzo · senza timer" + (focusLabels.length ? " · focus: " + focusLabels.join(", ") : "");
     byId("timer-box").hidden = attempt.mode !== "exam";
     byId("exam-progress").style.width = "0%";
     renderCurrentQuestion(attempt);

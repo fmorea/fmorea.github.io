@@ -55,6 +55,7 @@ if (schemasById.size !== schemas.length) addError("ID schema teorico duplicati."
 if (!metadata.requiresSubjectMatterReview || metadata.status !== "editorial-draft") {
   addError("La banca deve dichiarare lo stato editoriale e la revisione disciplinare richiesta.");
 }
+if (!metadata.sampling) addError("La banca deve documentare il criterio di estrazione delle prove.");
 
 questions.forEach((question) => {
   if (questionIds.has(question.id)) addError(`ID quesito duplicato: ${question.id}`);
@@ -101,13 +102,18 @@ questions.forEach((question) => {
   }
 });
 
-if (questions.length !== blueprint.questionsPerAttempt) {
-  addError(`Attesi ${blueprint.questionsPerAttempt} quesiti, trovati ${questions.length}.`);
+if (questions.length < blueprint.questionsPerAttempt) {
+  addError(`La banca deve contenere almeno ${blueprint.questionsPerAttempt} quesiti per una prova.`);
+}
+
+const blueprintTotal = blueprint.domains.reduce((total, domain) => total + domain.count, 0);
+if (blueprintTotal !== blueprint.questionsPerAttempt) {
+  addError("La distribuzione per ambito non coincide con il numero di quesiti per prova.");
 }
 
 blueprint.domains.forEach((domain) => {
   const count = domainCounts.get(domain.id) || 0;
-  if (count !== domain.count) addError(`${domain.label}: attesi ${domain.count}, trovati ${count}.`);
+  if (count < domain.count) addError(`${domain.label}: necessari almeno ${domain.count} quesiti in banca, trovati ${count}.`);
 });
 
 cards.forEach((card) => {
@@ -202,6 +208,9 @@ knowledge.topics.forEach((topic) => {
   if (!units.some((unit) => unit.topicIds.includes(topic.id))) {
     addError(`Unità di teoria mancante per l'argomento ${topic.id}`);
   }
+  if (!questions.some((question) => question.topicId === topic.id)) {
+    addError(`Nessun quesito disponibile per l'argomento ${topic.id}`);
+  }
 });
 
 for (let firstIndex = 0; firstIndex < questions.length; firstIndex += 1) {
@@ -218,6 +227,6 @@ if (errors.length) {
   errors.forEach((error) => console.error(`- ${error}`));
   process.exitCode = 1;
 } else {
-  console.log(`Validazione strutturale superata: ${questions.length} quesiti, ${units.length} unità teoriche, ${schemas.length} schemi visuali, ${cards.length} richiami rapidi, fonti e quote coerenti.`);
+  console.log(`Validazione strutturale superata: banca di ${questions.length} quesiti per ${blueprint.questionsPerAttempt} quesiti/prova, copertura di ${knowledge.topics.length} argomenti, ${units.length} unità e ${schemas.length} schemi visuali.`);
   console.log("La validazione automatica non sostituisce la revisione disciplinare e normativa.");
 }
