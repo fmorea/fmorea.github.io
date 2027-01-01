@@ -38,10 +38,13 @@ Il percorso `concorso-docenti/` aggiunge una simulazione statica e schede di teo
 - `concorso-docenti/data/blueprint.json` contiene durata, punteggio e distribuzione dei 50 quesiti.
 - `concorso-docenti/data/knowledge-base.json` mappa gli argomenti ai domini e ai materiali sorgente in `Concorso/`.
 - `concorso-docenti/data/question-bank.json` contiene i quesiti originali, le chiavi, le spiegazioni, i pattern e i riferimenti.
-- `concorso-docenti/data/study-cards.json` contiene schede con concetto, confusioni frequenti e scenario in classe.
+- `concorso-docenti/data/theory-units.json` organizza il percorso in unità con mappe concettuali, spiegazioni, distinzioni, casi d'aula, richiamo attivo e riferimenti di lettura ai manuali locali.
+- `concorso-docenti/data/study-cards.json` contiene schede di richiamo rapido con concetto, confusioni frequenti e scenario in classe.
 - Risposte, timer, flag, risultati e statistiche per argomento sono conservati in `localStorage` sul dispositivo; non vengono inviati a un server.
 
-Per modificare o ampliare il contenuto, aggiornare la banca dei quesiti e le relative mappature, quindi eseguire `node concorso-docenti/validate-content.cjs`. Il controllo verifica distribuzione, quattro alternative distinte, chiavi, duplicati dei prompt, relazioni con gli argomenti, schede e fonti. Non può certificare la correttezza disciplinare o normativa: i quesiti attuali sono una bozza editoriale e richiedono revisione esperta. La cartella `Concorso/` è materiale sorgente; non viene modificata dal modulo.
+Le unità sono state riprogettate consultando l'indice e le sezioni pertinenti di `Concorso/Il nuovo concorso a cattedra.pdf` e `Concorso/Concorso docenti 2024-25 facile .pdf`, oltre alle mappe concettuali di `Concorso/Manuale_per_il_Concorso_Docenti_PNRR_3_Guida_per_la_Preparazione (Unknown) (z-library.sk, 1lib.sk, z-lib.sk).pdf`. Il percorso usa una progressione concetto → mappa → confronto → caso → richiamo, con localizzatori PDF per approfondire.
+
+Per modificare o ampliare il contenuto, aggiornare unità, schede e mappature, quindi eseguire `node concorso-docenti/validate-content.cjs`. Il controllo verifica distribuzione, quattro alternative distinte, chiavi, duplicati dei prompt, copertura degli argomenti, struttura minima delle spiegazioni e riferimenti. Non può certificare la correttezza disciplinare o normativa: i quesiti e le sintesi restano contenuti editoriali che richiedono revisione esperta. La cartella `Concorso/` è materiale sorgente; non viene modificata dal modulo.
 
 La struttura della prova è quella richiesta per questa simulazione, non una dichiarazione di conformità ufficiale. Verificare durata, punteggio e riferimenti normativi sui bandi e sugli atti ministeriali vigenti prima di usare il modulo come riproduzione ufficiale della prova.
 

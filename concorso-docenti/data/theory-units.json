@@ -1,0 +1,442 @@
+[
+  {
+    "id": "learning-foundations",
+    "title": "1 · Come si spiega l'apprendimento",
+    "subtitle": "Dai comportamenti osservabili ai processi mentali e alla costruzione di significato.",
+    "topicIds": ["learning-theories"],
+    "sourceIds": ["syllabus", "manual-edises", "manual-maps"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "PDF pp. 11-39 · Cap. 1: teorie dell'apprendimento; sezioni su comportamentismo, cognitivismo, Gestalt, metacognizione e costruttivismo" },
+      { "sourceId": "manual-maps", "locator": "PDF p. 67 · mappa: evoluzione del pensiero pedagogico e teorie dell'apprendimento" }
+    ],
+    "map": {
+      "root": "Quale cambiamento osserviamo e quale processo lo può spiegare?",
+      "branches": [
+        { "title": "Comportamentismo", "nodes": ["comportamento osservabile", "stimolo e risposta", "conseguenze e rinforzo"], "relation": "Progetta pratica, feedback e rinforzi coerenti con il comportamento-obiettivo." },
+        { "title": "Cognitivismo", "nodes": ["attenzione", "elaborazione", "memoria e recupero"], "relation": "Rende chiari i passaggi, attiva le conoscenze pregresse e organizza il carico informativo." },
+        { "title": "Costruttivismo e Gestalt", "nodes": ["schemi e significati", "organizzazione del problema", "integrazione dell'esperienza"], "relation": "Propone problemi interpretabili, collegamenti e occasioni per rivedere le proprie idee." },
+        { "title": "Socio-costruttivismo", "nodes": ["linguaggio e cultura", "interazione", "mediazione e guida"], "relation": "Usa dialogo, strumenti culturali e aiuto graduato per sostenere il passo successivo." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Una mappa di teorie, non un elenco di etichette", "body": "Le teorie dell'apprendimento rispondono a domande diverse. Il comportamentismo descrive cambiamenti osservabili e il ruolo delle conseguenze; il cognitivismo studia come l'informazione viene selezionata, organizzata, conservata e recuperata; il costruttivismo mette al centro il lavoro con cui la persona interpreta l'esperienza attraverso schemi già disponibili. La Gestalt richiama la percezione di configurazioni e relazioni, non una semplice somma di elementi. La prospettiva socio-costruttivista aggiunge che linguaggio, interazione e contesto culturale partecipano alla costruzione di significato." },
+      { "heading": "Dal modello alla scelta didattica", "body": "Una prospettiva teorica non prescrive da sola una tecnica. Per automatizzare una procedura possono servire esercizio distribuito e feedback tempestivo; per comprendere un concetto complesso possono servire esempi, recupero attivo, spiegazioni tra pari e un problema che faccia emergere le idee iniziali. In una lezione reale il docente combina più strategie, osserva l'effetto sugli apprendimenti e modifica l'intervento. La domanda utile non è «quale teoria è sempre giusta?», ma «quale processo deve essere sostenuto in questo compito, con questo gruppo e con quali evidenze?»." }
+    ],
+    "contrasts": [
+      { "left": "Comportamentismo", "right": "Cognitivismo", "difference": "Il primo descrive soprattutto relazioni tra condizioni, comportamento e conseguenze; il secondo indaga i processi mentali che mediano la prestazione." },
+      { "left": "Costruttivismo", "right": "Socio-costruttivismo", "difference": "Entrambi riconoscono un allievo attivo; il secondo rende esplicito il ruolo di interazione sociale, linguaggio e contesto culturale." },
+      { "left": "Memorizzare", "right": "Apprendere con comprensione", "difference": "Il recupero di informazioni è necessario, ma la comprensione si vede anche nella capacità di collegarle, spiegarle e usarle in un caso nuovo." }
+    ],
+    "case": {
+      "context": "Dopo una spiegazione, una classe ripete una regola ma non sa riconoscerla in un problema nuovo. Il docente raccoglie due esempi di ragionamento e chiede agli studenti di confrontarli.",
+      "analysis": ["La ripetizione mostra disponibilità di una risposta, non ancora trasferimento.", "Il confronto rende visibili le strategie e le idee che guidano la risposta.", "Un problema graduato permette di verificare se la regola è stata compresa e applicata."],
+      "teacherMove": "Chiedere una previsione individuale, discutere le ragioni in coppia, poi proporre un esempio diverso e dare feedback sul ragionamento.",
+      "avoid": "Concludere che la classe abbia appreso soltanto perché sa ripetere la definizione."
+    },
+    "retrieval": {
+      "question": "Qual è la differenza centrale tra una spiegazione comportamentista e una cognitivista dell'apprendimento?",
+      "answer": "La prima guarda soprattutto a comportamento e conseguenze osservabili; la seconda esamina i processi mentali di attenzione, elaborazione, memoria e recupero."
+    }
+  },
+  {
+    "id": "development-and-mediation",
+    "title": "2 · Sviluppo, interazione e mediazione",
+    "subtitle": "Leggere le teorie degli autori attraverso ciò che l'allievo può fare, con e senza aiuto.",
+    "topicIds": ["piaget", "vygotsky", "bruner", "development"],
+    "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "PDF pp. 40-97 · Cap. 2: sviluppo; Piaget, Vygotskij e Bruner" },
+      { "sourceId": "manual-facile", "locator": "PDF p. 8 · indice: psicologia della Gestalt, teorie cognitive e Piaget" }
+    ],
+    "map": {
+      "root": "Come cambia il modo di pensare e quale aiuto apre il prossimo passo?",
+      "branches": [
+        { "title": "Piaget · costruzione individuale", "nodes": ["schemi", "assimilazione", "accomodamento"], "relation": "Il disequilibrio tra schema e caso nuovo può sollecitare una riorganizzazione." },
+        { "title": "Vygotskij · mediazione sociale", "nodes": ["livello attuale", "guida o collaborazione", "zona di sviluppo prossimale"], "relation": "Il compito didattico si colloca oltre il già autonomo, ma entro ciò che l'allievo può fare con aiuto." },
+        { "title": "Bruner · rappresentare e scoprire", "nodes": ["azione", "immagini", "simboli e linguaggio"], "relation": "La guida temporanea rende affrontabile il compito; l'aiuto si riduce mentre cresce il controllo dell'allievo." },
+        { "title": "Sviluppo · traiettoria", "nodes": ["cognizione", "relazioni ed emozioni", "contesto e differenze individuali"], "relation": "Usa le teorie come lenti, non come diagnosi o calendario rigido per ogni studente." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Piaget: assimilare non è accomodare", "body": "L'assimilazione interpreta un'esperienza usando schemi già disponibili; l'accomodamento modifica lo schema quando l'esperienza non vi rientra. Equilibrazione descrive il lavoro di coordinamento fra i due processi. Gli stadi sensomotorio, preoperatorio, operatorio concreto e operatorio formale offrono una cornice storica per descrivere trasformazioni del pensiero: non vanno usati come etichette automatiche per giudicare un singolo alunno né come sostituto dell'osservazione." },
+      { "heading": "Vygotskij e Bruner: aiuto, linguaggio, progressiva autonomia", "body": "La zona di sviluppo prossimale di Vygotskij è la distanza tra ciò che una persona sa fare autonomamente e ciò che riesce a fare con una guida competente. È una relazione fra allievo, compito e supporto, non un livello fisso. Bruner mette a fuoco forme di rappresentazione, scoperta guidata e sostegno temporaneo. “Scaffolding” descrive la funzione di un'impalcatura didattica che si adatta al bisogno e viene ritirata quando non serve più; non è sinonimo della ZSP. In entrambi i casi l'aiuto è mirato e tende a sostenere la partecipazione autonoma." },
+      { "heading": "Sviluppo e adolescenza: interpretare senza ridurre", "body": "Il programma richiede psicologia dello sviluppo tipico e atipico, con attenzione alla preadolescenza e all'adolescenza. Nel manuale Edises compaiono anche Erikson, con i compiti psicosociali e la costruzione dell'identità, Bowlby e Ainsworth per l'attaccamento, Kohlberg per il ragionamento morale e Selman per la comprensione delle prospettive sociali. Sono prospettive differenti: non vanno fuse in una teoria unica né usate per assegnare automaticamente una tappa a ogni studente. Lo sviluppo coinvolge dimensioni cognitive, emotive, relazionali e contestuali. Una teoria aiuta a formulare ipotesi didattiche; non permette da sola di diagnosticare difficoltà né di predire rigidamente la prestazione." }
+    ],
+    "contrasts": [
+      { "left": "Assimilazione", "right": "Accomodamento", "difference": "Nell'assimilazione il nuovo caso è letto con uno schema esistente; nell'accomodamento è lo schema a essere modificato." },
+      { "left": "Zona di sviluppo prossimale", "right": "Scaffolding", "difference": "La ZSP individua la fascia di possibilità con aiuto; lo scaffolding è il sostegno contingente che il docente offre e riduce." },
+      { "left": "Stadio teorico", "right": "Valutazione del singolo", "difference": "Uno stadio è una costruzione teorica generale; per scegliere un intervento occorrono osservazioni concrete dell'allievo e del compito." }
+    ],
+    "case": {
+      "context": "Un allievo non riesce a organizzare da solo un confronto fra due fonti, ma con una tabella parzialmente compilata individua somiglianze e differenze. La lezione successiva il docente lascia vuote più caselle.",
+      "analysis": ["La prestazione autonoma e quella con guida forniscono informazioni differenti.", "La tabella è un supporto contingente; non va mantenuta immutata se l'allievo è pronto a farne a meno.", "Il compito è abbastanza sfidante da richiedere ragionamento, ma accessibile con l'aiuto offerto."],
+      "teacherMove": "Usare l'evidenza per calibrare il prossimo sostegno, chiedere all'allievo di verbalizzare la strategia e osservare se sa riutilizzarla senza la tabella.",
+      "avoid": "Dare l'etichetta di “incapace” sulla base di una prestazione isolata o chiamare la tabella stessa “zona di sviluppo prossimale”."
+    },
+    "retrieval": {
+      "question": "Un docente ritira gradualmente gli indizi quando l'allievo diventa autonomo: qual è il sostegno che sta modulando?",
+      "answer": "Uno scaffolding, cioè un supporto temporaneo e regolato in funzione della prestazione; la ZSP è invece la fascia di compiti accessibili con un aiuto competente."
+    }
+  },
+  {
+    "id": "pedagogical-traditions",
+    "title": "3 · Idee pedagogiche e loro conseguenze per la scuola",
+    "subtitle": "Orientarsi tra pedagogia trasmissiva, attivismo, educazione popolare e pensiero complesso.",
+    "topicIds": ["active-pedagogy", "education-citizenship", "pedagogical-challenges", "school-wellbeing", "european-frameworks"],
+    "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile", "manual-maps"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "PDF pp. 98-147 · Cap. 3: scuole nuove, attivismo, Dewey e contributi pedagogici" },
+      { "sourceId": "manual-facile", "locator": "PDF pp. 6-8 · indice delle correnti e degli autori; attivismo indicato a p. 82 e Dewey a p. 117" },
+      { "sourceId": "manual-maps", "locator": "PDF p. 67 · mappa su attivismo e autori pedagogici" }
+    ],
+    "map": {
+      "root": "Chi agisce, su quale esperienza e per quale forma di partecipazione?",
+      "branches": [
+        { "title": "Educazione come esperienza", "nodes": ["Dewey", "problema significativo", "riflessione sull'esperienza"], "relation": "Learning by doing è attività riflessiva orientata a un problema, non “fare” senza obiettivo." },
+        { "title": "Ambiente e autonomia", "nodes": ["Montessori", "ambiente preparato", "materiali e autoattività"], "relation": "L'ambiente e i materiali rendono possibili esplorazione e autonomia con responsabilità." },
+        { "title": "Cooperazione e partecipazione", "nodes": ["Freinet e scuole attive", "produzione e comunicazione", "voce degli allievi"], "relation": "La classe diventa comunità che lavora, documenta, discute e condivide prodotti." },
+        { "title": "Cittadinanza e complessità", "nodes": ["dialogo e responsabilità", "pluralità di prospettive", "problemi del presente"], "relation": "Collega i saperi a partecipazione, convivenza e lettura non riduzionista dei problemi." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Attivismo: l'esperienza diventa materia di indagine", "body": "L'attivismo sposta il baricentro dall'esposizione del docente all'attività significativa dell'allievo. In Dewey l'esperienza educativa non coincide con qualsiasi attività: il soggetto affronta una situazione, formula ipotesi, agisce e riflette sulle conseguenze. Montessori dà rilievo all'ambiente preparato, ai materiali e all'autonomia; Freinet valorizza cooperazione, espressione e produzione condivisa. Queste proposte non sono intercambiabili: per riconoscerle occorre chiedersi che ruolo hanno esperienza, ambiente, guida e comunità." },
+      { "heading": "Correnti e autori: distinguere il principio, non recitare nomi", "body": "La storia della pedagogia comprende tradizioni e progetti differenti. In un quesito situazionale cerca il segnale discriminante: “esperienza e indagine” orientano verso Dewey; “ambiente strutturato, materiali e autoeducazione” verso Montessori; “cooperazione e comunicazione della produzione” verso Freinet. L'analisi delle tracce segnala spesso distrattori che scambiano autore e concetto. Un'associazione mnemonica è un punto di partenza: per capire, ricostruisci quale idea di allievo e quale funzione educativa sono implicate." },
+      { "heading": "Dalla tradizione pedagogica alle questioni attuali", "body": "Freinet collega cooperazione, espressione e produzione condivisa; Don Milani richiama l'accesso alla parola e la responsabilità educativa verso chi rischia l'esclusione; Morin invita a leggere i problemi educativi nella loro complessità e nelle connessioni fra saperi. Queste prospettive non sono sinonimi dell'attivismo: ciascuna mette in risalto una diversa dimensione del rapporto fra scuola, persona e società. Cittadinanza, sostenibilità, contrasto del bullismo e dialogo interculturale richiedono ambienti in cui gli studenti possano argomentare, collaborare e assumersi responsabilità. L'Allegato 2-ter aggiunge riferimenti sovranazionali, fra cui Agenda 2030 e competenze chiave europee. Questi quadri non sono teorie dell'apprendimento: indicano finalità e competenze; la pedagogia e la didattica aiutano a progettare esperienze adeguate per perseguirle." }
+    ],
+    "contrasts": [
+      { "left": "Dewey", "right": "Montessori", "difference": "Entrambi valorizzano l'attività dell'allievo; Dewey mette a fuoco indagine e riflessione sull'esperienza, Montessori ambiente preparato, materiali e autonomia." },
+      { "left": "Learning by doing", "right": "Attività fine a se stessa", "difference": "Nel primo il fare è legato a un problema, a ipotesi e riflessione; nel secondo c'è movimento ma non necessariamente costruzione di significato." },
+      { "left": "Finalità pedagogica", "right": "Quadro normativo o europeo", "difference": "Un principio pedagogico orienta il modo di educare; una legge o un framework definisce riferimenti, diritti, obiettivi o competenze." }
+    ],
+    "case": {
+      "context": "Per affrontare lo spreco d'acqua, la classe misura i consumi della scuola, confronta dati, formula proposte e presenta il risultato a un interlocutore reale.",
+      "analysis": ["La situazione è un problema riconoscibile, non un esercizio isolato.", "La raccolta di evidenze e la riflessione sulle conseguenze trasformano l'azione in esperienza d'indagine.", "La presentazione pubblica aggiunge partecipazione e responsabilità civica."],
+      "teacherMove": "Guidare la formulazione delle domande, chiarire i criteri per valutare le proposte e organizzare la riflessione su cosa mostrano i dati.",
+      "avoid": "Attribuire automaticamente il learning by doing a Piaget o considerare qualunque lavoro pratico una lezione deweyana."
+    },
+    "retrieval": {
+      "question": "Qual è l'indizio più forte per riconoscere il learning by doing di Dewey in una traccia?",
+      "answer": "L'allievo indaga una situazione significativa, agisce sulla base di ipotesi e riflette su conseguenze ed evidenze: non basta che svolga un'attività pratica."
+    }
+  },
+  {
+    "id": "cognition-motivation",
+    "title": "4 · Memoria, motivazione e autoregolazione",
+    "subtitle": "Capire come si apprendono strategie, fiducia nel compito e consapevolezza del proprio lavoro.",
+    "topicIds": ["bandura", "metacognition", "multiple-intelligences"],
+    "sourceIds": ["patterns", "manual-edises", "manual-facile"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "PDF pp. 11-39 · Cap. 1; stili di apprendimento e motivazione nel Cap. 8 (indice PDF p. 4)" },
+      { "sourceId": "manual-facile", "locator": "PDF pp. 8-9 · indice: Bandura, teorie cognitive, emozioni e intelligenza" }
+    ],
+    "map": {
+      "root": "Che cosa sa fare l'allievo, come lo fa e che cosa pensa di poter fare?",
+      "branches": [
+        { "title": "Elaborare e ricordare", "nodes": ["attenzione", "strategie", "recupero"], "relation": "La pratica efficace include recupero e feedback, non solo rilettura." },
+        { "title": "Bandura", "nodes": ["modello osservato", "aspettative", "autoefficacia"], "relation": "Il modello rende visibile una strategia; il successo calibrato alimenta fiducia e perseveranza." },
+        { "title": "Metacognizione", "nodes": ["pianificare", "monitorare", "valutare e adattare"], "relation": "L'allievo controlla il processo e sceglie la strategia successiva sulla base delle evidenze." },
+        { "title": "Differenze individuali", "nodes": ["risorse molteplici", "preferenze e contesto", "strategie flessibili"], "relation": "Variare le rappresentazioni amplia l'accesso; non imprigiona lo studente in un'etichetta di stile." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Bandura: osservazione e autoefficacia", "body": "La teoria dell'apprendimento sociale riconosce che si può apprendere osservando un modello e le conseguenze delle sue azioni. L'autoefficacia riguarda la convinzione di poter organizzare le azioni necessarie a uno specifico compito: non coincide con il livello reale di abilità né con una generica autostima. Per sostenerla il docente rende esplicite le strategie, propone passi raggiungibili, offre feedback informativo e aiuta a interpretare l'errore come informazione per la revisione." },
+      { "heading": "Metacognizione: rendere visibili le scelte", "body": "La metacognizione comprende conoscenze sul proprio apprendimento e processi di autoregolazione. Una routine utile ha tre tempi: prima del compito si chiariscono obiettivo e strategia; durante si controlla se il piano funziona; dopo si confrontano risultato e criteri e si decide cosa mantenere o cambiare. “Come ho fatto?” è più utile se porta a una decisione concreta, non se si limita a una valutazione generica di sé." },
+      { "heading": "Profili e preferenze: variare senza etichettare", "body": "Le teorie delle intelligenze multiple associate a Gardner e i modelli degli stili descrivono proposte per pensare alla varietà dei profili. Non autorizzano a classificare rigidamente ogni studente come “visivo”, “uditivo” o appartenente a un solo tipo, né dimostrano che si debba insegnare esclusivamente secondo una presunta preferenza. Una didattica solida offre più modi per accedere ai contenuti e per mostrare l'apprendimento, mantenendo chiari i risultati attesi." }
+    ],
+    "contrasts": [
+      { "left": "Autoefficacia", "right": "Abilità posseduta", "difference": "L'autoefficacia è una convinzione situata circa la possibilità di riuscire ad agire; l'abilità è una capacità che si documenta attraverso la prestazione." },
+      { "left": "Metacognizione", "right": "Riflessione generica", "difference": "La metacognizione pianifica, monitora e regola strategie in relazione a un compito; un commento vago sul gradimento non regola l'apprendimento." },
+      { "left": "Differenziare l'accesso", "right": "Etichettare lo stile", "difference": "Variare rappresentazioni e strategie amplia le opportunità; assegnare uno stile fisso limita e non è necessario per progettare." }
+    ],
+    "case": {
+      "context": "Uno studente interrompe i problemi appena trova un passaggio difficile e dice: «Non sono portato per la matematica». Il docente risolve ad alta voce un problema analogo e poi ne propone uno con il primo passaggio già impostato.",
+      "analysis": ["Il modello mostra una strategia osservabile e come affrontare un inciampo.", "Il supporto iniziale riduce la difficoltà senza cancellare il ragionamento dello studente.", "La riflessione successiva può trasformare la prova in una strategia riutilizzabile."],
+      "teacherMove": "Chiedere all'allievo di anticipare un piano, verbalizzare il punto di blocco e scegliere un passo successivo dopo il feedback.",
+      "avoid": "Confermare un giudizio globale sull'identità dello studente o assegnargli un'etichetta di stile come spiegazione del problema."
+    },
+    "retrieval": {
+      "question": "Quali tre azioni rendono autoregolato un percorso di apprendimento?",
+      "answer": "Pianificare prima del compito, monitorare durante l'esecuzione, valutare l'esito e regolare la strategia."
+    }
+  },
+  {
+    "id": "teaching-methods",
+    "title": "5 · Metodologie: dal nome dell'attività alla sua struttura",
+    "subtitle": "Riconoscere cosa fa davvero l'allievo, quale ruolo assume il docente e come si verifica l'apprendimento.",
+    "topicIds": ["cooperative-learning"],
+    "sourceIds": ["patterns", "manual-edises", "manual-maps"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "PDF pp. 148-177 · Cap. 4: apprendimento attivo, tra pari, collaborativo, cooperativo e metodi induttivi" },
+      { "sourceId": "manual-maps", "locator": "PDF p. 88 · mappa sulle metodologie e didattica innovativa" }
+    ],
+    "map": {
+      "root": "Quale attività cognitiva si vuole ottenere e con quale interazione?",
+      "branches": [
+        { "title": "Indagine e scoperta guidata", "nodes": ["problema", "ipotesi", "evidenza e conclusione"], "relation": "Il docente struttura materiali e domande, senza anticipare ogni passaggio." },
+        { "title": "Apprendimento cooperativo", "nodes": ["interdipendenza positiva", "responsabilità individuale", "revisione del gruppo"], "relation": "Il successo comune dipende da contributi riconoscibili e da ruoli o procedure." },
+        { "title": "Apprendimento tra pari", "nodes": ["spiegare", "ascoltare", "riformulare"], "relation": "Il dialogo è utile quando gli allievi hanno un compito cognitivo e criteri per il confronto." },
+        { "title": "Reciprocal teaching e debate", "nodes": ["strategie esplicite", "turni e ruoli", "argomentazione basata su evidenze"], "relation": "La struttura del dialogo guida la comprensione o la qualità dell'argomentazione." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Cooperare non significa semplicemente sedersi insieme", "body": "Il cooperative learning è una struttura intenzionale. L'interdipendenza positiva lega il contributo di ciascuno al risultato comune; la responsabilità individuale rende visibile se ogni membro ha appreso; le abilità sociali e la revisione del funzionamento del gruppo sostengono il lavoro. Senza questi elementi un gruppo può limitarsi a dividere il compito, lasciando a uno studente tutto il lavoro cognitivo." },
+      { "heading": "Collaborazione, peer learning, reciprocità", "body": "“Collaborativo” è una descrizione ampia di un lavoro svolto insieme; un quesito sul cooperative learning cerca di solito una struttura più precisa. Nell'apprendimento tra pari gli studenti spiegano, fanno domande e confrontano strategie. Nel Reciprocal Teaching il dialogo su un testo è guidato da strategie esplicite come porre domande, chiarire, riassumere e prevedere. Il debate organizza posizioni e argomentazioni secondo regole; non è una discussione senza criteri." },
+      { "heading": "La metodologia segue l'obiettivo", "body": "Una metodologia non è efficace per il solo fatto di essere “innovativa”. Per apprendere una procedura può essere utile una dimostrazione seguita da pratica guidata; per sostenere argomentazione si può progettare un debate con fonti e criteri; per integrare prospettive si può usare un gruppo cooperativo con responsabilità individuale. La flipped classroom sposta una prima esposizione o preparazione fuori dalla lezione e riserva il tempo in presenza a elaborazione guidata: non equivale a inviare un video senza attività successiva. Un EAS organizza un episodio breve con preparazione, attività operativa e ristrutturazione/riflessione conclusiva. In ogni caso obiettivi, attività, supporti e verifica devono essere coerenti." }
+    ],
+    "contrasts": [
+      { "left": "Lavoro di gruppo", "right": "Cooperative learning", "difference": "Il primo indica che più persone lavorano insieme; il secondo progetta interdipendenza positiva, responsabilità individuale e struttura della collaborazione." },
+      { "left": "Discussione", "right": "Debate", "difference": "La discussione può essere libera; un debate assegna posizioni, turni, regole e criteri di argomentazione." },
+      { "left": "Scoperta guidata", "right": "Assenza di guida", "difference": "La scoperta didattica costruisce un percorso e offre risorse e domande; non abbandona gli studenti a tentativi casuali." }
+    ],
+    "case": {
+      "context": "Quattro studenti devono interpretare dati sperimentali. In un primo tentativo uno studente svolge tutti i calcoli mentre gli altri copiano il risultato.",
+      "analysis": ["Il prodotto è comune ma non c'è evidenza di responsabilità individuale.", "La ripartizione di compiti non assicura che ciascuno comprenda il processo.", "Il docente può rendere il contributo di ciascuno necessario e osservabile."],
+      "teacherMove": "Assegnare ruoli ruotabili, fare spiegare a ciascuno un passaggio e concludere con una domanda individuale di trasferimento.",
+      "avoid": "Usare il solo risultato del gruppo per concludere che ogni componente abbia appreso."
+    },
+    "retrieval": {
+      "question": "Quale elemento distingue il cooperative learning dal semplice lavoro in gruppo?",
+      "answer": "Una struttura intenzionale con interdipendenza positiva e responsabilità individuale, accompagnata da abilità sociali e revisione del lavoro."
+    }
+  },
+  {
+    "id": "curriculum-design",
+    "title": "6 · Progettare: dall'offerta della scuola al compito",
+    "subtitle": "Tenere insieme PTOF, curricolo, obiettivi, risultati attesi, attività ed evidenze.",
+    "topicIds": ["curriculum", "school-autonomy", "orientation"],
+    "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "PDF pp. 178-199 · Cap. 5: autonomia e curricoli" },
+      { "sourceId": "manual-facile", "locator": "PDF pp. 10-11 · indice: PTOF, curricolo, PECUP, risultati di apprendimento, programmazione, UD e UDA" }
+    ],
+    "map": {
+      "root": "Dalle finalità condivise a evidenze osservabili di apprendimento",
+      "branches": [
+        { "title": "Scuola", "nodes": ["autonomia", "contesto e priorità", "PTOF"], "relation": "Il PTOF esplicita l'identità e le scelte formative dell'istituzione." },
+        { "title": "Percorso", "nodes": ["curricolo", "competenze e obiettivi", "risultati attesi"], "relation": "La progettazione curricolare collega finalità, discipline, progressione e valutazione." },
+        { "title": "Unità e attività", "nodes": ["UD / UDA", "sequenza di attività", "materiali e inclusione"], "relation": "L'unità descrive un percorso coerente; la denominazione esatta dipende dal quadro adottato." },
+        { "title": "Verifica", "nodes": ["compito", "criteri", "evidenze"], "relation": "Le evidenze permettono di decidere che cosa è stato appreso e che cosa va riprogettato." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Le scale della progettazione", "body": "La progettazione opera a scale differenti. L'autonomia scolastica consente alla scuola di organizzare la propria offerta entro le norme; il PTOF la rende leggibile e collega identità, contesto, priorità e scelte formative. Il curricolo organizza il percorso di apprendimento e la progressione dei traguardi. La programmazione di classe e le unità rendono operative quelle scelte attraverso obiettivi, attività, tempi, risorse, adattamenti e criteri di osservazione. Un piano di lezione non sostituisce il PTOF e il PTOF non è il copione di una singola ora." },
+      { "heading": "Obiettivi, risultati e attività devono allinearsi", "body": "Prima si chiarisce che cosa lo studente dovrebbe saper fare; poi si decide quale evidenza lo dimostrerebbe; solo dopo si selezionano attività e materiali. Se l'obiettivo è argomentare una scelta con dati, una verifica che chiede solo di copiare una definizione non raccoglie l'evidenza adatta. In percorsi secondari è utile leggere gli esiti e i risultati di apprendimento in relazione all'indirizzo, alle discipline e alle competenze attese." },
+      { "heading": "UD, UDA e parole che non vanno improvvisate", "body": "I manuali distinguono unità didattica e unità didattica di apprendimento e mettono in evidenza l'attenzione dell'UDA ai risultati e alle competenze attese. Nella pratica scolastica le denominazioni e i formati possono dipendere dagli ordinamenti e dalle indicazioni adottate. All'esame conviene rispondere al significato esplicitato dal quesito, non attribuire a un'etichetta una definizione universale non presente nell'atto o nel programma di riferimento." }
+    ],
+    "contrasts": [
+      { "left": "PTOF", "right": "Piano di lezione", "difference": "Il PTOF è il documento di identità e programmazione dell'offerta formativa della scuola; il piano di lezione organizza un intervento didattico circoscritto." },
+      { "left": "Curricolo", "right": "Elenco di contenuti", "difference": "Il curricolo connette traguardi, progressione, discipline e valutazione; un elenco di argomenti non rende esplicite queste relazioni." },
+      { "left": "Obiettivo", "right": "Attività", "difference": "L'obiettivo descrive l'apprendimento atteso; l'attività è una possibile occasione per svilupparlo e raccogliere evidenze." },
+      { "left": "UD", "right": "UDA", "difference": "I manuali distinguono unità didattica e unità didattica di apprendimento, collegando l'UDA a risultati e competenze; verifica sempre il lessico e il formato adottati nel contesto della traccia." }
+    ],
+    "case": {
+      "context": "Un consiglio vuole sviluppare la capacità di interpretare fonti storiche e argomentare conclusioni. Propone un'attività di confronto tra fonti e poi una presentazione motivata.",
+      "analysis": ["L'obiettivo riguarda interpretazione e argomentazione, non solo esposizione orale.", "Le attività devono consentire a ogni studente di lavorare sulle fonti e motivare le conclusioni.", "La verifica deve rendere visibili qualità delle prove, coerenza e uso dei criteri."],
+      "teacherMove": "Definire prima criteri e livelli di evidenza, offrire una breve attività di modellamento e raccogliere sia il prodotto sia una traccia individuale del ragionamento.",
+      "avoid": "Confondere il prodotto finale (presentazione) con l'obiettivo di apprendimento o pensare che il PTOF descriva ogni singolo passaggio della lezione."
+    },
+    "retrieval": {
+      "question": "Qual è la direzione logica per allineare progettazione e valutazione?",
+      "answer": "Chiarire l'apprendimento atteso, stabilire quale evidenza lo dimostra, progettare attività e supporti coerenti, poi raccogliere e interpretare le evidenze."
+    }
+  },
+  {
+    "id": "assessment-evidence",
+    "title": "7 · Osservazione e valutazione: decidere a partire dalle evidenze",
+    "subtitle": "Distinguere funzione, tempo e uso della valutazione; trasformare l'errore in informazione utile.",
+    "topicIds": ["assessment", "school-evaluation", "school-agencies"],
+    "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "Indice PDF pp. 4-5, Cap. 10 §10.3; valutazione degli studenti, PDF p. 458" },
+      { "sourceId": "manual-facile", "locator": "Indice PDF p. 12 · osservazione didattica e valutazione, pp. 324-326" }
+    ],
+    "map": {
+      "root": "Raccogliere evidenze → interpretarle rispetto ai criteri → decidere il passo successivo",
+      "branches": [
+        { "title": "Osservare", "nodes": ["domanda e focus", "strumento e contesto", "registrazione delle evidenze"], "relation": "L'osservazione è più affidabile quando scopo e indicatori sono espliciti." },
+        { "title": "Valutare per funzione", "nodes": ["diagnostica", "formativa", "sommativa"], "relation": "La funzione si riconosce da quando e per quale decisione si raccolgono le evidenze." },
+        { "title": "Rendere trasparenti i criteri", "nodes": ["obiettivo", "rubrica o criteri", "feedback e revisione"], "relation": "Il feedback utile indica il divario e il prossimo passo praticabile." },
+        { "title": "Migliorare il sistema", "nodes": ["autovalutazione d'istituto", "priorità", "azioni e verifica"], "relation": "Il SNV e l'analisi dei dati sostengono processi di miglioramento, non classifiche fini a se stesse." }
+      ]
+    },
+    "lessons": [
+      { "heading": "La valutazione si definisce dalla funzione", "body": "Una valutazione diagnostica iniziale aiuta a rilevare prerequisiti e bisogni; quella formativa accompagna il percorso e informa decisioni su feedback, strategie e prossimi passi; quella sommativa sintetizza gli esiti di una fase rispetto ai criteri previsti. La stessa prova può contribuire a più usi, ma il suo ruolo dipende da come i risultati vengono interpretati e utilizzati. Per questo il distrattore tipico scambia “in itinere per migliorare” con “finale per sintetizzare”." },
+      { "heading": "Osservare non vuol dire impressionare", "body": "L'osservazione didattica parte da un focus: per esempio, come lo studente seleziona le informazioni o chiede aiuto. Indicatori, griglie, note descrittive e raccolta di prodotti consentono di rendere il dato più condivisibile. Si distingue ciò che si è osservato dall'interpretazione e si triangolano evidenze quando una decisione importante non può basarsi su un solo episodio." },
+      { "heading": "Feedback, criteri e miglioramento", "body": "Un feedback formativo chiarisce quale criterio è stato raggiunto, quale divario resta e quale azione concreta può compiere lo studente. Una rubrica rende leggibili dimensioni e livelli, ma non è una scorciatoia per attribuire un voto automatico senza giudizio professionale. A livello d'istituto, il Sistema Nazionale di Valutazione e i processi di autovalutazione collegano dati, priorità di miglioramento, azioni e verifica successiva; il programma richiama anche INVALSI e INDIRE per compiti e finalità." }
+    ],
+    "contrasts": [
+      { "left": "Formativa", "right": "Sommativa", "difference": "La funzione formativa usa evidenze durante il percorso per decidere come migliorare; quella sommativa sintetizza gli esiti al termine di una fase." },
+      { "left": "Osservazione", "right": "Interpretazione", "difference": "“Ha riletto il testo due volte” è una descrizione; “non è motivato” è un'interpretazione che richiede ulteriori evidenze." },
+      { "left": "Feedback", "right": "Giudizio generico", "difference": "Il feedback indica criterio, evidenza e prossimo passo; “bravo” o “studia di più” non dicono come progredire." }
+    ],
+    "case": {
+      "context": "Dopo il primo paragrafo argomentativo, la docente annota che molti studenti formulano un'opinione ma non la sostengono con prove. Propone un esempio modellato e fa rivedere il paragrafo.",
+      "analysis": ["Il compito intermedio fornisce evidenze su un obiettivo specifico.", "Il feedback nomina il divario tra tesi e prova.", "La revisione è l'azione didattica che mette alla prova se il feedback è stato compreso."],
+      "teacherMove": "Condividere il criterio, mostrare un esempio e raccogliere la versione rivista per verificare il miglioramento.",
+      "avoid": "Registrare soltanto un punteggio finale quando l'evidenza raccolta serve a modificare l'insegnamento."
+    },
+    "retrieval": {
+      "question": "Una verifica intermedia viene usata per cambiare l'attività successiva: quale funzione valutativa prevale?",
+      "answer": "Formativa: l'evidenza in itinere orienta le decisioni didattiche e i passi successivi dell'apprendimento."
+    }
+  },
+  {
+    "id": "inclusive-teaching",
+    "title": "8 · Inclusione: progettare partecipazione e accesso",
+    "subtitle": "Collegare profilo, barriere, obiettivi, strumenti e collaborazione professionale.",
+    "topicIds": ["inclusive-teaching", "dsa-bes", "inclusion-disability", "inclusion-background"],
+    "sourceIds": ["syllabus", "patterns", "reverse-engineering", "manual-edises", "manual-maps"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "Indice PDF p. 4 · Cap. 9: disabilità, DSA, BES e strategie didattiche" },
+      { "sourceId": "manual-maps", "locator": "Parte III, Cap. 10 · mappe e quiz di ripasso su inclusione e BES (indice PDF p. 3)" }
+    ],
+    "map": {
+      "root": "Osservare il bisogno e la barriera → scegliere supporto e obiettivo → verificare partecipazione e apprendimento",
+      "branches": [
+        { "title": "Progettazione", "nodes": ["obiettivi espliciti", "barriere e facilitatori", "opzioni e supporti"], "relation": "Si interviene sull'accesso e sulla partecipazione senza abbassare automaticamente le attese." },
+        { "title": "DSA", "nodes": ["profilo funzionale", "strumenti compensativi", "misure dispensative"], "relation": "La scelta va collegata al bisogno e alla documentazione prevista, non applicata a prescindere." },
+        { "title": "Disabilità", "nodes": ["progetto educativo", "PEI e corresponsabilità", "contesto e partecipazione"], "relation": "La progettazione è collegiale e considera il funzionamento nei contesti e le risorse disponibili." },
+        { "title": "Altri BES e contesti", "nodes": ["bisogni diversi", "continuità e relazioni", "coordinamento della scuola"], "relation": "La personalizzazione si fonda su osservazione, confronto professionale e riferimenti vigenti." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Inclusione come progettazione, non come aggiunta tardiva", "body": "Una prospettiva inclusiva cerca le condizioni che facilitano o ostacolano presenza, partecipazione e apprendimento. Prima di scegliere un supporto il docente chiarisce l'obiettivo e osserva in quale passaggio si manifesta la barriera. Le opzioni possono riguardare accesso alle informazioni, tempi, modalità di risposta, materiali e organizzazione; vanno poi verificate sulle evidenze. Individualizzare significa modulare interventi per sostenere apprendimenti e traguardi; personalizzare valorizza anche caratteristiche e potenzialità del percorso. I termini vanno letti nel contesto normativo o didattico del quesito." },
+      { "heading": "DSA: compensare e dispensare sono azioni diverse", "body": "La Legge 170/2010 e le Linee guida del D.M. 5669/2011 sono riferimenti indicati nel programma. Uno strumento compensativo facilita o sostiene una prestazione coinvolta dalla difficoltà: per esempio, la sintesi vocale può consentire di accedere al testo. Una misura dispensativa esonera da una specifica attività non essenziale rispetto all'obiettivo: l'esempio discusso nelle tracce è evitare la lettura ad alta voce. L'appropriatezza dipende dal profilo, dall'obiettivo, dalla documentazione e dalla normativa: gli esempi non sono prescrizioni automatiche per tutti." },
+      { "heading": "Disabilità, PEI e responsabilità collegiale", "body": "Il programma richiama la Legge 104/1992, il D.lgs. 66/2017, il modello nazionale di PEI del D.I. 182/2020 e la modifica del D.I. 153/2023, oltre al D.lgs. 62/2024 sulla condizione di disabilità e il progetto di vita. In un caso d'esame individua con precisione quale livello viene chiesto: quadro dei diritti, inclusione scolastica, modello PEI o valutazione multidimensionale. La progettazione richiede corresponsabilità e collaborazione fra figure e famiglia secondo i ruoli stabiliti." },
+      { "heading": "BES: partire dalla situazione concreta", "body": "La categoria BES richiama bisogni educativi differenti, non un'unica diagnosi né una procedura identica per ogni studente. Nel programma compaiono anche studenti provenienti da contesti migratori, fuori dalla famiglia d'origine, adottati e studenti ospedalizzati o in istruzione domiciliare. La scuola analizza il bisogno e le barriere, attiva le risorse pertinenti e coordina l'intervento nel rispetto dei riferimenti applicabili." }
+    ],
+    "contrasts": [
+      { "left": "Strumento compensativo", "right": "Misura dispensativa", "difference": "Il primo facilita o sostituisce una prestazione; la seconda esonera da una specifica attività. La scelta deve essere coerente con bisogno e obiettivo." },
+      { "left": "Individualizzare", "right": "Personalizzare", "difference": "La prima modula interventi per sostenere l'apprendimento; la seconda valorizza caratteristiche, potenzialità e percorso. L'uso preciso va verificato nel contesto." },
+      { "left": "PEI", "right": "PDP per DSA", "difference": "Sono strumenti distinti, collegati a profili e quadri normativi differenti; il caso richiede di riconoscere quale situazione e quale documento sono effettivamente in gioco." }
+    ],
+    "case": {
+      "context": "Uno studente comprende una spiegazione ascoltata ma perde informazioni quando deve decodificare un testo lungo. Il docente vuole verificare la comprensione del contenuto, non la velocità di lettura.",
+      "analysis": ["Si distingue l'obiettivo disciplinare dalla prestazione strumentale che crea la barriera.", "La sintesi vocale è un esempio possibile di supporto compensativo citato nei materiali, se coerente con il profilo e la documentazione.", "L'esito va osservato e discusso nel percorso previsto, non dato per scontato."],
+      "teacherMove": "Confrontare il bisogno con il piano/documento applicabile, usare lo strumento previsto e verificare se consente allo studente di dimostrare la comprensione richiesta.",
+      "avoid": "Confondere uno strumento compensativo con una dispensa o applicare una misura senza collegarla al bisogno e all'obiettivo."
+    },
+    "retrieval": {
+      "question": "Una sintesi vocale facilita l'accesso a un testo; evitare la lettura ad alta voce esonera da un'attività. Qual è la distinzione?",
+      "answer": "La sintesi vocale è un esempio di strumento compensativo; la dispensa dalla lettura ad alta voce è un esempio di misura dispensativa."
+    }
+  },
+  {
+    "id": "school-system",
+    "title": "9 · Normativa e istituzione scolastica: orientarsi nei riferimenti",
+    "subtitle": "Leggere gli atti per oggetto, destinatari e funzione; collegare norma e decisione scolastica.",
+    "topicIds": ["school-law", "school-cycles", "school-governance", "teacher-profession", "school-agencies"],
+    "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "Indice PDF pp. 5-7 · Parte II: legislazione scolastica, autonomia, organi, docente, studenti BES e amministrazione" },
+      { "sourceId": "manual-facile", "locator": "PDF pp. 10-11 · indice: cronologia e mappa tematica delle fonti, autonomia, organizzazione e organi collegiali" }
+    ],
+    "map": {
+      "root": "Caso concreto → ambito giuridico → fonte vigente → soggetto competente → effetto",
+      "branches": [
+        { "title": "Principi e sistema", "nodes": ["Costituzione", "diritto all'istruzione", "ordinamenti"], "relation": "Colloca il quesito nel livello di sistema e nel ciclo interessato." },
+        { "title": "Autonomia e governance", "nodes": ["D.P.R. 275/1999", "PTOF e progettazione", "organi e partecipazione"], "relation": "Distingui l'autonomia della scuola, i documenti collegiali e i compiti dei soggetti." },
+        { "title": "Norme e aggiornamento", "nodes": ["numero e data", "oggetto", "modifiche successive"], "relation": "Una norma va letta nella versione vigente e per lo specifico ambito che disciplina." },
+        { "title": "Valutazione e miglioramento", "nodes": ["SNV · D.P.R. 80/2013", "INVALSI e INDIRE", "evidenze e azioni"], "relation": "Usa i dati per comprendere processi e migliorare; non confondere enti, strumenti e fini." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Una procedura per i quesiti normativi", "body": "Non memorizzare gli atti come numeri isolati. Parti dal fatto descritto e classificalo: autonomia, ordinamento di un ciclo, valutazione, inclusione, governance, stato giuridico o documento europeo. Identifica quindi l'atto candidato per titolo e oggetto; verifica data, livello normativo, destinatari e possibili modifiche successive. Infine controlla che l'opzione risponda proprio alla domanda: una fonte può essere pertinente al tema generale ma non alla funzione specifica." },
+      { "heading": "L'autonomia scolastica è un potere regolato", "body": "Il programma collega autonomia scolastica e D.P.R. 275/1999 e richiama la Legge 107/2015. L'autonomia opera entro principi, ordinamenti e norme nazionali; non significa che ogni istituzione possa derogare liberamente alle regole. Il PTOF rende esplicite le scelte dell'offerta formativa. Governance e organi collegiali riguardano ruoli, partecipazione e decisioni istituzionali, non la sola gestione della lezione." },
+      { "heading": "Famiglie normative: collegare atto, ambito e decisione", "body": "Per l'autonomia il programma cita il D.P.R. 275/1999 e la Legge 107/2015; per il Sistema Nazionale di Valutazione il D.P.R. 80/2013; per DSA la Legge 170/2010 e il D.M. 5669/2011; per educazione civica la Legge 92/2019 e le Linee guida del D.M. 183/2024; per orientamento il D.M. 328/2022; per STEM il D.M. 184/2023; per formazione e prova dei docenti neoassunti il D.M. 226/2022. Il programma comprende inoltre atti specifici sui cicli, sugli esami e sull'inclusione. Non basta memorizzare l'abbinamento numero-tema: chiediti quale decisione o quale soggetto l'atto regola e se sono previste modifiche successive." },
+      { "heading": "Fonti numerose: costruire famiglie e verificare la vigenza", "body": "L'Allegato 2-ter comprende atti su cicli, esami, professionali, tecnici, licei, educazione civica, orientamento, STEM, inclusione, formazione docente e documenti europei. Per ciascun gruppo costruisci una scheda con: titolo breve, oggetto, destinatari, data, relazione con altri atti e domanda-tipo. I riferimenti del programma possono essere integrati o modificati: una scheda storica non sostituisce il controllo della versione vigente." }
+    ],
+    "contrasts": [
+      { "left": "Legge", "right": "D.P.R. regolamentare", "difference": "Sono tipi e livelli di fonte differenti. Riconoscere tema e titolo non basta: occorre identificare l'atto specificamente richiesto." },
+      { "left": "Autonomia", "right": "Arbitrio", "difference": "L'autonomia organizza scelte entro il quadro normativo e gli ordinamenti; non autorizza a ignorarli." },
+      { "left": "INVALSI / INDIRE", "right": "Sistema Nazionale di Valutazione", "difference": "Il SNV è la cornice di sistema richiamata dal D.P.R. 80/2013; INVALSI e INDIRE hanno compiti e finalità da riconoscere senza scambiarne i ruoli." }
+    ],
+    "case": {
+      "context": "In un quesito si chiede il regolamento che disciplina l'autonomia delle istituzioni scolastiche. Tra le alternative compaiono un decreto sul Sistema Nazionale di Valutazione e una legge sulla valutazione.",
+      "analysis": ["Il sostantivo “autonomia” è l'indizio sull'oggetto, non una parola generica legata alla scuola.", "Occorre associare l'oggetto al D.P.R. 275/1999, descritto nel programma come regolamento sull'autonomia.", "Le alternative possono essere atti scolastici reali ma riferiti a funzioni diverse."],
+      "teacherMove": "Confrontare titolo e oggetto della fonte e scartare gli atti che appartengono a un altro ambito, pur essendo normativamente plausibili.",
+      "avoid": "Scegliere una norma solo perché è recente o perché contiene nel titolo la parola “valutazione”."
+    },
+    "retrieval": {
+      "question": "Qual è il riferimento del programma per il regolamento sull'autonomia scolastica?",
+      "answer": "Il D.P.R. 8 marzo 1999, n. 275."
+    }
+  },
+  {
+    "id": "digital-learning",
+    "title": "10 · Tecnologie, cittadinanza digitale e IA",
+    "subtitle": "Scegliere lo strumento per il compito didattico, non il compito per lo strumento.",
+    "topicIds": ["digital-pedagogy", "digital-citizenship", "digital-frameworks", "school-ai"],
+    "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
+    "reading": [
+      { "sourceId": "manual-edises", "locator": "PDF pp. 200-238 · Cap. 6: libri digitali, risorse, LIM e ambienti di apprendimento" },
+      { "sourceId": "manual-facile", "locator": "PDF pp. 11-12 · indice: TIC, media, tecnologie, inclusione e strumenti didattici digitali" }
+    ],
+    "map": {
+      "root": "Obiettivo → attività → affordance dello strumento → accessibilità e sicurezza → evidenza",
+      "branches": [
+        { "title": "Funzione didattica", "nodes": ["creare", "collaborare", "esercitarsi o documentare"], "relation": "Il tool si sceglie in base all'azione cognitiva e al prodotto atteso." },
+        { "title": "Ambiente", "nodes": ["sincrono o asincrono", "interazione", "feedback e accesso"], "relation": "Organizzazione, consegne e accessibilità contano quanto l'applicazione." },
+        { "title": "Cittadinanza e sicurezza", "nodes": ["identità e dati", "condivisione", "comportamento responsabile"], "relation": "Prevedi regole, destinatari, permessi e protezione dei dati." },
+        { "title": "Quadri digitali", "nodes": ["DigComp 3.0", "DigCompEdu", "linee guida IA scuola"], "relation": "Distingui competenze per cittadini, competenze professionali dei docenti e indicazioni sull'IA." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Partire dall'attività cognitiva", "body": "La competenza digitale per l'insegnamento non è un catalogo di marchi. Chiediti quale azione vuoi rendere possibile: raccogliere idee in modo asincrono, co-scrivere, costruire una mappa, esercitarsi con feedback, documentare un percorso o presentare un prodotto. Poi verifica se lo strumento permette davvero quell'azione, se è accessibile agli studenti, quali dati raccoglie e come si integra nel percorso. Un caso d'uso MIM può proporre strumenti reali come distrattori: bisogna scegliere la funzione, non il nome più noto." },
+      { "heading": "Ambienti e cittadinanza digitale", "body": "Un ambiente digitale comprende strumenti, regole di partecipazione, materiali, relazioni e tempi. Nella didattica asincrona servono consegne chiare, possibilità di contribuire in momenti diversi e occasioni di restituzione; non basta caricare una risorsa. Cittadinanza e sicurezza comprendono gestione responsabile di identità, dati personali, licenze e condivisioni. Prima della pubblicazione si considerano pubblico, permessi, finalità e informazioni contenute nel prodotto." },
+      { "heading": "DigComp, DigCompEdu e intelligenza artificiale", "body": "L'Allegato 2-ter distingue DigComp 3.0, quadro per le competenze digitali dei cittadini, da DigCompEdu, quadro per docenti e formatori. Cita inoltre le Linee guida per l'introduzione dell'IA nelle istituzioni scolastiche adottate con D.M. 166/2025. Nei quesiti normativi si riconoscono titolo e ambito dell'atto; nell'uso didattico concreto si consulta la versione vigente e si rispettano le indicazioni istituzionali applicabili, senza attribuire a uno strumento garanzie che la fonte non documenta." }
+    ],
+    "contrasts": [
+      { "left": "DigComp 3.0", "right": "DigCompEdu", "difference": "Il primo è il quadro europeo delle competenze digitali per i cittadini; il secondo riguarda le competenze digitali di docenti e formatori." },
+      { "left": "Strumento digitale", "right": "Metodologia didattica", "difference": "Il tool è una risorsa; la metodologia è l'organizzazione intenzionale di obiettivi, attività, interazioni e valutazione." },
+      { "left": "Asincrono", "right": "Senza progettazione", "difference": "Asincrono significa che i partecipanti non devono interagire nello stesso momento; restano necessari consegne, tempi, accessibilità e feedback." }
+    ],
+    "case": {
+      "context": "Una classe deve costruire una mappa concettuale comune, raccogliendo contributi anche da studenti assenti durante la lezione.",
+      "analysis": ["L'obiettivo è una rappresentazione condivisa, non una gara di rapidità.", "Servono contributi asincroni e possibilità di vedere e collegare le idee dei compagni.", "Permessi di accesso e dati condivisi vanno considerati prima di pubblicare."],
+      "teacherMove": "Selezionare uno strumento collaborativo adatto alle mappe, dare una struttura iniziale, definire le regole di partecipazione e concludere con una sintesi del gruppo.",
+      "avoid": "Scegliere un'app soltanto perché popolare o confondere gestione di progetti con costruzione di mappe."
+    },
+    "retrieval": {
+      "question": "In un caso d'uso digitale, che cosa deve guidare la scelta dello strumento?",
+      "answer": "L'obiettivo di apprendimento e l'attività cognitiva richiesta, verificando che le funzioni, l'accessibilità e le condizioni di sicurezza siano adeguate."
+    }
+  },
+  {
+    "id": "english-b2",
+    "title": "11 · Inglese B2: leggere il contesto e scegliere la forma",
+    "subtitle": "Una strategia verificabile per reading comprehension e use of English.",
+    "topicIds": ["english-reading", "english-use"],
+    "sourceIds": ["patterns", "blueprint"],
+    "reading": [
+      { "sourceId": "patterns", "locator": "Analisi delle tracce: brevi reading, completamento contestuale, connettivi, phrasal verbs e periodi ipotetici" }
+    ],
+    "map": {
+      "root": "Capire il significato → verificare il contesto → controllare grammatica e collocazioni",
+      "branches": [
+        { "title": "Reading", "nodes": ["idea principale", "evidenza nel testo", "inferenza prudente"], "relation": "Ogni risposta deve essere sostenuta da una frase o da una relazione nel brano." },
+        { "title": "Grammar", "nodes": ["tempo e riferimento", "struttura della frase", "concordanza"], "relation": "Controlla la forma richiesta prima di valutare quale opzione suona più naturale." },
+        { "title": "Lessico", "nodes": ["phrasal verb", "connettivo", "significato nel contesto"], "relation": "La parola deve funzionare sia grammaticalmente sia semanticamente." }
+      ]
+    },
+    "lessons": [
+      { "heading": "Reading: la prova viene dal testo", "body": "Leggi il brano per ricostruire argomento e punto di vista; poi torna alla frase collegata alla domanda. Distingui informazione esplicita, inferenza plausibile e opinione non supportata. Un distrattore tipico riprende una parola del testo ma altera il rapporto logico o esagera con “always”, “never” o “all”. Confronta l'opzione con la prova testuale e scarta ciò che contraddice o va oltre il brano." },
+      { "heading": "Use of English: forma più significato", "body": "Per completare una frase, individua prima il rapporto logico (contrasto, causa, condizione), poi controlla la struttura grammaticale e infine verifica la collocazione. Nei periodi ipotetici il tempo verbale dipende dal significato: per una condizione passata non avvenuta con risultato passato si usa tipicamente past perfect nella if-clause e would have più participio nel risultato. Per i phrasal verbs il contesto restringe il significato: tradurre una sola parola non basta." }
+    ],
+    "contrasts": [
+      { "left": "Inference", "right": "Assumption", "difference": "L'inferenza si appoggia a indizi del testo; l'assunzione aggiunge informazioni che il brano non autorizza." },
+      { "left": "Nevertheless", "right": "Because", "difference": "Nevertheless introduce un contrasto; because introduce una causa." },
+      { "left": "Third conditional", "right": "Second conditional", "difference": "Il third conditional valuta una condizione passata non realizzata e il suo esito; il second conditional presenta una condizione ipotetica o improbabile nel presente/futuro." }
+    ],
+    "case": {
+      "context": "Un brano dice che un'attività era facoltativa e che la scuola ha chiesto agli studenti se li avesse aiutati a concentrarsi. Un'opzione afferma che tutti erano obbligati a partecipare.",
+      "analysis": ["“Optional” esclude l'obbligo.", "La domanda della scuola non prova ancora che l'attività abbia funzionato per tutti.", "La risposta deve mantenere il grado di certezza espresso nel testo."],
+      "teacherMove": "Sottolineare le parole che esprimono modalità e quantità, poi verificare se ogni opzione le conserva.",
+      "avoid": "Scegliere un'opzione solo perché ripete il tema generale del brano."
+    },
+    "retrieval": {
+      "question": "Come si sceglie un connettivo tra “nevertheless” e “because”?",
+      "answer": "Si identifica la relazione logica: contrasto o concessione richiede “nevertheless”; una causa richiede “because”."
+    }
+  }
+]

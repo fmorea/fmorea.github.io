@@ -86,8 +86,12 @@
     var expectedTotal = data.blueprint.questionsPerAttempt;
     var questionIds = new Set();
     var topicIds = new Set(data.knowledge.topics.map(function (topic) { return topic.id; }));
-    var cardIds = new Set(data.cards.map(function (card) { return card.id; }));
+    if (topicIds.size !== data.knowledge.topics.length) errors.push("ID argomento duplicati nella mappa del programma.");
     var sourceIds = new Set(data.knowledge.sources.map(function (source) { return source.id; }));
+    if (sourceIds.size !== data.knowledge.sources.length) errors.push("ID fonte duplicati nella mappa del programma.");
+    var cardIds = new Set(data.cards.map(function (card) { return card.id; }));
+    if (cardIds.size !== data.cards.length) errors.push("ID scheda rapida duplicati.");
+    var unitIds = new Set();
     var questionCounts = {};
 
     data.blueprint.domains.forEach(function (domain) {
@@ -128,6 +132,29 @@
     data.knowledge.topics.forEach(function (topic) {
       if (!data.cards.some(function (card) { return card.topicId === topic.id; })) {
         errors.push("Scheda di teoria mancante per l'argomento " + topic.id);
+      }
+    });
+    data.units.forEach(function (unit) {
+      if (unitIds.has(unit.id)) errors.push("ID unità teorica duplicato: " + unit.id);
+      unitIds.add(unit.id);
+      if (!unit.subtitle || !unit.map || !unit.map.root || !Array.isArray(unit.map.branches) ||
+          !unit.lessons || !unit.contrasts || !unit.case || !unit.retrieval) {
+        errors.push("Struttura didattica incompleta nell'unità " + unit.id);
+      }
+      if (!Array.isArray(unit.topicIds) || unit.topicIds.length === 0) {
+        errors.push("Argomenti mancanti nell'unità " + unit.id);
+      }
+      (unit.topicIds || []).forEach(function (topicId) {
+        if (!topicIds.has(topicId)) errors.push("Argomento non riconosciuto nell'unità " + unit.id + ": " + topicId);
+      });
+      (unit.sourceIds || []).concat((unit.reading || []).map(function (item) { return item.sourceId; }))
+        .forEach(function (sourceId) {
+          if (!sourceIds.has(sourceId)) errors.push("Fonte non riconosciuta nell'unità " + unit.id + ": " + sourceId);
+        });
+    });
+    data.knowledge.topics.forEach(function (topic) {
+      if (!data.units.some(function (unit) { return unit.topicIds.indexOf(topic.id) !== -1; })) {
+        errors.push("Unità teorica mancante per l'argomento " + topic.id);
       }
     });
 
@@ -250,7 +277,6 @@
       return '<div class="empty-recommendations">Completa una simulazione o un quiz di rinforzo: qui compariranno gli argomenti da ripassare in base ai tuoi errori.</div>';
     }
     return items.slice(0, limit).map(function (item) {
-      var card = data.cards.find(function (studyCard) { return studyCard.topicId === item.topic.id; });
       var patternNames = {
         "situational-transfer": "Applicazione a uno scenario",
         "author-concept": "Abbinamento autore e concetto",
@@ -272,8 +298,8 @@
         escapeHtml(getDomain(item.topic.domain).label) + '</span><h3>' +
         escapeHtml(item.topic.label) + '</h3><p>' + item.errors + " errori o omissioni su " +
         item.record.seen + " risposte registrate.</p>" + patternNote +
-        (card ? '<button class="button" type="button" data-action="open-card" data-card-id="' +
-          escapeHtml(card.id) + '">Ripassa la scheda</button>' : "") +
+        '<button class="button" type="button" data-action="open-topic" data-topic-id="' +
+        escapeHtml(item.topic.id) + '">Apri l’unità di teoria</button>' +
         "</article>";
     }).join("");
   }
@@ -293,6 +319,8 @@
     var selected = select.value || "all";
     var options = data.blueprint.domains.map(function (domain) {
       return '<optgroup label="' + escapeHtml(domain.label) + '">' +
+        '<option value="' + escapeHtml(domain.id) + '">Tutto l’ambito · ' +
+        escapeHtml(domain.label) + "</option>" +
         data.knowledge.topics.filter(function (topic) { return topic.domain === domain.id; })
           .map(function (topic) {
             return '<option value="' + escapeHtml(topic.id) + '">' + escapeHtml(topic.label) + "</option>";
@@ -300,6 +328,119 @@
     }).join("");
     select.innerHTML = '<option value="all">Tutti gli ambiti</option>' + options;
     select.value = selected;
+  }
+
+  function renderCourseMap() {
+    byId("course-map").innerHTML = data.blueprint.domains.map(function (domain) {
+      var topics = data.knowledge.topics.filter(function (topic) { return topic.domain === domain.id; });
+      var unitCount = data.units.filter(function (unit) {
+        return unit.topicIds.some(function (topicId) {
+          return topics.some(function (topic) { return topic.id === topicId; });
+        });
+      }).length;
+      return '<button class="course-map-item" type="button" data-action="filter-domain" data-domain-id="' +
+        escapeHtml(domain.id) + '"><strong>' + escapeHtml(domain.label) + "</strong><span>" +
+        unitCount + " unità · " + topics.length + " nuclei</span></button>";
+    }).join("");
+  }
+
+  function renderTheoryUnit(unit) {
+    var mapBranches = unit.map.branches.map(function (branch) {
+      return '<section class="theory-map-branch"><h3>' + escapeHtml(branch.title) +
+        '</h3><div class="theory-map-nodes">' + branch.nodes.map(function (node) {
+          return '<span class="theory-map-node">' + escapeHtml(node) + "</span>";
+        }).join("") + "</div><p>" + escapeHtml(branch.relation) + "</p></section>";
+    }).join("");
+    var lessons = unit.lessons.map(function (lesson) {
+      return '<section class="theory-lesson"><h3>' + escapeHtml(lesson.heading) +
+        "</h3><p>" + escapeHtml(lesson.body) + "</p></section>";
+    }).join("");
+    var contrasts = unit.contrasts.map(function (contrast) {
+      return '<div class="contrast-row"><strong>' + escapeHtml(contrast.left) +
+        "</strong><strong>" + escapeHtml(contrast.right) +
+        "</strong><span>" + escapeHtml(contrast.difference) + "</span></div>";
+    }).join("");
+    var caseSteps = unit.case.analysis.map(function (step) {
+      return "<li>" + escapeHtml(step) + "</li>";
+    }).join("");
+    var readings = (unit.reading || []).map(function (reading) {
+      var source = getSource(reading.sourceId);
+      if (!source) return "";
+      return '<li><a href="' + escapeHtml(source.path) +
+        '" target="_blank" rel="noopener">' + escapeHtml(source.label) +
+        "</a><span> · " + escapeHtml(reading.locator) + "</span></li>";
+    }).join("");
+    var cards = data.cards.filter(function (card) {
+      return unit.topicIds.indexOf(card.topicId) !== -1;
+    }).map(function (card) {
+      return '<article class="study-card"><span class="domain-pill">' +
+        escapeHtml(getTopic(card.topicId).label) + "</span><h3>" + escapeHtml(card.title) + "</h3>" +
+        '<p><span class="card-label">In breve</span>' + escapeHtml(card.takeaway) + "</p>" +
+        '<p><span class="card-label">Attenzione a non confondere</span>' + escapeHtml(card.confusion) + "</p>" +
+        '<p><span class="card-label">Scenario in classe</span>' + escapeHtml(card.scenario) + "</p></article>";
+    }).join("");
+    var domainNames = Array.from(new Set(unit.topicIds.map(function (topicId) {
+      return getDomain(getTopic(topicId).domain).label;
+    })));
+
+    return '<details class="theory-unit" id="' + escapeHtml(unit.id) + '">' +
+      '<summary class="theory-unit-summary"><div><span class="eyebrow">' +
+      escapeHtml(domainNames.join(" · ")) + '</span><h2>' + escapeHtml(unit.title) +
+      "</h2><p>" + escapeHtml(unit.subtitle) + "</p></div></summary>" +
+      '<div class="theory-unit-body"><section class="theory-map" aria-label="Mappa concettuale">' +
+      '<div class="theory-map-root">' + escapeHtml(unit.map.root) + "</div>" +
+      '<div class="theory-map-branches">' + mapBranches + "</div></section>" +
+      '<div class="theory-lessons">' + lessons + "</div>" +
+      '<h3 class="theory-section-heading">Distinzioni da tenere ferme</h3>' +
+      '<div class="contrast-list">' + contrasts + "</div>" +
+      '<h3 class="theory-section-heading">Caso ragionato</h3>' +
+      '<section class="case-panel"><p><strong>Situazione.</strong> ' + escapeHtml(unit.case.context) +
+      "</p><ol>" + caseSteps + "</ol><p class=\"case-move\"><strong>Mossa didattica.</strong> " +
+      escapeHtml(unit.case.teacherMove) + '</p><p class="case-avoid"><strong>Evita.</strong> ' +
+      escapeHtml(unit.case.avoid) + "</p></section>" +
+      '<section class="recall-panel"><h3>Richiamo attivo</h3><p><strong>' +
+      escapeHtml(unit.retrieval.question) + '</strong></p><details class="answer-toggle"><summary>Mostra la risposta e controlla il ragionamento</summary><p>' +
+      escapeHtml(unit.retrieval.answer) + "</p></details></section>" +
+      (readings ? '<section class="theory-sources"><h3>Da dove proseguire nei materiali</h3><ul class="theory-reading-list">' +
+        readings + "</ul></section>" : "") +
+      (cards ? '<details class="rapid-review rapid-review-inline"><summary>Richiami rapidi di questo argomento</summary>' +
+        '<div class="study-grid">' + cards + "</div></details>" : "") +
+      "</div></details>";
+  }
+
+  function renderStudyUnits(focusTopicId) {
+    var filter = focusTopicId || byId("topic-filter").value;
+    var search = byId("card-search").value.trim().toLocaleLowerCase("it");
+    var units = data.units.filter(function (unit) {
+      var unitTopics = unit.topicIds.map(getTopic);
+      var matchesFilter = filter === "all" || unit.topicIds.indexOf(filter) !== -1 ||
+        unitTopics.some(function (topic) { return topic.domain === filter; });
+      var searchable = [unit.title, unit.subtitle, unit.map.root]
+        .concat(unit.map.branches.map(function (branch) {
+          return [branch.title, branch.relation].concat(branch.nodes).join(" ");
+        }))
+        .concat(unit.lessons.map(function (lesson) { return lesson.heading + " " + lesson.body; }))
+        .concat(unit.contrasts.map(function (item) { return item.left + " " + item.right + " " + item.difference; }))
+        .concat([unit.case.context, unit.case.teacherMove, unit.case.avoid, unit.retrieval.question, unit.retrieval.answer])
+        .concat(data.cards.filter(function (card) {
+          return unit.topicIds.indexOf(card.topicId) !== -1;
+        }).map(function (card) {
+          return [card.title, card.takeaway, card.confusion, card.scenario].join(" ");
+        }))
+        .join(" ").toLocaleLowerCase("it");
+      return matchesFilter && (!search || searchable.indexOf(search) !== -1);
+    });
+    byId("study-unit-list").innerHTML = units.length
+      ? units.map(renderTheoryUnit).join("")
+      : '<div class="empty-recommendations">Nessuna unità corrisponde ai filtri selezionati.</div>';
+    if (focusTopicId) {
+      var focused = units.find(function (unit) { return unit.topicIds.indexOf(focusTopicId) !== -1; });
+      var element = focused && byId(focused.id);
+      if (element) {
+        element.open = true;
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   }
 
   function renderStudyCards(focusCardId) {
@@ -333,6 +474,14 @@
     byId("topic-filter").value = "all";
     byId("card-search").value = "";
     renderStudyCards(cardId);
+  }
+
+  function openTopicStudy(topicId) {
+    showScreen("screen-study");
+    byId("topic-filter").value = topicId;
+    byId("card-search").value = "";
+    renderStudyUnits(topicId);
+    renderStudyCards();
   }
 
   function startExam(mode) {
@@ -589,7 +738,8 @@
         '<p class="review-answer ' + (correct ? "correct" : "wrong") + '">La tua risposta: ' +
         escapeHtml(selectedText) + "</p><p class=\"review-answer correct\">Risposta corretta: " +
         escapeHtml(question.options[question.correctOption]) + "</p><p>" +
-        escapeHtml(question.explanation) + "</p><div class=\"source-links\">" +
+        escapeHtml(question.explanation) + "</p><button class=\"button\" type=\"button\" data-action=\"open-topic\" data-topic-id=\"" +
+        escapeHtml(question.topicId) + '">Apri l’unità di teoria</button><div class="source-links">' +
         createSourceLinks(question.sourceIds) + "</div></article>";
     }).join("") : '<div class="empty-recommendations">Nessun quesito corrisponde a questo filtro.</div>';
   }
@@ -604,9 +754,17 @@
         renderRecommendations();
       } else if (action === "study") {
         showScreen("screen-study");
+        renderStudyUnits();
         renderStudyCards();
       } else if (action === "open-card") {
         openStudy(actionElement.getAttribute("data-card-id"));
+      } else if (action === "open-topic") {
+        openTopicStudy(actionElement.getAttribute("data-topic-id"));
+      } else if (action === "filter-domain") {
+        showScreen("screen-study");
+        byId("topic-filter").value = actionElement.getAttribute("data-domain-id");
+        renderStudyUnits();
+        renderStudyCards();
       } else if (action === "start-exam") {
         startExam("exam");
       } else if (action === "start-practice") {
@@ -649,11 +807,18 @@
 
   function bindEvents() {
     document.addEventListener("click", handleClick);
-    byId("topic-filter").addEventListener("change", function () { renderStudyCards(); });
-    byId("card-search").addEventListener("input", function () { renderStudyCards(); });
+    byId("topic-filter").addEventListener("change", function () {
+      renderStudyUnits();
+      renderStudyCards();
+    });
+    byId("card-search").addEventListener("input", function () {
+      renderStudyUnits();
+      renderStudyCards();
+    });
     window.addEventListener("hashchange", function () {
       if (window.location.hash === "#study") {
         showScreen("screen-study");
+        renderStudyUnits();
         renderStudyCards();
       } else if (window.location.hash === "#dashboard") {
         showScreen("screen-dashboard");
@@ -678,18 +843,30 @@
       fetch("data/study-cards.json").then(function (response) {
         if (!response.ok) throw new Error("Impossibile caricare le schede di teoria.");
         return response.json();
+      }),
+      fetch("data/theory-units.json").then(function (response) {
+        if (!response.ok) throw new Error("Impossibile caricare il percorso di teoria.");
+        return response.json();
       })
     ]).then(function (files) {
-      data = { blueprint: files[0], knowledge: files[1], questions: files[2], cards: files[3] };
+      data = {
+        blueprint: files[0],
+        knowledge: files[1],
+        questions: files[2],
+        cards: files[3],
+        units: files[4]
+      };
       validateContent();
       progress = readProgress();
       bindEvents();
       renderBlueprint();
       renderTopicFilter();
+      renderCourseMap();
       renderRecommendations();
       if (progress.lastResult) renderResults();
       if (window.location.hash === "#study") {
         showScreen("screen-study");
+        renderStudyUnits();
         renderStudyCards();
       }
     }).catch(function (error) {

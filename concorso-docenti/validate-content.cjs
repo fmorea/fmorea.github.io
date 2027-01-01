@@ -9,6 +9,7 @@ const blueprint = readJson("blueprint.json");
 const knowledge = readJson("knowledge-base.json");
 const questions = readJson("question-bank.json");
 const cards = readJson("study-cards.json");
+const units = readJson("theory-units.json");
 const metadata = readJson("bank-meta.json");
 const errors = [];
 
@@ -39,9 +40,14 @@ function tokenSimilarity(first, second) {
 const sourceIds = new Set(knowledge.sources.map((source) => source.id));
 const topicsById = new Map(knowledge.topics.map((topic) => [topic.id, topic]));
 const cardsById = new Map(cards.map((card) => [card.id, card]));
+const unitIds = new Set();
 const domainCounts = new Map(blueprint.domains.map((domain) => [domain.id, 0]));
 const questionIds = new Set();
 const promptOwners = new Map();
+
+if (sourceIds.size !== knowledge.sources.length) addError("ID fonte duplicati nella mappa del programma.");
+if (topicsById.size !== knowledge.topics.length) addError("ID argomento duplicati nella mappa del programma.");
+if (cardsById.size !== cards.length) addError("ID scheda rapida duplicati.");
 
 if (!metadata.requiresSubjectMatterReview || metadata.status !== "editorial-draft") {
   addError("La banca deve dichiarare lo stato editoriale e la revisione disciplinare richiesta.");
@@ -111,9 +117,53 @@ cards.forEach((card) => {
   });
 });
 
+units.forEach((unit) => {
+  if (unitIds.has(unit.id)) addError(`ID unità teorica duplicato: ${unit.id}`);
+  unitIds.add(unit.id);
+  if (!unit.subtitle || !unit.map?.root || !Array.isArray(unit.map.branches) ||
+      !Array.isArray(unit.lessons) || !Array.isArray(unit.contrasts) ||
+      !unit.case?.context || !Array.isArray(unit.case.analysis) ||
+      !unit.retrieval?.question || !unit.retrieval?.answer) {
+    addError(`Struttura didattica incompleta nell'unità ${unit.id}`);
+  }
+  if (!Array.isArray(unit.topicIds) || unit.topicIds.length === 0) {
+    addError(`Argomenti mancanti nell'unità ${unit.id}`);
+  }
+  (unit.topicIds || []).forEach((topicId) => {
+    if (!topicsById.has(topicId)) addError(`Argomento non riconosciuto nell'unità ${unit.id}: ${topicId}`);
+  });
+  const unitSourceIds = (unit.sourceIds || []).concat((unit.reading || []).map((item) => item.sourceId));
+  unitSourceIds.forEach((sourceId) => {
+    if (!sourceIds.has(sourceId)) addError(`Fonte non riconosciuta nell'unità ${unit.id}: ${sourceId}`);
+  });
+  (unit.map?.branches || []).forEach((branch) => {
+    if (!branch.title || !Array.isArray(branch.nodes) || branch.nodes.length < 2 || !branch.relation) {
+      addError(`Nodo di mappa incompleto nell'unità ${unit.id}`);
+    }
+  });
+  (unit.lessons || []).forEach((lesson) => {
+    if (!lesson.heading || !lesson.body || lesson.body.length < 250) {
+      addError(`Spiegazione troppo breve o incompleta nell'unità ${unit.id}`);
+    }
+  });
+  (unit.contrasts || []).forEach((contrast) => {
+    if (!contrast.left || !contrast.right || !contrast.difference) {
+      addError(`Distinzione concettuale incompleta nell'unità ${unit.id}`);
+    }
+  });
+  (unit.reading || []).forEach((reading) => {
+    if (!reading.locator || !sourceIds.has(reading.sourceId)) {
+      addError(`Riferimento di lettura incompleto nell'unità ${unit.id}`);
+    }
+  });
+});
+
 knowledge.topics.forEach((topic) => {
   if (!cards.some((card) => card.topicId === topic.id)) {
     addError(`Scheda di teoria mancante per l'argomento ${topic.id}`);
+  }
+  if (!units.some((unit) => unit.topicIds.includes(topic.id))) {
+    addError(`Unità di teoria mancante per l'argomento ${topic.id}`);
   }
 });
 
@@ -131,6 +181,6 @@ if (errors.length) {
   errors.forEach((error) => console.error(`- ${error}`));
   process.exitCode = 1;
 } else {
-  console.log(`Validazione strutturale superata: ${questions.length} quesiti, ${cards.length} schede, fonti e quote coerenti.`);
+  console.log(`Validazione strutturale superata: ${questions.length} quesiti, ${units.length} unità teoriche, ${cards.length} richiami rapidi, fonti e quote coerenti.`);
   console.log("La validazione automatica non sostituisce la revisione disciplinare e normativa.");
 }
