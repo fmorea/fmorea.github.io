@@ -275,6 +275,7 @@
     "sourceIds": ["patterns", "manual-edises", "manual-maps"],
     "reading": [
       { "sourceId": "manual-edises", "locator": "PDF pp. 148-177 · Cap. 4: apprendimento attivo, tra pari, collaborativo, cooperativo e metodi induttivi" },
+      { "sourceId": "manual-facile", "locator": "Pagine stampate 292-293 · distinzione tra pedagogia e didattica e quadro degli approcci didattici; schema rielaborato" },
       { "sourceId": "manual-maps", "locator": "PDF p. 88 · mappa sulle metodologie e didattica innovativa" }
     ],
     "map": {
@@ -327,7 +328,7 @@
     "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
     "reading": [
       { "sourceId": "manual-edises", "locator": "PDF pp. 178-199 · Cap. 5: autonomia e curricoli; Cap. 10.1-10.2: continuità e orientamento" },
-      { "sourceId": "manual-facile", "locator": "PDF pp. 10-11 · indice: PTOF, curricolo, PECUP, risultati di apprendimento, programmazione, UD e UDA" }
+      { "sourceId": "manual-facile", "locator": "Pagine stampate 274-291 · PTOF, curricolo, orientamento, programmazione, UD e UDA; schema orientativo a p. 279" }
     ],
     "map": {
       "root": "Dalle finalità condivise a evidenze osservabili di apprendimento",
@@ -380,7 +381,7 @@
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
     "reading": [
       { "sourceId": "manual-edises", "locator": "Cap. 10.3 · valutazione degli studenti (PDF p. 458 nell'edizione consultata); controlla gli atti vigenti" },
-      { "sourceId": "manual-facile", "locator": "Indice PDF p. 12 · osservazione didattica e valutazione, pp. 324-326" }
+      { "sourceId": "manual-facile", "locator": "Pagine stampate 324-326 · metodi di osservazione (p. 325), analisi dei risultati e quadro della valutazione (p. 326)" }
     ],
     "map": {
       "root": "Raccogliere evidenze → interpretarle rispetto ai criteri → decidere il passo successivo",
@@ -474,7 +475,7 @@
     "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
     "reading": [
       { "sourceId": "manual-edises", "locator": "Indice PDF pp. 5-7 · Parte II: legislazione scolastica, autonomia, organi, docente, studenti BES e amministrazione" },
-      { "sourceId": "manual-facile", "locator": "PDF pp. 10-11 · indice: cronologia e mappa tematica delle fonti, autonomia, organizzazione e organi collegiali" }
+      { "sourceId": "manual-facile", "locator": "Pagine stampate 206-210 · cronologia, mappa tematica delle fonti (p. 208), autonomia e organizzazione; quadro storico da confrontare con gli atti vigenti" }
     ],
     "map": {
       "root": "Caso concreto → ambito giuridico → fonte vigente → soggetto competente → effetto",

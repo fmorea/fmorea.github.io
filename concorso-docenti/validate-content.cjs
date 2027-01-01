@@ -10,6 +10,7 @@ const knowledge = readJson("knowledge-base.json");
 const questions = readJson("question-bank.json");
 const cards = readJson("study-cards.json");
 const units = readJson("theory-units.json");
+const schemas = readJson("theory-schemas.json");
 const metadata = readJson("bank-meta.json");
 const errors = [];
 
@@ -40,6 +41,7 @@ function tokenSimilarity(first, second) {
 const sourceIds = new Set(knowledge.sources.map((source) => source.id));
 const topicsById = new Map(knowledge.topics.map((topic) => [topic.id, topic]));
 const cardsById = new Map(cards.map((card) => [card.id, card]));
+const schemasById = new Map(schemas.map((schema) => [schema.id, schema]));
 const unitIds = new Set();
 const domainCounts = new Map(blueprint.domains.map((domain) => [domain.id, 0]));
 const questionIds = new Set();
@@ -48,6 +50,7 @@ const promptOwners = new Map();
 if (sourceIds.size !== knowledge.sources.length) addError("ID fonte duplicati nella mappa del programma.");
 if (topicsById.size !== knowledge.topics.length) addError("ID argomento duplicati nella mappa del programma.");
 if (cardsById.size !== cards.length) addError("ID scheda rapida duplicati.");
+if (schemasById.size !== schemas.length) addError("ID schema teorico duplicati.");
 
 if (!metadata.requiresSubjectMatterReview || metadata.status !== "editorial-draft") {
   addError("La banca deve dichiarare lo stato editoriale e la revisione disciplinare richiesta.");
@@ -121,6 +124,7 @@ units.forEach((unit) => {
   const allLessons = [...(unit.lessons || []), ...(unit.additionalLessons || [])];
   if (unitIds.has(unit.id)) addError(`ID unità teorica duplicato: ${unit.id}`);
   unitIds.add(unit.id);
+  if (!schemasById.has(unit.id)) addError(`Schema visuale mancante nell'unità ${unit.id}`);
   if (!unit.subtitle || !unit.map?.root || !Array.isArray(unit.map.branches) ||
       !Array.isArray(unit.lessons) || !Array.isArray(unit.contrasts) ||
       (unit.additionalLessons && !Array.isArray(unit.additionalLessons)) ||
@@ -171,6 +175,26 @@ units.forEach((unit) => {
   });
 });
 
+schemas.forEach((schema) => {
+  if (!unitIds.has(schema.id) || !schema.title || !schema.intro || !schema.takeaway || !schema.sourceNote) {
+    addError(`Schema visuale senza capitolo o contenuto completo: ${schema.id}`);
+  }
+  if (schema.kind === "flow") {
+    if (!Array.isArray(schema.steps) || schema.steps.length < 3 ||
+        schema.steps.some((step) => !step.title || !step.detail)) {
+      addError(`Sequenza visuale incompleta nello schema ${schema.id}`);
+    }
+  } else if (schema.kind === "compare") {
+    if (!Array.isArray(schema.columns) || schema.columns.length < 2 ||
+        schema.columns.some((column) => !column.title || !Array.isArray(column.items) ||
+          column.items.length < 2 || column.items.some((item) => !item))) {
+      addError(`Confronto visuale incompleto nello schema ${schema.id}`);
+    }
+  } else {
+    addError(`Tipo di schema visuale non riconosciuto: ${schema.id}`);
+  }
+});
+
 knowledge.topics.forEach((topic) => {
   if (!cards.some((card) => card.topicId === topic.id)) {
     addError(`Scheda di teoria mancante per l'argomento ${topic.id}`);
@@ -194,6 +218,6 @@ if (errors.length) {
   errors.forEach((error) => console.error(`- ${error}`));
   process.exitCode = 1;
 } else {
-  console.log(`Validazione strutturale superata: ${questions.length} quesiti, ${units.length} unità teoriche, ${cards.length} richiami rapidi, fonti e quote coerenti.`);
+  console.log(`Validazione strutturale superata: ${questions.length} quesiti, ${units.length} unità teoriche, ${schemas.length} schemi visuali, ${cards.length} richiami rapidi, fonti e quote coerenti.`);
   console.log("La validazione automatica non sostituisce la revisione disciplinare e normativa.");
 }

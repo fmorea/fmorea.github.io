@@ -83,6 +83,12 @@
     });
   }
 
+  function getTheorySchema(unitId) {
+    return data.schemas.find(function (schema) {
+      return schema.id === unitId;
+    });
+  }
+
   function getStudyUnits() {
     return data.units.slice().sort(function (first, second) {
       var firstDomain = getTopic(first.topicIds[0]).domain;
@@ -108,6 +114,9 @@
     if (sourceIds.size !== data.knowledge.sources.length) errors.push("ID fonte duplicati nella mappa del programma.");
     var cardIds = new Set(data.cards.map(function (card) { return card.id; }));
     if (cardIds.size !== data.cards.length) errors.push("ID scheda rapida duplicati.");
+    var schemaIds = new Set(data.schemas.map(function (schema) { return schema.id; }));
+    if (schemaIds.size !== data.schemas.length) errors.push("ID schema teorico duplicati.");
+    if (data.schemas.length !== data.units.length) errors.push("Ogni capitolo deve avere uno schema visuale.");
     var unitIds = new Set();
     var questionCounts = {};
 
@@ -154,6 +163,18 @@
     data.units.forEach(function (unit) {
       if (unitIds.has(unit.id)) errors.push("ID unità teorica duplicato: " + unit.id);
       unitIds.add(unit.id);
+      var schema = getTheorySchema(unit.id);
+      if (!schema || !schema.title || !schema.intro || !schema.takeaway || !schema.sourceNote ||
+          (schema.kind === "flow" && (!Array.isArray(schema.steps) || schema.steps.length < 3 ||
+            schema.steps.some(function (step) { return !step.title || !step.detail; }))) ||
+          (schema.kind === "compare" && (!Array.isArray(schema.columns) || schema.columns.length < 2 ||
+            schema.columns.some(function (column) {
+              return !column.title || !Array.isArray(column.items) || column.items.length < 2 ||
+                column.items.some(function (item) { return !item; });
+            }))) ||
+          (schema.kind !== "flow" && schema.kind !== "compare")) {
+        errors.push("Schema visivo incompleto nell'unità " + unit.id);
+      }
       if (!unit.subtitle || !unit.map || !unit.map.root || !Array.isArray(unit.map.branches) ||
           !Array.isArray(unit.lessons) ||
           (unit.additionalLessons && !Array.isArray(unit.additionalLessons)) ||
@@ -356,8 +377,34 @@
     }).join("");
   }
 
+  function renderTheorySchema(schema) {
+    var diagram;
+    if (schema.kind === "flow") {
+        diagram = '<ol class="schematic-flow">' + schema.steps.map(function (step, index) {
+          return '<li class="schematic-step"><span class="schematic-step-number">' +
+            String(index + 1).padStart(2, "0") + '</span><h4>' + escapeHtml(step.title) +
+            "</h4><p>" + escapeHtml(step.detail) + "</p></li>";
+        }).join("") + "</ol>";
+    } else {
+        diagram = '<div class="schematic-comparison">' + schema.columns.map(function (column) {
+          return '<section class="schematic-column"><h4>' + escapeHtml(column.title) +
+            "</h4><ul>" + column.items.map(function (item) {
+              return "<li>" + escapeHtml(item) + "</li>";
+            }).join("") + "</ul></section>";
+        }).join("") + "</div>";
+    }
+
+    return '<section class="study-schematic" aria-label="Schema di sintesi">' +
+        '<header class="study-schematic-heading"><span>Schema visuale · rielaborazione originale</span><h3>' +
+        escapeHtml(schema.title) + "</h3><p>" + escapeHtml(schema.intro) + "</p></header>" +
+        diagram + '<p class="schematic-takeaway"><strong>Da ricordare.</strong> ' +
+        escapeHtml(schema.takeaway) + "</p><p class=\"schematic-source\">" +
+        escapeHtml(schema.sourceNote) + "</p></section>";
+  }
+
   function renderTheoryUnit(unit, chapterIndex, chapterCount) {
     var chapterTitle = unit.title.replace(/^\d+\s*[·.-]\s*/, "");
+    var schema = getTheorySchema(unit.id);
     var mapBranches = unit.map.branches.map(function (branch) {
       return '<section class="theory-map-branch"><h3>' + escapeHtml(branch.title) +
         '</h3><div class="theory-map-nodes">' + branch.nodes.map(function (node) {
@@ -405,7 +452,8 @@
       '<div class="chapter-progress" role="progressbar" aria-label="Avanzamento del manuale" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
       progressPercent + '"><span style="width:' + progressPercent + '%"></span></div>' +
       '<p class="chapter-progress-label">Percorso completato: ' + progressPercent + "%</p></header>" +
-      '<div class="theory-unit-body"><details class="theory-map" open><summary>Mappa visiva del capitolo</summary>' +
+      '<div class="theory-unit-body">' + renderTheorySchema(schema) +
+      '<details class="theory-map"><summary>Mappa concettuale dei nuclei</summary>' +
       '<div class="theory-map-root">' + escapeHtml(unit.map.root) + "</div>" +
       '<div class="theory-map-branches">' + mapBranches + "</div></details>" +
       '<div class="theory-lessons">' + lessons + "</div>" +
@@ -893,6 +941,10 @@
       fetch("data/theory-units.json").then(function (response) {
         if (!response.ok) throw new Error("Impossibile caricare il percorso di teoria.");
         return response.json();
+      }),
+      fetch("data/theory-schemas.json").then(function (response) {
+        if (!response.ok) throw new Error("Impossibile caricare gli schemi visuali di teoria.");
+        return response.json();
       })
     ]).then(function (files) {
       data = {
@@ -900,7 +952,8 @@
         knowledge: files[1],
         questions: files[2],
         cards: files[3],
-        units: files[4]
+        units: files[4],
+        schemas: files[5]
       };
       validateContent();
       progress = readProgress();

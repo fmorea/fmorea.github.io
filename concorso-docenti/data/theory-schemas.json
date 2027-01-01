@@ -1,0 +1,330 @@
+[
+  {
+    "id": "learning-foundations",
+    "title": "Quattro lenti per leggere l'apprendimento",
+    "kind": "compare",
+    "intro": "La stessa prestazione può essere interpretata da prospettive diverse: individua quale processo mette a fuoco ciascuna teoria.",
+    "columns": [
+      {
+        "title": "Comportamentismo",
+        "items": ["comportamento osservabile", "stimolo, risposta e conseguenze", "pratica e feedback"]
+      },
+      {
+        "title": "Cognitivismo",
+        "items": ["attenzione e memoria", "elaborazione delle informazioni", "strategie e recupero"]
+      },
+      {
+        "title": "Costruttivismo",
+        "items": ["conoscenze pregresse", "interpretazione del problema", "revisione delle concezioni"]
+      },
+      {
+        "title": "Socio-costruttivismo",
+        "items": ["linguaggio e strumenti", "interazione sociale", "mediazione e guida"]
+      }
+    ],
+    "takeaway": "Domanda guida: quale cambiamento osservo, quale processo lo spiega e quale evidenza mi permette di verificarlo?",
+    "sourceNote": "Schema di confronto rielaborato sui nuclei del programma e sulle sezioni del manuale dedicate alle teorie dell'apprendimento."
+  },
+  {
+    "id": "development-and-mediation",
+    "title": "Sviluppo: che cosa cambia e quale aiuto serve",
+    "kind": "compare",
+    "intro": "Non sovrapporre teorie che descrivono dimensioni differenti: separa il fuoco interpretativo e poi collegalo alla decisione educativa.",
+    "columns": [
+      {
+        "title": "Piaget",
+        "items": ["costruzione degli schemi", "assimilazione e accomodamento", "riorganizzazione cognitiva"]
+      },
+      {
+        "title": "Vygotskij",
+        "items": ["interazione e linguaggio", "livello attuale e potenziale", "aiuto nella ZSP"]
+      },
+      {
+        "title": "Bruner",
+        "items": ["rappresentazione attiva", "rappresentazione iconica", "rappresentazione simbolica"]
+      },
+      {
+        "title": "Sviluppo socio-affettivo",
+        "items": ["identità e relazioni", "attaccamento e legami", "prospettiva morale e sociale"]
+      }
+    ],
+    "takeaway": "Prima descrivi il compito e la prestazione; poi scegli la lente teorica pertinente. Una teoria non è una diagnosi né un'etichetta per lo studente.",
+    "sourceNote": "Confronto originale che affianca i nuclei psicologici trattati nel manuale senza riprodurne le pagine."
+  },
+  {
+    "id": "pedagogical-traditions",
+    "title": "Dall'idea pedagogica alla scelta in classe",
+    "kind": "compare",
+    "intro": "Le correnti si riconoscono dal ruolo attribuito all'esperienza, all'ambiente, alla cooperazione e alla progressione degli apprendimenti.",
+    "columns": [
+      {
+        "title": "Dewey · indagine",
+        "items": ["situazione problematica", "ipotesi e ricerca", "riflessione sull'esperienza"]
+      },
+      {
+        "title": "Montessori · autonomia",
+        "items": ["ambiente intenzionalmente preparato", "materiali e scelta", "osservazione dell'adulto"]
+      },
+      {
+        "title": "Freinet · cooperazione",
+        "items": ["produzione degli allievi", "comunicazione autentica", "responsabilità nel gruppo"]
+      },
+      {
+        "title": "Bloom · obiettivi",
+        "items": ["azione cognitiva esplicita", "evidenza osservabile", "feedback e opportunità di recupero"]
+      }
+    ],
+    "takeaway": "Il nome dell'autore non basta: collega sempre principio, attività dello studente, ruolo del docente e risultato atteso.",
+    "sourceNote": "Schema originale costruito sui nuclei pedagogici e sugli autori richiamati nel manuale e nel programma."
+  },
+  {
+    "id": "citizenship-and-challenges",
+    "title": "Educare alla cittadinanza nella vita di classe",
+    "kind": "flow",
+    "intro": "La cittadinanza si apprende quando i principi diventano pratiche di partecipazione e lettura responsabile della realtà.",
+    "steps": [
+      {
+        "title": "Principi",
+        "detail": "Diritti, responsabilità, dignità e pari opportunità."
+      },
+      {
+        "title": "Relazioni",
+        "detail": "Regole condivise, ascolto, rispetto e gestione dei conflitti."
+      },
+      {
+        "title": "Partecipazione",
+        "detail": "Decisioni motivate, collaborazione e assunzione di responsabilità."
+      },
+      {
+        "title": "Problemi reali",
+        "detail": "Sostenibilità, pluralità culturale, media e informazione."
+      },
+      {
+        "title": "Riflessione",
+        "detail": "Confronto delle evidenze e valutazione delle conseguenze delle scelte."
+      }
+    ],
+    "takeaway": "Il contenuto disciplinare offre strumenti per capire un problema; il dialogo e l'azione responsabile rendono visibile la competenza civica.",
+    "sourceNote": "Sequenza didattica originale: collega educazione civica, competenze europee e contesti di convivenza."
+  },
+  {
+    "id": "cognition-motivation",
+    "title": "Autoregolazione: il ciclo che sostiene lo studio",
+    "kind": "flow",
+    "intro": "Imparare a studiare significa pianificare, controllare le strategie mentre si lavora e usare gli esiti per ripartire.",
+    "steps": [
+      {
+        "title": "Definire",
+        "detail": "Chiarire obiettivo, criteri e conoscenze già disponibili."
+      },
+      {
+        "title": "Pianificare",
+        "detail": "Scegliere tempi, materiali e strategia di studio."
+      },
+      {
+        "title": "Agire e monitorare",
+        "detail": "Provare, recuperare le informazioni e controllare la comprensione."
+      },
+      {
+        "title": "Valutare",
+        "detail": "Confrontare il risultato con i criteri e individuare l'errore."
+      },
+      {
+        "title": "Adattare",
+        "detail": "Cambiare strategia e formulare un passo successivo realistico."
+      }
+    ],
+    "takeaway": "L'autoefficacia cresce quando il feedback collega progressi e strategie controllabili, non quando l'esito viene attribuito a un tratto fisso della persona.",
+    "sourceNote": "Ciclo di studio rielaborato dai nuclei su metacognizione, motivazione e autoregolazione."
+  },
+  {
+    "id": "teaching-methods",
+    "title": "Scegliere l'approccio didattico in base al compito",
+    "kind": "compare",
+    "intro": "Il manuale distingue approcci e tecniche: la scelta professionale parte dall'obiettivo e dal tipo di attività cognitiva richiesto.",
+    "columns": [
+      {
+        "title": "Per concetti e competenze",
+        "items": ["problemi e domande guida", "esempi e controesempi", "prestazioni osservabili"]
+      },
+      {
+        "title": "Metacognitiva e per progetti",
+        "items": ["modellamento delle strategie", "pianificazione e autoverifica", "prodotto e processo"]
+      },
+      {
+        "title": "Multimediale e laboratoriale",
+        "items": ["rappresentazioni coerenti col contenuto", "azione e indagine", "discussione delle evidenze"]
+      },
+      {
+        "title": "UDL e accesso",
+        "items": ["più modalità di rappresentazione", "opzioni di partecipazione", "supporti coerenti con l'obiettivo"]
+      }
+    ],
+    "takeaway": "Laboratorio, progetto, debate o lezione non sono efficaci per il solo nome: definisci consegna, ruoli, guida, tempi e prova dell'apprendimento.",
+    "sourceNote": "Categorie e relazioni rielaborate dai quadri su didattica e approcci didattici (manuale, pagine stampate 292-293)."
+  },
+  {
+    "id": "curriculum-design",
+    "title": "Dalle priorità della scuola alle evidenze di apprendimento",
+    "kind": "flow",
+    "intro": "Lo schema collega la cornice della scuola alla progettazione concreta e al percorso orientativo dello studente.",
+    "steps": [
+      {
+        "title": "Leggere il contesto",
+        "detail": "Bisogni, risorse, priorità formative e riferimenti curricolari."
+      },
+      {
+        "title": "Dare coerenza",
+        "detail": "PTOF e scelte collegiali rendono riconoscibili finalità e impegni della scuola."
+      },
+      {
+        "title": "Costruire il curricolo",
+        "detail": "Competenze, obiettivi, progressione, raccordi e opportunità di orientamento."
+      },
+      {
+        "title": "Progettare l'unità",
+        "detail": "UD o UDA: attività, materiali, tempi, inclusione, ruolo degli studenti ed evidenze."
+      },
+      {
+        "title": "Raccogliere evidenze",
+        "detail": "Compiti, riflessione e documentazione rendono leggibili progressi e scelte future."
+      }
+    ],
+    "takeaway": "L'orientamento attraversa il curricolo: esperienze, informazioni, riflessione e accompagnamento aiutano lo studente a riconoscere competenze e possibilità.",
+    "sourceNote": "Schema originale ispirato ai nuclei su curricolo e orientamento del manuale (pagine stampate 278-291, in particolare p. 279); riferimenti da leggere con il programma vigente."
+  },
+  {
+    "id": "assessment-evidence",
+    "title": "Osservare, valutare, decidere",
+    "kind": "compare",
+    "intro": "Le funzioni cambiano con il momento e con l'uso delle informazioni; l'osservazione fornisce evidenze per tutte.",
+    "columns": [
+      {
+        "title": "Iniziale · diagnostica",
+        "items": ["rileva prerequisiti e bisogni", "orienta la progettazione", "non è un giudizio definitivo"]
+      },
+      {
+        "title": "In itinere · formativa",
+        "items": ["legge progressi e difficoltà", "offre feedback utilizzabile", "adatta insegnamento e strategie"]
+      },
+      {
+        "title": "Finale · sommativa",
+        "items": ["sintetizza gli esiti raggiunti", "usa criteri espliciti", "documenta il livello a fine percorso"]
+      }
+    ],
+    "takeaway": "Qualunque sia la funzione: poni una domanda, raccogli evidenze adeguate, interpretale con criteri espliciti e decidi come procedere. La valutazione di un singolo allievo e quella di istituto o di sistema hanno oggetti e scale diversi.",
+    "sourceNote": "Ciclo originale basato sui temi del manuale dedicati a osservazione e valutazione (pagine stampate 324-326)."
+  },
+  {
+    "id": "inclusive-teaching",
+    "title": "Progettare inclusione: dalla barriera alla partecipazione",
+    "kind": "flow",
+    "intro": "Si parte dal compito e dal contesto: la categoria dello studente, da sola, non determina quale supporto sia adeguato.",
+    "steps": [
+      {
+        "title": "Fissare l'obiettivo",
+        "detail": "Quale apprendimento è essenziale e quale prestazione lo renderà osservabile?"
+      },
+      {
+        "title": "Rilevare barriere",
+        "detail": "Materiali, linguaggio, tempi, ambiente, relazioni o accesso."
+      },
+      {
+        "title": "Scegliere supporti",
+        "detail": "Rappresentazioni, strumenti, misure, mediazioni e modalità di risposta pertinenti."
+      },
+      {
+        "title": "Concordare il percorso",
+        "detail": "Corresponsabilità, partecipazione dello studente e coordinamento con le figure coinvolte."
+      },
+      {
+        "title": "Verificare l'effetto",
+        "detail": "Accesso, partecipazione e apprendimento migliorano senza perdere di vista l'obiettivo?"
+      }
+    ],
+    "takeaway": "Un supporto è efficace quando rimuove una barriera rilevante e permette di dimostrare la competenza che si sta valutando.",
+    "sourceNote": "Percorso di progettazione originale che organizza i nuclei su DSA, PEI e bisogni educativi; per procedure e atti controllare le fonti vigenti."
+  },
+  {
+    "id": "school-system",
+    "title": "Mappa per orientarsi nelle fonti scolastiche",
+    "kind": "compare",
+    "intro": "Prima di cercare un numero di legge, classifica il problema: la mappa tematica del manuale è qui rielaborata senza assumere come attuale il suo quadro normativo storico.",
+    "columns": [
+      {
+        "title": "Principi e diritti",
+        "items": ["Costituzione", "diritto all'istruzione", "libertà e responsabilità"]
+      },
+      {
+        "title": "Autonomia scolastica",
+        "items": ["progettazione dell'offerta", "curricolo e organizzazione", "limiti e competenze dell'istituzione"]
+      },
+      {
+        "title": "Governance",
+        "items": ["organi collegiali", "partecipazione", "ruoli e responsabilità"]
+      },
+      {
+        "title": "Norme di settore",
+        "items": ["ordinamenti e valutazione", "inclusione e diritti degli studenti", "professione e lavoro docente"]
+      }
+    ],
+    "takeaway": "Per ogni quesito: individua l'oggetto, verifica la fonte nella versione vigente, riconosci il soggetto competente e solo allora scegli l'azione.",
+    "sourceNote": "Rielaborazione concettuale della mappa tematica delle fonti (manuale, pagina stampata 208). Le denominazioni e le norme dell'edizione sono storiche e vanno confrontate con il programma attuale."
+  },
+  {
+    "id": "english-b2",
+    "title": "Una routine in quattro passaggi per i quesiti B2",
+    "kind": "flow",
+    "intro": "La risposta va ricavata dal testo e controllata nella frase completa, non scelta per somiglianza lessicale o intuizione isolata.",
+    "steps": [
+      {
+        "title": "Orientarsi",
+        "detail": "Cogliere tema, scopo e tono del brano."
+      },
+      {
+        "title": "Mettere a fuoco",
+        "detail": "Individuare che cosa chiede la domanda: dato, inferenza o forma linguistica."
+      },
+      {
+        "title": "Trovare la prova",
+        "detail": "Tornare alla frase pertinente e controllare quantificatori, pronomi e connettivi."
+      },
+      {
+        "title": "Verificare",
+        "detail": "Rileggere il contesto con l'opzione inserita e scartare aggiunte o contraddizioni."
+      }
+    ],
+    "takeaway": "Nel cloze identifica prima la funzione mancante; nel reading indica sempre l'evidenza che sostiene la risposta.",
+    "sourceNote": "Procedura originale ricavata dall'analisi dei quesiti e dai descrittori di comprensione e uso della lingua."
+  },
+  {
+    "id": "digital-learning",
+    "title": "Dall'obiettivo alla scelta dello strumento digitale",
+    "kind": "flow",
+    "intro": "La tecnologia entra nel progetto solo quando sostiene un'attività e un'evidenza che hanno valore didattico.",
+    "steps": [
+      {
+        "title": "Obiettivo",
+        "detail": "Definire che cosa lo studente dovrà sapere o saper fare."
+      },
+      {
+        "title": "Attività",
+        "detail": "Stabilire interazione, prodotto, tempi e feedback."
+      },
+      {
+        "title": "Strumento",
+        "detail": "Scegliere l'affordance utile: creare, collaborare, esercitarsi o documentare."
+      },
+      {
+        "title": "Accesso e tutela",
+        "detail": "Controllare accessibilità, alternative, dati, permessi e condizioni d'uso."
+      },
+      {
+        "title": "Evidenza",
+        "detail": "Verificare l'apprendimento e rivedere il progetto, non il semplice uso del tool."
+      }
+    ],
+    "takeaway": "Per l'IA aggiungi controllo umano di accuratezza, fonti, adeguatezza e trattamento dei dati.",
+    "sourceNote": "Sequenza originale sui nuclei digitali del programma; il manuale tratta strumenti e ambienti del periodo della sua edizione."
+  }
+]

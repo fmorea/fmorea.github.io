@@ -162,6 +162,29 @@ h3 { margin: 12px 0 5px; font-size: 16px; }
 .theory-map { margin: 0 0 22px; padding: 16px; border: 1px solid #fecaca; border-radius: 12px; background: linear-gradient(145deg, #fff7f7, #fff 62%); }
 .theory-map > summary { color: var(--red-900); cursor: pointer; font-size: 13px; font-weight: 800; }
 .theory-map[open] > summary { margin-bottom: 15px; }
+.study-schematic { margin: 0 0 16px; overflow: hidden; border: 1px solid #c7d2fe; border-radius: 14px; background: linear-gradient(150deg, #f8faff, #fff 58%); }
+.study-schematic-heading { padding: 15px 17px 12px; border-bottom: 1px solid #dbeafe; background: #eff6ff; }
+.study-schematic-heading > span { display: block; margin-bottom: 5px; color: #1d4ed8; font-size: 10px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.study-schematic-heading h3 { margin: 0 0 5px; color: #172554; font-size: 17px; }
+.study-schematic-heading p { margin: 0; color: var(--slate-600); font-size: 12px; }
+.schematic-flow { display: grid; max-width: 860px; gap: 0; margin: 13px auto; padding: 0 18px; list-style: none; }
+.schematic-step { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 11px; align-items: center; min-height: 59px; padding: 7px 0; }
+.schematic-step:not(:last-child)::before { position: absolute; top: 39px; bottom: -7px; left: 18px; width: 2px; background: #bfdbfe; content: ""; }
+.schematic-step-number { z-index: 1; display: grid; width: 36px; height: 36px; place-items: center; border: 2px solid #2563eb; border-radius: 50%; background: #fff; color: #1d4ed8; font-size: 11px; font-weight: 850; }
+.schematic-step:nth-child(4n + 2) .schematic-step-number { border-color: #0f766e; color: #0f766e; }
+.schematic-step:nth-child(4n + 3) .schematic-step-number { border-color: #d97706; color: #92400e; }
+.schematic-step:nth-child(4n + 4) .schematic-step-number { border-color: #be185d; color: #9d174d; }
+.schematic-step h4 { margin: 0 0 2px; color: var(--slate-800); font-size: 13px; }
+.schematic-step p { grid-column: 2; margin: 0; color: var(--slate-600); font-size: 12px; line-height: 1.45; }
+.schematic-comparison { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; padding: 14px; }
+.schematic-column { overflow: hidden; border: 1px solid var(--slate-200); border-radius: 9px; background: #fff; }
+.schematic-column h4 { margin: 0; padding: 9px 10px; border-bottom: 1px solid #dbeafe; background: #eff6ff; color: #1e3a8a; font-size: 12px; line-height: 1.35; }
+.schematic-column:nth-child(4n + 2) h4 { border-color: #ccfbf1; background: #f0fdfa; color: #115e59; }
+.schematic-column:nth-child(4n + 3) h4 { border-color: #fef3c7; background: #fffbeb; color: #92400e; }
+.schematic-column:nth-child(4n + 4) h4 { border-color: #fce7f3; background: #fdf2f8; color: #9d174d; }
+.schematic-column ul { display: grid; gap: 7px; margin: 0; padding: 11px 12px 13px 25px; color: var(--slate-700); font-size: 11px; line-height: 1.4; }
+.schematic-takeaway { margin: 0 14px 7px; padding: 10px 12px; border-left: 3px solid #2563eb; border-radius: 5px; background: #eff6ff; color: #1e3a8a; font-size: 12px; line-height: 1.5; }
+.schematic-source { margin: 0; padding: 0 14px 12px; color: var(--slate-500); font-size: 10px; line-height: 1.4; }
 .theory-map-root { width: fit-content; max-width: 100%; margin: 0 auto 20px; padding: 11px 18px; border: 2px solid #7f1d1d; border-radius: 11px; background: var(--red-800); color: #fff; font-size: 14px; font-weight: 800; text-align: center; box-shadow: 0 4px 12px #7f1d1d20; }
 .theory-map-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
 .theory-map-branch { position: relative; padding: 14px; border: 1px solid var(--slate-200); border-top: 4px solid #b91c1c; border-radius: 10px; background: #fff; box-shadow: 0 2px 7px #0f172a0a; }
@@ -268,6 +291,7 @@ h3 { margin: 12px 0 5px; font-size: 16px; }
   .blueprint-grid { grid-template-columns: repeat(3, 1fr); }
   .course-map { grid-template-columns: repeat(3, 1fr); }
   .theory-map-branches { grid-template-columns: 1fr; }
+  .schematic-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .exam-layout { grid-template-columns: 1fr; }
   .navigator-panel { position: static; }
   .question-grid { grid-template-columns: repeat(10, 1fr); }
@@ -286,6 +310,7 @@ h3 { margin: 12px 0 5px; font-size: 16px; }
   .chapter-index h2 { grid-column: 1 / -1; }
   .chapter-heading { padding: 18px 16px 14px; }
   .theory-unit-body { padding: 14px 16px 18px; }
+  .schematic-comparison { grid-template-columns: 1fr; padding: 10px; }
   .theory-lesson p { font-size: 14px; }
   .contrast-row { grid-template-columns: 1fr 1fr; }
   .contrast-row span:last-child { grid-column: 1 / -1; }
