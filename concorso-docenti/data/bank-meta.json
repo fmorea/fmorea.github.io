@@ -1,0 +1,7 @@
+{
+  "status": "editorial-draft",
+  "requiresSubjectMatterReview": true,
+  "questionOrigin": "Original static questions authored for this module; not copied from historical batteries.",
+  "selfCheck": "Run node concorso/validate-content.cjs before publishing content changes.",
+  "officialNotice": "The source folder does not contain the cited 2026 recruitment notice. Confirm the exam blueprint and current legal references against official notices."
+}

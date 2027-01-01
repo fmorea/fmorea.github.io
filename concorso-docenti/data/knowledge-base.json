@@ -1,0 +1,76 @@
+{
+  "sources": [
+    {
+      "id": "syllabus",
+      "label": "Allegato 2-ter · Programmi concorsuali scuola secondaria",
+      "path": "../Concorso/Allegato-2-ter.txt",
+      "locator": "Parte A.1, requisiti culturali e professionali e riferimenti normativi"
+    },
+    {
+      "id": "patterns",
+      "label": "Analisi delle tracce ufficiali",
+      "path": "../Concorso/Analis-Tracce-Ufficiali.txt",
+      "locator": "Nuclei ricorrenti, distribuzione per ambito e distrattori"
+    },
+    {
+      "id": "reverse-engineering",
+      "label": "Reverse engineering delle batterie",
+      "path": "../Concorso/Reverse-Engineering.txt",
+      "locator": "Trasferimento situazionale, citazione mascherata, aggancio normativo, caso digitale"
+    },
+    {
+      "id": "historical-pnrr3",
+      "label": "Batteria PNRR3 MMSS T01",
+      "path": "../Concorso/PNRR3_MMSS_T01.pdf",
+      "locator": "Esempio di batteria: codici di dominio, quesiti brevi e quattro alternative"
+    },
+    {
+      "id": "historical-2575",
+      "label": "Batteria Concorso 2575 · versione 87",
+      "path": "../Concorso/Domande_2575_v87.pdf",
+      "locator": "Esempio storico di formulazione e difficoltà"
+    },
+    {
+      "id": "blueprint",
+      "label": "Specifiche richieste per questa simulazione",
+      "path": null,
+      "locator": "50 quesiti, 100 minuti, ripartizione per ambito, punteggio 2/0, soglia 70/100"
+    }
+  ],
+  "topics": [
+    { "id": "active-pedagogy", "domain": "pedagogical", "label": "Attivismo pedagogico", "sourceIds": ["patterns", "historical-pnrr3"] },
+    { "id": "education-citizenship", "domain": "pedagogical", "label": "Cittadinanza ed educazione civica", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "pedagogical-challenges", "domain": "pedagogical", "label": "Sfide educative contemporanee", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "learning-theories", "domain": "psychopedagogical", "label": "Teorie dell'apprendimento", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "piaget", "domain": "psychopedagogical", "label": "Piaget: assimilazione e accomodamento", "sourceIds": ["patterns", "historical-2575"] },
+    { "id": "vygotsky", "domain": "psychopedagogical", "label": "Vygotskij: interazione e ZSP", "sourceIds": ["patterns", "historical-2575"] },
+    { "id": "bruner", "domain": "psychopedagogical", "label": "Bruner: scoperta e scaffolding", "sourceIds": ["patterns", "historical-pnrr3"] },
+    { "id": "bandura", "domain": "psychopedagogical", "label": "Bandura: apprendimento sociale e autoefficacia", "sourceIds": ["patterns"] },
+    { "id": "metacognition", "domain": "psychopedagogical", "label": "Metacognizione e strategie", "sourceIds": ["patterns", "historical-2575"] },
+    { "id": "development", "domain": "psychopedagogical", "label": "Sviluppo tipico e atipico", "sourceIds": ["syllabus"] },
+    { "id": "multiple-intelligences", "domain": "psychopedagogical", "label": "Gardner: intelligenze multiple", "sourceIds": ["patterns"] },
+    { "id": "assessment", "domain": "methodological", "label": "Valutazione formativa e sommativa", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "cooperative-learning", "domain": "methodological", "label": "Cooperative learning", "sourceIds": ["patterns"] },
+    { "id": "inclusive-teaching", "domain": "methodological", "label": "Didattica individualizzata e personalizzata", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "dsa-bes", "domain": "methodological", "label": "DSA, BES e strumenti didattici", "sourceIds": ["syllabus", "patterns", "reverse-engineering"] },
+    { "id": "curriculum", "domain": "methodological", "label": "Curricolo e progettazione", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "school-autonomy", "domain": "methodological", "label": "Autonomia e PTOF", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "school-evaluation", "domain": "methodological", "label": "Autovalutazione e miglioramento", "sourceIds": ["syllabus"] },
+    { "id": "school-law", "domain": "methodological", "label": "Costituzione, Legge 107/2015 e quadro scolastico", "sourceIds": ["syllabus"] },
+    { "id": "school-cycles", "domain": "methodological", "label": "Ordinamenti dei cicli e valutazione", "sourceIds": ["syllabus"] },
+    { "id": "school-governance", "domain": "methodological", "label": "Governance delle istituzioni scolastiche", "sourceIds": ["syllabus"] },
+    { "id": "teacher-profession", "domain": "methodological", "label": "Stato giuridico, lavoro e formazione docente", "sourceIds": ["syllabus"] },
+    { "id": "school-agencies", "domain": "methodological", "label": "INVALSI, INDIRE e Sistema Nazionale di Valutazione", "sourceIds": ["syllabus"] },
+    { "id": "inclusion-disability", "domain": "methodological", "label": "Inclusione scolastica e disabilità", "sourceIds": ["syllabus"] },
+    { "id": "inclusion-background", "domain": "methodological", "label": "BES, plurilinguismo e contesti di vita", "sourceIds": ["syllabus"] },
+    { "id": "school-wellbeing", "domain": "pedagogical", "label": "Benessere, bullismo e cyberbullismo", "sourceIds": ["syllabus"] },
+    { "id": "european-frameworks", "domain": "pedagogical", "label": "Quadri europei e internazionali per l'educazione", "sourceIds": ["syllabus"] },
+    { "id": "orientation", "domain": "methodological", "label": "Orientamento e valorizzazione dei talenti", "sourceIds": ["syllabus"] },
+    { "id": "english-reading", "domain": "english", "label": "Reading comprehension · B2", "sourceIds": ["patterns", "blueprint"] },
+    { "id": "english-use", "domain": "english", "label": "Use of English · B2", "sourceIds": ["patterns", "blueprint"] },
+    { "id": "digital-pedagogy", "domain": "digital", "label": "Tecnologie per l'apprendimento", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "digital-citizenship", "domain": "digital", "label": "Cittadinanza e sicurezza digitale", "sourceIds": ["syllabus", "patterns"] },
+    { "id": "digital-frameworks", "domain": "digital", "label": "DigComp e competenze digitali", "sourceIds": ["syllabus"] },
+    { "id": "school-ai", "domain": "digital", "label": "Intelligenza artificiale nella scuola", "sourceIds": ["syllabus"] }
+  ]
+}

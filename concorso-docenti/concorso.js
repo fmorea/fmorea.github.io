@@ -1,0 +1,702 @@
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "fmorea_concorso_progress_v1";
+  var STORAGE_VERSION = 1;
+  var OPTION_LETTERS = ["A", "B", "C", "D"];
+  var data = null;
+  var progress = createEmptyProgress();
+  var timerId = null;
+  var reviewFilter = "all";
+  var storageAvailable = true;
+
+  function createEmptyProgress() {
+    return { version: STORAGE_VERSION, telemetry: {}, activeAttempt: null, lastResult: null };
+  }
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      }[character];
+    });
+  }
+
+  function setStatus(message) {
+    byId("status-message").textContent = message || "";
+  }
+
+  function setError(message) {
+    var error = byId("error-message");
+    error.textContent = message;
+    error.hidden = !message;
+  }
+
+  function shuffle(items) {
+    var result = items.slice();
+    for (var index = result.length - 1; index > 0; index -= 1) {
+      var swapIndex = Math.floor(Math.random() * (index + 1));
+      var item = result[index];
+      result[index] = result[swapIndex];
+      result[swapIndex] = item;
+    }
+    return result;
+  }
+
+  function getDomain(domainId) {
+    return data.blueprint.domains.find(function (domain) {
+      return domain.id === domainId;
+    });
+  }
+
+  function getTopic(topicId) {
+    return data.knowledge.topics.find(function (topic) {
+      return topic.id === topicId;
+    });
+  }
+
+  function getCard(cardId) {
+    return data.cards.find(function (card) {
+      return card.id === cardId;
+    });
+  }
+
+  function getQuestion(questionId) {
+    return data.questions.find(function (question) {
+      return question.id === questionId;
+    });
+  }
+
+  function getSource(sourceId) {
+    return data.knowledge.sources.find(function (source) {
+      return source.id === sourceId;
+    });
+  }
+
+  function validateContent() {
+    var errors = [];
+    var expectedTotal = data.blueprint.questionsPerAttempt;
+    var questionIds = new Set();
+    var topicIds = new Set(data.knowledge.topics.map(function (topic) { return topic.id; }));
+    var cardIds = new Set(data.cards.map(function (card) { return card.id; }));
+    var sourceIds = new Set(data.knowledge.sources.map(function (source) { return source.id; }));
+    var questionCounts = {};
+
+    data.blueprint.domains.forEach(function (domain) {
+      questionCounts[domain.id] = 0;
+    });
+
+    data.questions.forEach(function (question) {
+      if (questionIds.has(question.id)) errors.push("ID quesito duplicato: " + question.id);
+      questionIds.add(question.id);
+      if (!Object.prototype.hasOwnProperty.call(questionCounts, question.domain)) {
+        errors.push("Ambito non previsto nel quesito " + question.id);
+      } else {
+        questionCounts[question.domain] += 1;
+      }
+      var topic = data.knowledge.topics.find(function (item) { return item.id === question.topicId; });
+      if (!topicIds.has(question.topicId) || !topic || topic.domain !== question.domain) {
+        errors.push("Mappatura ambito/argomento non valida nel quesito " + question.id);
+      }
+      if (!cardIds.has(question.cardId)) errors.push("Scheda mancante nel quesito " + question.id);
+      if (!Array.isArray(question.options) || question.options.length !== 4) {
+        errors.push("Il quesito " + question.id + " deve avere quattro opzioni.");
+      } else {
+        var uniqueOptions = new Set(question.options.map(function (option) {
+          return option.trim().toLocaleLowerCase("it");
+        }));
+        if (uniqueOptions.size !== 4) errors.push("Opzioni duplicate nel quesito " + question.id);
+      }
+      if (!Number.isInteger(question.correctOption) || question.correctOption < 0 || question.correctOption > 3) {
+        errors.push("Chiave di risposta non valida nel quesito " + question.id);
+      }
+      if (!question.prompt || !question.explanation || !Array.isArray(question.sourceIds) || !question.sourceIds.length) {
+        errors.push("Testo, spiegazione o fonti mancanti nel quesito " + question.id);
+      }
+      (question.sourceIds || []).forEach(function (sourceId) {
+        if (!sourceIds.has(sourceId)) errors.push("Fonte non riconosciuta nel quesito " + question.id);
+      });
+    });
+    data.knowledge.topics.forEach(function (topic) {
+      if (!data.cards.some(function (card) { return card.topicId === topic.id; })) {
+        errors.push("Scheda di teoria mancante per l'argomento " + topic.id);
+      }
+    });
+
+    if (data.questions.length !== expectedTotal) {
+      errors.push("Attesi " + expectedTotal + " quesiti, trovati " + data.questions.length + ".");
+    }
+    data.blueprint.domains.forEach(function (domain) {
+      if (questionCounts[domain.id] !== domain.count) {
+        errors.push(domain.label + ": attesi " + domain.count + ", trovati " + questionCounts[domain.id] + ".");
+      }
+    });
+    data.cards.forEach(function (card) {
+      if (!topicIds.has(card.topicId)) errors.push("Argomento mancante nella scheda " + card.id);
+      (card.sourceIds || []).forEach(function (sourceId) {
+        if (!sourceIds.has(sourceId)) errors.push("Fonte non riconosciuta nella scheda " + card.id);
+      });
+    });
+    if (errors.length) throw new Error(errors.join(" "));
+  }
+
+  function readProgress() {
+    try {
+      var stored = window.localStorage.getItem(STORAGE_KEY);
+      if (!stored) return createEmptyProgress();
+      var parsed = JSON.parse(stored);
+      if (!parsed || parsed.version !== STORAGE_VERSION || typeof parsed.telemetry !== "object") {
+        throw new Error("La versione dei progressi salvati non è compatibile.");
+      }
+      return parsed;
+    } catch (error) {
+      storageAvailable = false;
+      console.error("Impossibile leggere i progressi locali del Concorso.", error);
+      setError("Non è stato possibile leggere i progressi salvati. Puoi continuare la sessione, ma il browser non ripristinerà i dati.");
+      return createEmptyProgress();
+    }
+  }
+
+  function saveProgress() {
+    if (!storageAvailable) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch (error) {
+      storageAvailable = false;
+      console.error("Impossibile salvare i progressi locali del Concorso.", error);
+      setError("Il browser non consente di salvare i progressi. La sessione resta disponibile finché questa pagina è aperta.");
+    }
+  }
+
+  function buildOptionOrder(question) {
+    return shuffle(question.options.map(function (_, index) { return index; }));
+  }
+
+  function makeAttempt(questions, mode, timed) {
+    var ids = shuffle(questions.map(function (question) { return question.id; }));
+    var order = {};
+    ids.forEach(function (questionId) {
+      order[questionId] = buildOptionOrder(getQuestion(questionId));
+    });
+    var now = Date.now();
+    return {
+      mode: mode,
+      questionIds: ids,
+      currentIndex: 0,
+      answers: {},
+      flags: [],
+      optionOrder: order,
+      startedAt: now,
+      deadline: timed ? now + data.blueprint.durationMinutes * 60 * 1000 : null
+    };
+  }
+
+  function showScreen(screenId) {
+    ["screen-dashboard", "screen-study", "screen-exam", "screen-results"].forEach(function (id) {
+      byId(id).hidden = id !== screenId;
+    });
+    if (screenId !== "screen-exam" && timerId) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function renderBlueprint() {
+    var container = byId("blueprint-summary");
+    container.innerHTML = data.blueprint.domains.map(function (domain) {
+      return '<div class="blueprint-card"><strong>' + domain.count +
+        '</strong><span>' + escapeHtml(domain.label) + '</span></div>';
+    }).join("") +
+      '<p class="blueprint-summary-meta">' + data.blueprint.questionsPerAttempt + " quesiti · " +
+      data.blueprint.durationMinutes + " minuti · " + data.blueprint.pointsPerCorrect +
+      " punti per risposta corretta · soglia " + data.blueprint.passScore + "/100</p>";
+  }
+
+  function createSourceLinks(sourceIds) {
+    return (sourceIds || []).map(function (sourceId) {
+      var source = getSource(sourceId);
+      if (!source) return "";
+      if (!source.path) return '<span class="muted small">' + escapeHtml(source.label) + "</span>";
+      return '<a href="' + escapeHtml(source.path) + '" target="_blank" rel="noopener">' +
+        escapeHtml(source.label) + "</a>";
+    }).join("");
+  }
+
+  function buildRecommendations() {
+    return Object.keys(progress.telemetry).map(function (topicId) {
+      var record = progress.telemetry[topicId];
+      var errors = record.wrong + record.omitted;
+      return { topic: getTopic(topicId), record: record, errors: errors };
+    }).filter(function (item) {
+      return item.topic && item.errors > 0;
+    }).sort(function (first, second) {
+      var firstRate = first.errors / Math.max(1, first.record.seen);
+      var secondRate = second.errors / Math.max(1, second.record.seen);
+      return second.errors - first.errors || secondRate - firstRate;
+    });
+  }
+
+  function recommendationMarkup(items, limit) {
+    if (!items.length) {
+      return '<div class="empty-recommendations">Completa una simulazione o un quiz di rinforzo: qui compariranno gli argomenti da ripassare in base ai tuoi errori.</div>';
+    }
+    return items.slice(0, limit).map(function (item) {
+      var card = data.cards.find(function (studyCard) { return studyCard.topicId === item.topic.id; });
+      var patternNames = {
+        "situational-transfer": "Applicazione a uno scenario",
+        "author-concept": "Abbinamento autore e concetto",
+        "concept-discrimination": "Distinzione tra concetti vicini",
+        "masked-reference": "Riconoscimento di un riferimento",
+        "operational-regulation": "Applicazione normativa",
+        "reading-comprehension": "Comprensione del testo",
+        "use-of-english": "Use of English",
+        "digital-use-case": "Scelta dello strumento digitale"
+      };
+      var frequentPattern = Object.keys(item.record.patterns || {}).sort(function (first, second) {
+        return item.record.patterns[second] - item.record.patterns[first];
+      })[0];
+      var patternNote = frequentPattern
+        ? '<p class="small">Formato di quesito più spesso associato agli errori: ' +
+          escapeHtml(patternNames[frequentPattern] || frequentPattern) + ".</p>"
+        : "";
+      return '<article class="recommendation-card"><span class="domain-pill">' +
+        escapeHtml(getDomain(item.topic.domain).label) + '</span><h3>' +
+        escapeHtml(item.topic.label) + '</h3><p>' + item.errors + " errori o omissioni su " +
+        item.record.seen + " risposte registrate.</p>" + patternNote +
+        (card ? '<button class="button" type="button" data-action="open-card" data-card-id="' +
+          escapeHtml(card.id) + '">Ripassa la scheda</button>' : "") +
+        "</article>";
+    }).join("");
+  }
+
+  function renderRecommendations() {
+    var items = buildRecommendations();
+    byId("recommendation-intro").textContent = items.length
+      ? "Le priorità sono calcolate localmente dai quesiti sbagliati o omessi."
+      : "Non ci sono ancora errori registrati: puoi iniziare dalla teoria o svolgere una simulazione.";
+    byId("recommendations").innerHTML = recommendationMarkup(items, 3);
+    byId("result-recommendations").innerHTML = recommendationMarkup(items, 3);
+    byId("resume-exam").hidden = !progress.activeAttempt;
+  }
+
+  function renderTopicFilter() {
+    var select = byId("topic-filter");
+    var selected = select.value || "all";
+    var options = data.blueprint.domains.map(function (domain) {
+      return '<optgroup label="' + escapeHtml(domain.label) + '">' +
+        data.knowledge.topics.filter(function (topic) { return topic.domain === domain.id; })
+          .map(function (topic) {
+            return '<option value="' + escapeHtml(topic.id) + '">' + escapeHtml(topic.label) + "</option>";
+          }).join("") + "</optgroup>";
+    }).join("");
+    select.innerHTML = '<option value="all">Tutti gli ambiti</option>' + options;
+    select.value = selected;
+  }
+
+  function renderStudyCards(focusCardId) {
+    var filter = byId("topic-filter").value;
+    var search = byId("card-search").value.trim().toLocaleLowerCase("it");
+    var cards = data.cards.filter(function (card) {
+      var topic = getTopic(card.topicId);
+      var content = [card.title, card.takeaway, card.confusion, card.scenario, topic.label]
+        .join(" ").toLocaleLowerCase("it");
+      return (filter === "all" || card.topicId === filter || topic.domain === filter) &&
+        (!search || content.indexOf(search) !== -1);
+    });
+    byId("study-card-list").innerHTML = cards.length ? cards.map(function (card) {
+      var topic = getTopic(card.topicId);
+      return '<article class="study-card" id="' + escapeHtml(card.id) + '">' +
+        '<span class="domain-pill">' + escapeHtml(getDomain(topic.domain).label) + " · " +
+        escapeHtml(topic.label) + "</span><h2>" + escapeHtml(card.title) + "</h2>" +
+        '<p><span class="card-label">In breve</span>' + escapeHtml(card.takeaway) + "</p>" +
+        '<p><span class="card-label">Attenzione a non confondere</span>' + escapeHtml(card.confusion) + "</p>" +
+        '<p><span class="card-label">Scenario in classe</span>' + escapeHtml(card.scenario) + "</p>" +
+        '<div class="source-links">' + createSourceLinks(card.sourceIds) + "</div></article>";
+    }).join("") : '<div class="empty-recommendations">Nessuna scheda corrisponde ai filtri selezionati.</div>';
+    if (focusCardId) {
+      var focused = byId(focusCardId);
+      if (focused) focused.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function openStudy(cardId) {
+    showScreen("screen-study");
+    byId("topic-filter").value = "all";
+    byId("card-search").value = "";
+    renderStudyCards(cardId);
+  }
+
+  function startExam(mode) {
+    if (progress.activeAttempt && !window.confirm("È già presente una prova non conclusa. Vuoi terminarla e iniziarne una nuova?")) {
+      return;
+    }
+    var questions;
+    var timed = mode === "exam";
+    if (timed) {
+      questions = data.questions;
+    } else {
+      var weakTopics = buildRecommendations();
+      var selectedTopicIds = weakTopics.slice(0, 2).map(function (item) { return item.topic.id; });
+      questions = selectedTopicIds.length
+        ? data.questions.filter(function (question) { return selectedTopicIds.indexOf(question.topicId) !== -1; })
+        : [];
+      if (questions.length < 10 && selectedTopicIds.length) {
+        var preferredDomain = getTopic(selectedTopicIds[0]).domain;
+        questions = questions.concat(data.questions.filter(function (question) {
+          return question.domain === preferredDomain && !questions.some(function (selected) {
+            return selected.id === question.id;
+          });
+        }));
+      }
+      if (questions.length < 10) {
+        questions = data.questions.filter(function (question) {
+          return !questions.some(function (selected) { return selected.id === question.id; });
+        });
+      }
+      questions = shuffle(questions).slice(0, Math.min(10, questions.length));
+    }
+    progress.activeAttempt = makeAttempt(questions, mode, timed);
+    saveProgress();
+    renderExam();
+    setStatus(mode === "exam" ? "Simulazione avviata. Il tempo continua a scorrere anche se ricarichi la pagina." : "Quiz di rinforzo avviato senza timer.");
+  }
+
+  function resumeExam() {
+    if (!progress.activeAttempt || !progress.activeAttempt.questionIds.length) return;
+    if (progress.activeAttempt.deadline && Date.now() >= progress.activeAttempt.deadline) {
+      finishAttempt(false);
+      return;
+    }
+    renderExam();
+    setStatus("Prova ripristinata dal browser.");
+  }
+
+  function renderQuestionGrid(attempt) {
+    byId("question-grid").innerHTML = attempt.questionIds.map(function (questionId, index) {
+      var answered = Object.prototype.hasOwnProperty.call(attempt.answers, questionId);
+      var flagged = attempt.flags.indexOf(questionId) !== -1;
+      var classes = "question-number" + (answered ? " is-answered" : "") +
+        (flagged ? " is-flagged" : "") + (index === attempt.currentIndex ? " is-current" : "");
+      return '<button type="button" class="' + classes + '" data-action="go-question" data-index="' + index +
+        '" aria-label="Domanda ' + (index + 1) + (answered ? ", risposta inserita" : ", senza risposta") +
+        (flagged ? ", segnata per revisione" : "") + '"' +
+        (index === attempt.currentIndex ? ' aria-current="step"' : "") + ">" + (index + 1) + "</button>";
+    }).join("");
+  }
+
+  function renderCurrentQuestion(attempt) {
+    var questionId = attempt.questionIds[attempt.currentIndex];
+    var question = getQuestion(questionId);
+    var topic = getTopic(question.topicId);
+    var domain = getDomain(question.domain);
+    var order = attempt.optionOrder[questionId];
+    var selected = attempt.answers[questionId];
+
+    byId("question-position").textContent = String(attempt.currentIndex + 1);
+    byId("question-domain").textContent = domain.label;
+    byId("question-topic").textContent = topic.label;
+    byId("question-prompt").textContent = question.prompt;
+    byId("question-options").innerHTML = order.map(function (optionIndex, displayIndex) {
+      var optionId = question.id + "-option-" + optionIndex;
+      var isSelected = selected === optionId;
+      return '<button type="button" class="option-button' + (isSelected ? " is-selected" : "") +
+        '" data-action="select-option" data-option-id="' + escapeHtml(optionId) + '" aria-pressed="' +
+        String(isSelected) + '"><span class="option-letter">' + OPTION_LETTERS[displayIndex] +
+        '</span><span>' + escapeHtml(question.options[optionIndex]) + "</span></button>";
+    }).join("");
+    var flagged = attempt.flags.indexOf(questionId) !== -1;
+    var flagButton = document.querySelector('[data-action="toggle-flag"]');
+    flagButton.setAttribute("aria-pressed", String(flagged));
+    flagButton.textContent = flagged ? "⚑ Segnata per revisione" : "⚑ Segna per revisione";
+    byId("exam-progress").style.width =
+      (Object.keys(attempt.answers).length / attempt.questionIds.length * 100) + "%";
+    document.querySelector('[data-action="previous-question"]').disabled = attempt.currentIndex === 0;
+    document.querySelector('[data-action="next-question"]').disabled =
+      attempt.currentIndex === attempt.questionIds.length - 1;
+    renderQuestionGrid(attempt);
+  }
+
+  function renderExam() {
+    var attempt = progress.activeAttempt;
+    if (!attempt) return;
+    showScreen("screen-exam");
+    byId("question-total").textContent = String(attempt.questionIds.length);
+    byId("exam-mode-label").textContent = attempt.mode === "exam" ? "Simulazione completa" : "Quiz di rinforzo · senza timer";
+    byId("timer-box").hidden = attempt.mode !== "exam";
+    byId("exam-progress").style.width = "0%";
+    renderCurrentQuestion(attempt);
+    if (attempt.mode === "exam") {
+      updateTimer();
+      timerId = window.setInterval(updateTimer, 1000);
+    }
+  }
+
+  function updateTimer() {
+    var attempt = progress.activeAttempt;
+    if (!attempt || !attempt.deadline) return;
+    var remaining = Math.max(0, Math.ceil((attempt.deadline - Date.now()) / 1000));
+    var minutes = Math.floor(remaining / 60);
+    var seconds = remaining % 60;
+    byId("exam-timer").textContent = String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    byId("timer-box").classList.toggle("is-urgent", remaining <= 5 * 60);
+    if (remaining === 0) finishAttempt(false);
+  }
+
+  function moveQuestion(offset) {
+    var attempt = progress.activeAttempt;
+    if (!attempt) return;
+    var nextIndex = attempt.currentIndex + offset;
+    if (nextIndex < 0 || nextIndex >= attempt.questionIds.length) return;
+    attempt.currentIndex = nextIndex;
+    saveProgress();
+    renderCurrentQuestion(attempt);
+  }
+
+  function selectOption(optionId) {
+    var attempt = progress.activeAttempt;
+    if (!attempt) return;
+    var questionId = attempt.questionIds[attempt.currentIndex];
+    attempt.answers[questionId] = optionId;
+    saveProgress();
+    renderCurrentQuestion(attempt);
+  }
+
+  function toggleFlag() {
+    var attempt = progress.activeAttempt;
+    if (!attempt) return;
+    var questionId = attempt.questionIds[attempt.currentIndex];
+    var index = attempt.flags.indexOf(questionId);
+    if (index === -1) attempt.flags.push(questionId);
+    else attempt.flags.splice(index, 1);
+    saveProgress();
+    renderCurrentQuestion(attempt);
+  }
+
+  function recordAttempt(attempt, result) {
+    attempt.questionIds.forEach(function (questionId) {
+      var question = getQuestion(questionId);
+      var topicRecord = progress.telemetry[question.topicId] || {
+        seen: 0, wrong: 0, omitted: 0, patterns: {}
+      };
+      topicRecord.seen += 1;
+      var selectedId = attempt.answers[questionId];
+      var correctId = question.id + "-option-" + question.correctOption;
+      if (typeof selectedId !== "string") {
+        topicRecord.omitted += 1;
+      } else if (selectedId !== correctId) {
+        topicRecord.wrong += 1;
+        topicRecord.patterns[question.pattern] = (topicRecord.patterns[question.pattern] || 0) + 1;
+      }
+      progress.telemetry[question.topicId] = topicRecord;
+    });
+    result.questionIds = attempt.questionIds;
+    result.answers = attempt.answers;
+    result.flags = attempt.flags;
+    result.optionOrder = attempt.optionOrder;
+    progress.lastResult = result;
+  }
+
+  function finishAttempt(askConfirmation) {
+    var attempt = progress.activeAttempt;
+    if (!attempt) return;
+    var omitted = attempt.questionIds.filter(function (questionId) {
+      return !Object.prototype.hasOwnProperty.call(attempt.answers, questionId);
+    }).length;
+    if (askConfirmation && omitted > 0 &&
+        !window.confirm("Hai lasciato " + omitted + " quesiti senza risposta. Consegni comunque la prova?")) return;
+    if (askConfirmation && omitted === 0 && !window.confirm("Confermi la consegna della prova?")) return;
+
+    var correct = attempt.questionIds.filter(function (questionId) {
+      var question = getQuestion(questionId);
+      return attempt.answers[questionId] === question.id + "-option-" + question.correctOption;
+    }).length;
+    var result = {
+      mode: attempt.mode,
+      completedAt: Date.now(),
+      durationSeconds: Math.max(0, Math.round((Date.now() - attempt.startedAt) / 1000)),
+      correct: correct,
+      wrong: attempt.questionIds.length - correct - omitted,
+      omitted: omitted,
+      score: correct * data.blueprint.pointsPerCorrect,
+      totalPoints: attempt.mode === "exam" ? data.blueprint.questionsPerAttempt * data.blueprint.pointsPerCorrect : attempt.questionIds.length * data.blueprint.pointsPerCorrect,
+      pass: attempt.mode === "exam" ? correct * data.blueprint.pointsPerCorrect >= data.blueprint.passScore : null
+    };
+    recordAttempt(attempt, result);
+    progress.activeAttempt = null;
+    saveProgress();
+    renderResults();
+    setStatus("Prova consegnata. Il risultato e le priorità di ripasso sono stati aggiornati in questo browser.");
+  }
+
+  function renderResults() {
+    var result = progress.lastResult;
+    if (!result) {
+      showScreen("screen-dashboard");
+      return;
+    }
+    showScreen("screen-results");
+    var timeLabel = result.mode === "exam"
+      ? "Durata: " + Math.floor(result.durationSeconds / 60) + " min " + (result.durationSeconds % 60) + " s"
+      : "Quiz di rinforzo senza timer";
+    var resultLabel = result.mode !== "exam" ? "Rinforzo completato" :
+      (result.pass ? "Soglia raggiunta" : "Soglia non raggiunta");
+    byId("score-summary").innerHTML =
+      '<div class="score-banner' + (result.mode === "exam" && !result.pass ? " is-fail" : "") + '"><h2>' +
+      resultLabel + "</h2><span>" +
+      result.score + "/" + result.totalPoints + " punti" +
+      (result.mode === "exam" ? " · soglia " + data.blueprint.passScore + "/100" : "") +
+      " · " + escapeHtml(timeLabel) + "</span></div>" +
+      '<div class="score-tile"><strong>' + result.score + "</strong><span>Punti su " + result.totalPoints + "</span></div>" +
+      '<div class="score-tile"><strong>' + result.correct + "</strong><span>Corrette · +2 punti</span></div>" +
+      '<div class="score-tile"><strong>' + result.wrong + "</strong><span>Errate · 0 punti</span></div>" +
+      '<div class="score-tile"><strong>' + result.omitted + "</strong><span>Omesse · 0 punti</span></div>";
+    renderRecommendations();
+    renderAnswerReview();
+  }
+
+  function renderAnswerReview() {
+    var result = progress.lastResult;
+    if (!result) return;
+    var questions = result.questionIds.map(getQuestion);
+    if (reviewFilter === "errors") {
+      questions = questions.filter(function (question) {
+        var selected = result.answers[question.id];
+        return !selected || selected !== question.id + "-option-" + question.correctOption;
+      });
+    } else if (reviewFilter === "flagged") {
+      questions = questions.filter(function (question) { return result.flags.indexOf(question.id) !== -1; });
+    }
+    byId("answer-review").innerHTML = questions.length ? questions.map(function (question) {
+      var selectedId = result.answers[question.id];
+      var selectedIndex = selectedId ? Number(selectedId.slice(question.id.length + 8)) : -1;
+      var correct = selectedIndex === question.correctOption;
+      var topic = getTopic(question.topicId);
+      var domain = getDomain(question.domain);
+      var selectedText = selectedIndex >= 0 && selectedIndex < question.options.length
+        ? question.options[selectedIndex] : "Nessuna risposta";
+      return '<article class="review-item ' + (correct ? "is-correct" : "is-wrong") + '">' +
+        '<span class="domain-pill">' + escapeHtml(domain.label) + " · " + escapeHtml(topic.label) + "</span>" +
+        '<h3>' + escapeHtml(question.prompt) + "</h3>" +
+        '<p class="review-answer ' + (correct ? "correct" : "wrong") + '">La tua risposta: ' +
+        escapeHtml(selectedText) + "</p><p class=\"review-answer correct\">Risposta corretta: " +
+        escapeHtml(question.options[question.correctOption]) + "</p><p>" +
+        escapeHtml(question.explanation) + "</p><div class=\"source-links\">" +
+        createSourceLinks(question.sourceIds) + "</div></article>";
+    }).join("") : '<div class="empty-recommendations">Nessun quesito corrisponde a questo filtro.</div>';
+  }
+
+  function handleClick(event) {
+    var actionElement = event.target.closest("[data-action]");
+    if (actionElement) {
+      var action = actionElement.getAttribute("data-action");
+      if (action === "dashboard") {
+        if (progress.activeAttempt && !window.confirm("La prova è in corso. Vuoi lasciarla salvata e tornare al percorso?")) return;
+        showScreen("screen-dashboard");
+        renderRecommendations();
+      } else if (action === "study") {
+        showScreen("screen-study");
+        renderStudyCards();
+      } else if (action === "open-card") {
+        openStudy(actionElement.getAttribute("data-card-id"));
+      } else if (action === "start-exam") {
+        startExam("exam");
+      } else if (action === "start-practice") {
+        startExam("practice");
+      } else if (action === "resume-exam") {
+        resumeExam();
+      } else if (action === "previous-question") {
+        moveQuestion(-1);
+      } else if (action === "next-question") {
+        moveQuestion(1);
+      } else if (action === "toggle-flag") {
+        toggleFlag();
+      } else if (action === "select-option") {
+        selectOption(actionElement.getAttribute("data-option-id"));
+      } else if (action === "go-question") {
+        progress.activeAttempt.currentIndex = Number(actionElement.getAttribute("data-index"));
+        saveProgress();
+        renderCurrentQuestion(progress.activeAttempt);
+      } else if (action === "submit-exam") {
+        finishAttempt(true);
+      } else if (action === "reset-progress") {
+        if (window.confirm("Vuoi eliminare la prova salvata, i risultati e tutte le statistiche locali?")) {
+          progress = createEmptyProgress();
+          saveProgress();
+          renderRecommendations();
+          setStatus("Progressi locali azzerati.");
+        }
+      }
+      return;
+    }
+    var filterButton = event.target.closest("[data-review-filter]");
+    if (filterButton) {
+      reviewFilter = filterButton.getAttribute("data-review-filter");
+      document.querySelectorAll("[data-review-filter]").forEach(function (button) {
+        button.classList.toggle("is-selected", button === filterButton);
+      });
+      renderAnswerReview();
+    }
+  }
+
+  function bindEvents() {
+    document.addEventListener("click", handleClick);
+    byId("topic-filter").addEventListener("change", function () { renderStudyCards(); });
+    byId("card-search").addEventListener("input", function () { renderStudyCards(); });
+    window.addEventListener("hashchange", function () {
+      if (window.location.hash === "#study") {
+        showScreen("screen-study");
+        renderStudyCards();
+      } else if (window.location.hash === "#dashboard") {
+        showScreen("screen-dashboard");
+      }
+    });
+  }
+
+  function initialize() {
+    Promise.all([
+      fetch("data/blueprint.json").then(function (response) {
+        if (!response.ok) throw new Error("Impossibile caricare la configurazione della prova.");
+        return response.json();
+      }),
+      fetch("data/knowledge-base.json").then(function (response) {
+        if (!response.ok) throw new Error("Impossibile caricare la mappa del programma.");
+        return response.json();
+      }),
+      fetch("data/question-bank.json").then(function (response) {
+        if (!response.ok) throw new Error("Impossibile caricare la banca dei quesiti.");
+        return response.json();
+      }),
+      fetch("data/study-cards.json").then(function (response) {
+        if (!response.ok) throw new Error("Impossibile caricare le schede di teoria.");
+        return response.json();
+      })
+    ]).then(function (files) {
+      data = { blueprint: files[0], knowledge: files[1], questions: files[2], cards: files[3] };
+      validateContent();
+      progress = readProgress();
+      bindEvents();
+      renderBlueprint();
+      renderTopicFilter();
+      renderRecommendations();
+      if (progress.lastResult) renderResults();
+      if (window.location.hash === "#study") {
+        showScreen("screen-study");
+        renderStudyCards();
+      }
+    }).catch(function (error) {
+      console.error("Impossibile inizializzare il modulo Concorso.", error);
+      setError("Il modulo non è stato caricato: " + error.message + " Verifica di aprire il sito tramite HTTP/HTTPS.");
+    });
+  }
+
+  initialize();
+}());

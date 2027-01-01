@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Teoria, ripasso mirato e simulazione non ufficiale per il concorso docenti della scuola secondaria.">
+  <meta name="theme-color" content="#8e0000">
+  <title>Concorso docenti · Teoria e simulazione</title>
+  <link rel="stylesheet" href="concorso.css">
+  <script src="concorso.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-link" href="../index.html">← Piattaforma Didattica Morea</a>
+    <nav aria-label="Navigazione Concorso">
+      <a href="#dashboard" data-action="dashboard">Percorso</a>
+      <a href="#study" data-action="study">Teoria</a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+    <div id="error-message" class="error-message" role="alert" hidden></div>
+
+    <section id="screen-dashboard" class="screen" aria-labelledby="page-title">
+      <div class="hero">
+        <p class="eyebrow">Preparazione · scuola secondaria</p>
+        <h1 id="page-title">Concorso docenti</h1>
+        <p class="hero-copy">Studia i nuclei del programma, esercitati su quesiti originali e usa i tuoi errori per scegliere il prossimo ripasso.</p>
+        <p class="notice"><strong>Simulazione non ufficiale.</strong> I quesiti sono una prima raccolta didattica basata sui materiali locali e richiedono revisione disciplinare e normativa prima di essere considerati validati. Per le regole della prova fa fede il bando ufficiale.</p>
+      </div>
+
+      <div class="blueprint-grid" id="blueprint-summary" aria-label="Struttura della simulazione"></div>
+      <div class="dashboard-actions">
+        <button class="button button-primary" type="button" data-action="start-exam">Avvia simulazione completa</button>
+        <button id="resume-exam" class="button" type="button" data-action="resume-exam" hidden>Riprendi la prova salvata</button>
+        <button class="button" type="button" data-action="start-practice">Quiz di rinforzo mirato</button>
+        <button class="button" type="button" data-action="study">Apri le schede di teoria</button>
+      </div>
+
+      <section class="panel" aria-labelledby="recommendations-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Il tuo percorso</p>
+            <h2 id="recommendations-heading">Ripasso consigliato</h2>
+          </div>
+          <button class="button button-quiet" type="button" data-action="reset-progress">Azzera i progressi locali</button>
+        </div>
+        <p id="recommendation-intro" class="muted"></p>
+        <div id="recommendations" class="recommendation-list"></div>
+      </section>
+      <p class="privacy-note">Risposte, risultati e progressi vengono salvati solo in questo browser. Non vengono inviati a un server.</p>
+    </section>
+
+    <section id="screen-study" class="screen" aria-labelledby="study-heading" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Micro-learning</p>
+          <h1 id="study-heading">Schede di teoria</h1>
+          <p class="muted">Concetti essenziali, confusioni frequenti e applicazioni in classe, mappati ai nuclei del programma.</p>
+        </div>
+        <button class="button" type="button" data-action="dashboard">← Percorso</button>
+      </div>
+      <div class="study-controls">
+        <label for="topic-filter">Ambito</label>
+        <select id="topic-filter">
+          <option value="all">Tutti gli ambiti</option>
+        </select>
+        <label class="search-label" for="card-search">Cerca</label>
+        <input id="card-search" type="search" placeholder="Autore, tema o concetto">
+      </div>
+      <div id="study-card-list" class="study-grid"></div>
+      <p class="source-disclaimer">Le schede sintetizzano i riferimenti disponibili; per interpretazioni normative e aggiornamenti consulta sempre gli atti ufficiali.</p>
+    </section>
+
+    <section id="screen-exam" class="screen" aria-labelledby="exam-heading" hidden>
+      <div class="exam-topline">
+        <div>
+          <p class="eyebrow" id="exam-mode-label">Simulazione completa</p>
+          <h1 id="exam-heading">Domanda <span id="question-position">1</span> di <span id="question-total">50</span></h1>
+        </div>
+        <div class="timer-box" id="timer-box" role="timer" aria-label="Tempo rimanente">
+          <span>Tempo rimanente</span>
+          <strong id="exam-timer">100:00</strong>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><span id="exam-progress"></span></div>
+      <div class="exam-layout">
+        <article class="question-panel" aria-live="polite">
+          <div class="question-meta">
+            <span id="question-domain" class="domain-pill"></span>
+            <span id="question-topic" class="muted"></span>
+          </div>
+          <h2 id="question-prompt"></h2>
+          <div id="question-options" class="option-list"></div>
+          <div class="question-controls">
+            <button class="button" type="button" data-action="previous-question">← Precedente</button>
+            <button class="button button-quiet" type="button" data-action="toggle-flag">⚑ Segna per revisione</button>
+            <button class="button button-primary" type="button" data-action="next-question">Successiva →</button>
+          </div>
+        </article>
+        <aside class="navigator-panel" aria-labelledby="navigator-heading">
+          <h2 id="navigator-heading">Mappa domande</h2>
+          <p class="muted small">Seleziona un numero per spostarti. La bandierina marca i quesiti da rivedere.</p>
+          <div id="question-grid" class="question-grid"></div>
+          <div class="grid-legend"><span><i class="legend-dot answered"></i> Risposta inserita</span><span><i class="legend-dot flagged"></i> Da rivedere</span></div>
+          <button class="button button-submit" type="button" data-action="submit-exam">Consegna la prova</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="screen-results" class="screen" aria-labelledby="results-heading" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Esito della prova</p>
+          <h1 id="results-heading">Risultati</h1>
+        </div>
+        <button class="button" type="button" data-action="dashboard">Torna al percorso</button>
+      </div>
+      <div id="score-summary" class="score-summary"></div>
+      <section class="panel" aria-labelledby="result-recommendations-heading">
+        <p class="eyebrow">Prossimo passo</p>
+        <h2 id="result-recommendations-heading">Consolida i temi da rinforzare</h2>
+        <div id="result-recommendations" class="recommendation-list"></div>
+      </section>
+      <h2 class="review-heading">Revisione quesiti</h2>
+      <div class="review-filters" role="group" aria-label="Filtra revisione">
+        <button class="button is-selected" type="button" data-review-filter="all">Tutti</button>
+        <button class="button" type="button" data-review-filter="errors">Errori e omesse</button>
+        <button class="button" type="button" data-review-filter="flagged">Segnate</button>
+      </div>
+      <div id="answer-review" class="answer-review"></div>
+    </section>
+  </main>
+</body>
+</html>

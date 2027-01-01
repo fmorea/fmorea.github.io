@@ -1,0 +1,352 @@
+[
+  {
+    "id": "ped-01", "domain": "pedagogical", "topicId": "active-pedagogy", "pattern": "situational-transfer", "sourceIds": ["patterns", "historical-pnrr3"], "cardId": "card-active-pedagogy",
+    "prompt": "Una docente propone alla classe di osservare un problema reale del quartiere, formulare ipotesi e verificare le soluzioni sul campo. Quale principio pedagogico è maggiormente richiamato?",
+    "options": ["Learning by doing associato a Dewey", "Condizionamento operante associato a Skinner", "Stadi dello sviluppo cognitivo associati a Piaget", "Intelligenze multiple associate a Gardner"],
+    "correctOption": 0,
+    "explanation": "La centralità dell'esperienza e dell'attività richiama l'attivismo pedagogico e il learning by doing associato a Dewey."
+  },
+  {
+    "id": "ped-02", "domain": "pedagogical", "topicId": "active-pedagogy", "pattern": "author-concept", "sourceIds": ["patterns", "historical-pnrr3"], "cardId": "card-active-pedagogy",
+    "prompt": "Quale abbinamento autore-principio è coerente con i riferimenti ricorrenti nelle batterie?",
+    "options": ["John Dewey — learning by doing", "Jean Piaget — zona di sviluppo prossimale", "Lev Vygotskij — learning by doing", "Howard Gardner — condizionamento operante"],
+    "correctOption": 0,
+    "explanation": "Le analisi delle tracce associano il learning by doing a Dewey e segnalano proprio l'attribuzione a Piaget come distrattore."
+  },
+  {
+    "id": "ped-03", "domain": "pedagogical", "topicId": "active-pedagogy", "pattern": "author-concept", "sourceIds": ["patterns", "historical-pnrr3"], "cardId": "card-active-pedagogy",
+    "prompt": "In un quesito sulla pedagogia attiva, quale autore è indicato tra i principali esponenti del movimento?",
+    "options": ["John Dewey", "B. F. Skinner", "Jean Piaget", "Albert Bandura"],
+    "correctOption": 0,
+    "explanation": "Le batterie e l'analisi delle tracce citano Dewey tra gli esponenti dell'attivismo pedagogico."
+  },
+  {
+    "id": "ped-04", "domain": "pedagogical", "topicId": "education-citizenship", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-citizenship",
+    "prompt": "Un dipartimento deve verificare il riferimento legislativo per l'insegnamento scolastico dell'educazione civica. Quale abbinamento corrisponde al programma?",
+    "options": ["Legge 20 agosto 2019, n. 92", "Legge 8 ottobre 2010, n. 170", "D.P.R. 28 marzo 2013, n. 80", "D.P.R. 8 marzo 1999, n. 275"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter cita la Legge 92/2019 come legge di introduzione dell'insegnamento scolastico dell'educazione civica."
+  },
+  {
+    "id": "ped-05", "domain": "pedagogical", "topicId": "education-citizenship", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-citizenship",
+    "prompt": "A una docente viene chiesto quale atto adotta le Linee guida per l'insegnamento dell'educazione civica indicate nel programma. Quale seleziona?",
+    "options": ["D.M. 7 settembre 2024, n. 183", "D.M. 22 dicembre 2022, n. 328", "D.M. 15 settembre 2023, n. 184", "D.P.R. 28 marzo 2013, n. 80"],
+    "correctOption": 0,
+    "explanation": "Il programma cita il D.M. 183/2024 come atto di adozione delle Linee guida per l'educazione civica."
+  },
+  {
+    "id": "ped-06", "domain": "pedagogical", "topicId": "pedagogical-challenges", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-ped-challenges",
+    "prompt": "Un progetto educativo collega sostenibilità ambientale, inclusione e cittadinanza a obiettivi condivisi a livello globale. Quale documento internazionale del programma offre questa cornice?",
+    "options": ["Agenda 2030 per lo Sviluppo Sostenibile", "D.P.R. 8 marzo 1999, n. 275", "Statuto delle studentesse e degli studenti", "D.M. 16 agosto 2022, n. 226"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter include l'Agenda 2030 tra i documenti internazionali in materia educativa."
+  },
+  {
+    "id": "ped-07", "domain": "pedagogical", "topicId": "pedagogical-challenges", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-ped-challenges",
+    "prompt": "Per inquadrare le competenze chiave per l'apprendimento permanente, una candidata consulta il riferimento europeo del 22 maggio 2018. Di quale organismo è la raccomandazione citata?",
+    "options": ["Consiglio dell'Unione Europea", "Assemblea Generale delle Nazioni Unite", "Consiglio Nazionale dell'Economia e del Lavoro", "Consiglio Superiore della Pubblica Istruzione"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter cita la Raccomandazione del Consiglio dell'Unione Europea del 22 maggio 2018 sulle competenze chiave."
+  },
+  {
+    "id": "ped-08", "domain": "pedagogical", "topicId": "pedagogical-challenges", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-ped-challenges",
+    "prompt": "Una scuola consulta la risoluzione europea del 26 febbraio 2021 relativa alla cooperazione nel settore dell'istruzione e della formazione. Quale arco temporale indica il programma per quel quadro strategico?",
+    "options": ["2021-2030", "2015-2025", "2022-2032", "2026-2030"],
+    "correctOption": 0,
+    "explanation": "Il programma associa la risoluzione del 2021 allo spazio europeo dell'istruzione e al quadro strategico 2021-2030."
+  },
+  {
+    "id": "ped-09", "domain": "pedagogical", "topicId": "pedagogical-challenges", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-ped-challenges",
+    "prompt": "Per approfondire l'educazione plurilingue e interculturale per la cultura democratica, quale riferimento è elencato nell'Allegato 2-ter?",
+    "options": ["Raccomandazione del Comitato dei Ministri del Consiglio d'Europa del 2 febbraio 2022", "Raccomandazione del Consiglio UE del 22 maggio 2018", "D.M. 15 settembre 2023, n. 184", "Legge 20 agosto 2019, n. 92"],
+    "correctOption": 0,
+    "explanation": "Il programma cita la raccomandazione del Comitato dei Ministri del Consiglio d'Europa del 2 febbraio 2022 su questo tema."
+  },
+  {
+    "id": "ped-10", "domain": "pedagogical", "topicId": "pedagogical-challenges", "pattern": "situational-transfer", "sourceIds": ["syllabus"], "cardId": "card-ped-challenges",
+    "prompt": "Un gruppo di docenti progetta un percorso che integra saperi disciplinari, osservazione degli apprendimenti e revisione delle attività. Quale requisito professionale generale mette in pratica?",
+    "options": ["Mediazione metodologico-didattica e progettazione curricolare e interdisciplinare", "Applicazione di una prova sommativa come unico strumento", "Adozione di un modello identico per ogni classe", "Sostituzione della progettazione con l'uso di dispositivi digitali"],
+    "correctOption": 0,
+    "explanation": "Il programma richiede mediazione metodologico-didattica, progettazione curricolare e interdisciplinare, oltre a strumenti di osservazione, verifica e valutazione."
+  },
+  {
+    "id": "psy-01", "domain": "psychopedagogical", "topicId": "piaget", "pattern": "concept-discrimination", "sourceIds": ["patterns", "historical-2575"], "cardId": "card-piaget",
+    "prompt": "Uno studente incontra un animale che non rientra nelle categorie che usava e modifica il proprio schema per comprenderlo. Quale processo piagetiano descrive la modifica dello schema?",
+    "options": ["Accomodamento", "Assimilazione", "Rinforzo", "Scaffolding"],
+    "correctOption": 0,
+    "explanation": "L'accomodamento comporta una modifica degli schemi quando quelli disponibili non bastano a interpretare l'esperienza."
+  },
+  {
+    "id": "psy-02", "domain": "psychopedagogical", "topicId": "piaget", "pattern": "concept-discrimination", "sourceIds": ["patterns", "historical-2575"], "cardId": "card-piaget",
+    "prompt": "Un'allieva interpreta un nuovo esempio usando una categoria che già possiede, senza doverla modificare. Nel modello di Piaget, quale processo è in atto?",
+    "options": ["Assimilazione", "Accomodamento", "Dispensa", "Interdipendenza positiva"],
+    "correctOption": 0,
+    "explanation": "Nell'assimilazione la nuova esperienza viene interpretata attraverso schemi già disponibili."
+  },
+  {
+    "id": "psy-03", "domain": "psychopedagogical", "topicId": "vygotsky", "pattern": "situational-transfer", "sourceIds": ["patterns", "historical-2575"], "cardId": "card-vygotsky",
+    "prompt": "Uno studente non risolve ancora un problema da solo, ma ci riesce con domande-guida di un compagno più esperto. Quale costrutto è più direttamente richiamato?",
+    "options": ["Zona di sviluppo prossimale di Vygotskij", "Stadio senso-motorio di Piaget", "Intelligenza linguistica di Gardner", "Valutazione sommativa"],
+    "correctOption": 0,
+    "explanation": "La zona di sviluppo prossimale riguarda ciò che lo studente può affrontare con la guida o collaborazione di altri."
+  },
+  {
+    "id": "psy-04", "domain": "psychopedagogical", "topicId": "bruner", "pattern": "situational-transfer", "sourceIds": ["patterns", "historical-pnrr3"], "cardId": "card-bruner",
+    "prompt": "Un docente fornisce inizialmente una traccia dettagliata e riduce il sostegno quando gli studenti diventano autonomi. Quale concetto è maggiormente pertinente?",
+    "options": ["Scaffolding", "Assimilazione", "Condizionamento classico", "Intelligenze multiple"],
+    "correctOption": 0,
+    "explanation": "Lo scaffolding è un supporto temporaneo che viene progressivamente ridotto; l'analisi delle tracce lo collega a Bruner."
+  },
+  {
+    "id": "psy-05", "domain": "psychopedagogical", "topicId": "bruner", "pattern": "author-concept", "sourceIds": ["patterns", "historical-pnrr3"], "cardId": "card-bruner",
+    "prompt": "Una domanda descrive una situazione in cui l'alunno esplora e formula relazioni con una guida dell'insegnante. Quale autore è associato nell'analisi delle tracce all'apprendimento per scoperta?",
+    "options": ["Jerome Bruner", "B. F. Skinner", "Howard Gardner", "John Bowlby"],
+    "correctOption": 0,
+    "explanation": "L'analisi delle tracce richiama Bruner per apprendimento per scoperta e scaffolding."
+  },
+  {
+    "id": "psy-06", "domain": "psychopedagogical", "topicId": "bandura", "pattern": "situational-transfer", "sourceIds": ["patterns", "historical-2575"], "cardId": "card-bandura",
+    "prompt": "Prima di affrontare un compito, una studentessa osserva un modello che mostra i passaggi e poi prova a ripeterli. Quale processo è più coerente con la teoria dell'apprendimento sociale?",
+    "options": ["Apprendimento per osservazione di un modello", "Accomodamento di uno schema cognitivo", "Valutazione sommativa", "Dispensa da un'attività"],
+    "correctOption": 0,
+    "explanation": "La teoria dell'apprendimento sociale di Bandura comprende l'apprendimento attraverso l'osservazione di modelli."
+  },
+  {
+    "id": "psy-07", "domain": "psychopedagogical", "topicId": "bandura", "pattern": "concept-discrimination", "sourceIds": ["patterns"], "cardId": "card-bandura",
+    "prompt": "Uno studente ritiene di poter organizzare le azioni necessarie per affrontare un compito, anche se impegnativo. Quale costrutto di Bandura è descritto?",
+    "options": ["Autoefficacia", "Accomodamento", "Interdipendenza positiva", "Valutazione autentica"],
+    "correctOption": 0,
+    "explanation": "L'autoefficacia riguarda la convinzione di poter mettere in atto le azioni necessarie per affrontare un compito."
+  },
+  {
+    "id": "psy-08", "domain": "psychopedagogical", "topicId": "multiple-intelligences", "pattern": "author-concept", "sourceIds": ["patterns"], "cardId": "card-gardner",
+    "prompt": "A quale studioso è associata la teoria delle intelligenze multiple?",
+    "options": ["Howard Gardner", "Lev Vygotskij", "John Dewey", "B. F. Skinner"],
+    "correctOption": 0,
+    "explanation": "L'analisi delle batterie cita Gardner in relazione alle intelligenze multiple."
+  },
+  {
+    "id": "psy-09", "domain": "psychopedagogical", "topicId": "metacognition", "pattern": "situational-transfer", "sourceIds": ["patterns", "historical-2575"], "cardId": "card-metacognition",
+    "prompt": "Dopo una verifica, un alunno individua quale strategia gli è stata utile e pianifica come affrontare diversamente un compito simile. Quale processo sta esercitando?",
+    "options": ["Metacognizione", "Condizionamento operante", "Assimilazione", "Interdipendenza positiva"],
+    "correctOption": 0,
+    "explanation": "Riflettere sulle strategie, monitorarle e pianificarne l'uso è un'attività metacognitiva."
+  },
+  {
+    "id": "psy-10", "domain": "psychopedagogical", "topicId": "learning-theories", "pattern": "concept-discrimination", "sourceIds": ["syllabus"], "cardId": "card-learning-theories",
+    "prompt": "In una prospettiva comportamentista, quale elemento viene osservato con particolare attenzione per spiegare il consolidarsi di una risposta?",
+    "options": ["La relazione tra comportamento e conseguenze o rinforzi", "La sola introspezione sulle intenzioni", "La zona di sviluppo prossimale", "La progettazione del PTOF"],
+    "correctOption": 0,
+    "explanation": "Il comportamentismo, citato tra le teorie del programma, studia i comportamenti osservabili e il ruolo delle conseguenze e dei rinforzi."
+  },
+  {
+    "id": "psy-11", "domain": "psychopedagogical", "topicId": "learning-theories", "pattern": "concept-discrimination", "sourceIds": ["syllabus"], "cardId": "card-learning-theories",
+    "prompt": "Un quesito presenta l'allievo come attivo nella costruzione della conoscenza a partire dalle proprie esperienze e interazioni. Quale famiglia teorica è maggiormente coerente?",
+    "options": ["Costruttivismo", "Comportamentismo", "Condizionamento classico", "Valutazione sommativa"],
+    "correctOption": 0,
+    "explanation": "Il costruttivismo pone al centro l'attività con cui il soggetto costruisce conoscenza; il programma cita anche la variante socio-costruttivista."
+  },
+  {
+    "id": "psy-12", "domain": "psychopedagogical", "topicId": "learning-theories", "pattern": "concept-discrimination", "sourceIds": ["syllabus"], "cardId": "card-learning-theories",
+    "prompt": "Una spiegazione dell'apprendimento mette in primo piano il ruolo delle interazioni sociali e del contesto culturale. Quale orientamento del programma è più pertinente?",
+    "options": ["Socio-costruttivismo", "Comportamentismo", "Strutturalismo", "Condizionamento classico"],
+    "correctOption": 0,
+    "explanation": "Il socio-costruttivismo, elencato tra le teorie richieste, valorizza la dimensione sociale e culturale dell'apprendimento."
+  },
+  {
+    "id": "psy-13", "domain": "psychopedagogical", "topicId": "learning-theories", "pattern": "author-concept", "sourceIds": ["syllabus"], "cardId": "card-learning-theories",
+    "prompt": "Quale termine del programma identifica la psicologia della forma?",
+    "options": ["Gestalt", "Scaffolding", "Autonomia scolastica", "DigCompEdu"],
+    "correctOption": 0,
+    "explanation": "La Gestalt è indicata nell'Allegato 2-ter come psicologia della forma."
+  },
+  {
+    "id": "psy-14", "domain": "psychopedagogical", "topicId": "development", "pattern": "situational-transfer", "sourceIds": ["syllabus"], "cardId": "card-development",
+    "prompt": "Un docente osserva che studenti della stessa età affrontano in modo diverso una nuova richiesta e adatta il supporto didattico senza formulare diagnosi. Quale conoscenza professionale generale è pertinente?",
+    "options": ["Psicologia dello sviluppo tipico e atipico e dell'apprendimento", "Solo conoscenza della governance scolastica", "Esclusivamente padronanza degli strumenti digitali", "Solo normativa sulla formazione e prova"],
+    "correctOption": 0,
+    "explanation": "Il programma richiede conoscenze di psicologia dello sviluppo tipico e atipico e dell'apprendimento scolastico."
+  },
+  {
+    "id": "psy-15", "domain": "psychopedagogical", "topicId": "development", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-development",
+    "prompt": "Quali fasi dell'età evolutiva ricevono un riferimento esplicito nel programma per la conoscenza delle teorie dello sviluppo?",
+    "options": ["Preadolescenza e adolescenza", "Esclusivamente la prima infanzia", "Esclusivamente l'età adulta", "Solo la prima settimana di scuola"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter indica in particolare l'età preadolescenziale e adolescenziale."
+  },
+  {
+    "id": "met-01", "domain": "methodological", "topicId": "assessment", "pattern": "concept-discrimination", "sourceIds": ["patterns", "reverse-engineering"], "cardId": "card-assessment",
+    "prompt": "Durante un'unità, l'insegnante raccoglie evidenze e modifica le attività successive per aiutare gli studenti a progredire. Quale funzione valutativa prevale?",
+    "options": ["Formativa", "Sommativa", "Selettiva finale", "Certificazione conclusiva"],
+    "correctOption": 0,
+    "explanation": "La valutazione formativa si svolge in itinere e usa le evidenze per orientare l'apprendimento e le scelte didattiche."
+  },
+  {
+    "id": "met-02", "domain": "methodological", "topicId": "assessment", "pattern": "concept-discrimination", "sourceIds": ["patterns", "reverse-engineering"], "cardId": "card-assessment",
+    "prompt": "Al termine di un percorso, il docente sintetizza gli apprendimenti raggiunti rispetto agli obiettivi previsti. Quale funzione valutativa è principalmente descritta?",
+    "options": ["Sommativa", "Formativa in itinere", "Diagnostica informale iniziale", "Autovalutazione d'istituto"],
+    "correctOption": 0,
+    "explanation": "La valutazione sommativa sintetizza gli esiti al termine di una fase; non va confusa con la valutazione formativa in itinere."
+  },
+  {
+    "id": "met-03", "domain": "methodological", "topicId": "assessment", "pattern": "situational-transfer", "sourceIds": ["syllabus", "patterns"], "cardId": "card-assessment",
+    "prompt": "Per verificare una competenza, una docente propone un compito significativo in cui lo studente deve mobilitare risorse e motivare le proprie scelte. Quale approccio valutativo è più coerente?",
+    "options": ["Valutazione autentica", "Sola ripetizione mnemonica decontestualizzata", "Esclusivamente osservazione dell'ordine dei banchi", "Sostituzione della verifica con un'attività ricreativa"],
+    "correctOption": 0,
+    "explanation": "La valutazione autentica osserva come lo studente mobilita apprendimenti in un compito significativo; l'Allegato richiede strumenti di verifica e valutazione coerenti."
+  },
+  {
+    "id": "met-04", "domain": "methodological", "topicId": "cooperative-learning", "pattern": "situational-transfer", "sourceIds": ["patterns"], "cardId": "card-cooperative",
+    "prompt": "Un gruppo riceve un obiettivo comune e il risultato richiede che ciascun componente contribuisca con una parte necessaria. Quale principio del cooperative learning è evidenziato?",
+    "options": ["Interdipendenza positiva", "Competizione individuale tra componenti", "Dispensa dall'attività", "Valutazione sommativa"],
+    "correctOption": 0,
+    "explanation": "L'interdipendenza positiva lega il contributo dei singoli al raggiungimento dell'obiettivo condiviso."
+  },
+  {
+    "id": "met-05", "domain": "methodological", "topicId": "cooperative-learning", "pattern": "concept-discrimination", "sourceIds": ["patterns", "reverse-engineering"], "cardId": "card-cooperative",
+    "prompt": "Quale elemento distingue più chiaramente un'attività strutturata di cooperative learning dal semplice lavoro in gruppo?",
+    "options": ["Obiettivo condiviso con interdipendenza positiva e responsabilità dei partecipanti", "Presenza di più banchi nella stessa aula", "Assegnazione di un voto identico senza attività comune", "Uso obbligatorio di un dispositivo digitale"],
+    "correctOption": 0,
+    "explanation": "La specificità pedagogica è l'interdipendenza positiva e la responsabilità nel perseguire il compito comune, non la sola vicinanza fisica."
+  },
+  {
+    "id": "met-06", "domain": "methodological", "topicId": "inclusive-teaching", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-individual-personal",
+    "prompt": "In una classe con bisogni formativi differenti, quale scelta è coerente con il requisito di didattica individualizzata e personalizzata del programma?",
+    "options": ["Adattare supporti e percorsi ai bisogni formativi, mantenendo chiari gli obiettivi", "Applicare sempre la stessa attività e lo stesso supporto a tutti", "Escludere dal curricolo chi procede con tempi diversi", "Sostituire l'osservazione con una prova unica finale"],
+    "correctOption": 0,
+    "explanation": "Il programma richiede strumenti e modi idonei a una didattica individualizzata e personalizzata, coerente con i bisogni dei singoli."
+  },
+  {
+    "id": "met-07", "domain": "methodological", "topicId": "inclusive-teaching", "pattern": "operational-regulation", "sourceIds": ["syllabus", "patterns"], "cardId": "card-individual-personal",
+    "prompt": "Una docente progetta supporti differenti per consentire a ciascuno studente di partecipare al percorso e valorizzare i talenti. Quale requisito professionale sta applicando?",
+    "options": ["Didattica inclusiva attenta a bisogni individuali e personalizzazione", "Uniformità assoluta delle modalità di apprendimento", "Selezione degli studenti in base alla velocità", "Sostituzione della progettazione con la sola valutazione finale"],
+    "correctOption": 0,
+    "explanation": "Il profilo professionale descritto nell'Allegato comprende inclusione, orientamento e valorizzazione dei talenti."
+  },
+  {
+    "id": "met-08", "domain": "methodological", "topicId": "dsa-bes", "pattern": "operational-regulation", "sourceIds": ["syllabus", "patterns", "reverse-engineering"], "cardId": "card-dsa",
+    "prompt": "Per facilitare l'accesso a un testo scritto a uno studente con una difficoltà specifica di lettura, quale esempio è indicato come strumento compensativo nelle tracce analizzate?",
+    "options": ["Sintesi vocale", "Dispensa generalizzata da ogni verifica", "Esclusione permanente dalla lettura", "Riduzione degli obiettivi per l'intera classe"],
+    "correctOption": 0,
+    "explanation": "Le analisi citano la sintesi vocale come esempio di strumento compensativo che facilita una prestazione."
+  },
+  {
+    "id": "met-09", "domain": "methodological", "topicId": "dsa-bes", "pattern": "concept-discrimination", "sourceIds": ["syllabus", "reverse-engineering"], "cardId": "card-dsa",
+    "prompt": "Un provvedimento esonera lo studente da una specifica attività che costituisce una difficoltà. Come viene classificata questa misura negli esempi delle tracce?",
+    "options": ["Misura dispensativa", "Strumento compensativo", "Valutazione autentica", "Scaffolding"],
+    "correctOption": 0,
+    "explanation": "Le note sulle tracce distinguono le misure dispensative, che esonerano da un'attività, dagli strumenti compensativi."
+  },
+  {
+    "id": "met-10", "domain": "methodological", "topicId": "dsa-bes", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-dsa",
+    "prompt": "Una candidata deve individuare la legge specificamente intitolata alle nuove norme sui disturbi specifici di apprendimento in ambito scolastico. Quale riferimento seleziona?",
+    "options": ["Legge 8 ottobre 2010, n. 170", "Legge 5 febbraio 1992, n. 104", "Legge 20 agosto 2019, n. 92", "D.P.R. 8 marzo 1999, n. 275"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter identifica la Legge 170/2010 come normativa sui DSA in ambito scolastico."
+  },
+  {
+    "id": "met-11", "domain": "methodological", "topicId": "curriculum", "pattern": "situational-transfer", "sourceIds": ["syllabus"], "cardId": "card-curriculum",
+    "prompt": "Nel progettare un'unità, il consiglio collega i contenuti delle discipline a obiettivi condivisi, attività, osservazione e valutazione. Quale processo professionale descrive?",
+    "options": ["Progettazione curricolare e interdisciplinare", "Sola assegnazione di compiti a casa", "Scansione del PTOF in prove separate", "Sostituzione degli obiettivi con strumenti digitali"],
+    "correctOption": 0,
+    "explanation": "Il programma richiede progettazione curricolare e interdisciplinare e coerenza con osservazione, verifica e valutazione."
+  },
+  {
+    "id": "met-12", "domain": "methodological", "topicId": "school-autonomy", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-autonomy",
+    "prompt": "Quale atto normativo è richiamato nel programma come regolamento in materia di autonomia delle istituzioni scolastiche?",
+    "options": ["D.P.R. 8 marzo 1999, n. 275", "D.P.R. 28 marzo 2013, n. 80", "D.M. 16 agosto 2022, n. 226", "D.M. 7 settembre 2024, n. 183"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter identifica il D.P.R. 275/1999 come regolamento sull'autonomia scolastica."
+  },
+  {
+    "id": "met-13", "domain": "methodological", "topicId": "school-evaluation", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-snv",
+    "prompt": "Una scuola rivede i propri processi, individua aree da migliorare e definisce azioni successive. Quale sistema nazionale richiamato dal programma offre la cornice pertinente?",
+    "options": ["Sistema Nazionale di Valutazione, D.P.R. 80/2013", "Sistema nazionale di certificazione delle competenze, D.lgs. 13/2013", "Statuto delle studentesse e degli studenti", "D.M. 741/2017 sugli esami del primo ciclo"],
+    "correctOption": 0,
+    "explanation": "Il programma richiama il D.P.R. 80/2013 sul Sistema Nazionale di Valutazione e l'autovalutazione orientata al miglioramento."
+  },
+  {
+    "id": "met-14", "domain": "methodological", "topicId": "orientation", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-orientation",
+    "prompt": "Un docente consulta l'atto di adozione delle Linee guida per l'orientamento citato nell'Allegato 2-ter. Quale riferimento individua?",
+    "options": ["D.M. 22 dicembre 2022, n. 328", "D.M. 15 settembre 2023, n. 184", "D.M. 7 settembre 2024, n. 183", "D.M. 12 luglio 2011, n. 5669"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter cita il D.M. 328/2022 per l'adozione delle Linee guida per l'orientamento."
+  },
+  {
+    "id": "met-15", "domain": "methodological", "topicId": "orientation", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-orientation",
+    "prompt": "Un dipartimento progetta un percorso laboratoriale per collegare scienze, tecnologia, ingegneria e matematica. Quale riferimento ministeriale del programma è pertinente?",
+    "options": ["D.M. 15 settembre 2023, n. 184, Linee guida per le discipline STEM", "D.M. 22 dicembre 2022, n. 328, Linee guida per l'orientamento", "D.P.R. 28 marzo 2013, n. 80, Sistema Nazionale di Valutazione", "D.M. 16 agosto 2022, n. 226, anno di formazione e prova"],
+    "correctOption": 0,
+    "explanation": "Il programma include le Linee guida per le discipline STEM adottate con D.M. 184/2023."
+  },
+  {
+    "id": "eng-01", "domain": "english", "topicId": "english-reading", "pattern": "reading-comprehension", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-reading",
+    "prompt": "Read the passage: “When the school introduced peer feedback, teachers did not remove their own guidance. Instead, they taught students how to comment on evidence, ask questions and revise their work. After several weeks, learners became more confident reviewers.” What changed most clearly over time?",
+    "options": ["Learners became more confident at reviewing work.", "Teachers stopped giving any guidance.", "Students were asked to avoid revising their work.", "Peer feedback replaced all classroom assessment."],
+    "correctOption": 0,
+    "explanation": "The final sentence explicitly says learners became more confident reviewers; the other options contradict or overstate the passage."
+  },
+  {
+    "id": "eng-02", "domain": "english", "topicId": "english-reading", "pattern": "reading-comprehension", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-reading",
+    "prompt": "Read the passage: “A teacher recorded short audio instructions for a project. Students could listen to them before class and use lesson time to compare sources and discuss their findings. The teacher still checked understanding during the lesson.” Which statement is supported by the passage?",
+    "options": ["Some instructions were available before class, while lesson time was used for discussion.", "Students completed the entire course without a teacher.", "The teacher assessed learning only after the project ended.", "The audio instructions were used to replace all classroom interaction."],
+    "correctOption": 0,
+    "explanation": "The passage describes advance access to instructions and using class time for discussion; it also says the teacher checked understanding during the lesson."
+  },
+  {
+    "id": "eng-03", "domain": "english", "topicId": "english-reading", "pattern": "reading-comprehension", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-reading",
+    "prompt": "Read the passage: “A school introduced a quiet study space during lunch breaks. Students could choose to use it, but they were not required to. After a month, the school asked learners whether the space had helped them focus.” What was the purpose of asking students for feedback?",
+    "options": ["To find out whether the optional space had helped them concentrate.", "To require every student to study during lunch.", "To replace all classroom lessons with independent work.", "To decide that the space would remain unchanged."],
+    "correctOption": 0,
+    "explanation": "The passage says the school asked whether the optional space had helped students focus; it does not say the space was compulsory or that the decision was already made."
+  },
+  {
+    "id": "eng-04", "domain": "english", "topicId": "english-use", "pattern": "use-of-english", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-use",
+    "prompt": "Choose the correct connector: “The task was challenging; ___, the group completed it by sharing responsibilities.”",
+    "options": ["nevertheless", "because", "unless", "whereas"],
+    "correctOption": 0,
+    "explanation": "“Nevertheless” signals contrast: despite the challenge, the group completed the task."
+  },
+  {
+    "id": "eng-05", "domain": "english", "topicId": "english-use", "pattern": "use-of-english", "sourceIds": ["patterns", "blueprint"], "cardId": "card-english-use",
+    "prompt": "Complete the third conditional sentence: “If the students ___ the instructions earlier, they would have finished the task on time.”",
+    "options": ["had received", "receive", "would receive", "have received"],
+    "correctOption": 0,
+    "explanation": "The third conditional uses “if + past perfect” in the condition clause and “would have + past participle” in the result clause."
+  },
+  {
+    "id": "dig-01", "domain": "digital", "topicId": "digital-pedagogy", "pattern": "digital-use-case", "sourceIds": ["syllabus", "patterns", "reverse-engineering"], "cardId": "card-digital-pedagogy",
+    "prompt": "Una classe deve costruire in modo asincrono una mappa di idee condivisa, contribuendo anche fuori dall'orario della lezione. Quale scelta risponde meglio all'obiettivo?",
+    "options": ["Uno spazio collaborativo per mappe o bacheche condivise", "Un programma locale per comprimere file", "Un foglio di calcolo usato solo dal docente", "Un videogioco individuale senza funzioni di condivisione"],
+    "correctOption": 0,
+    "explanation": "Le tracce propongono di associare l'obiettivo didattico — una mappa o bacheca collaborativa asincrona — a uno strumento con funzioni di condivisione."
+  },
+  {
+    "id": "dig-02", "domain": "digital", "topicId": "digital-pedagogy", "pattern": "digital-use-case", "sourceIds": ["syllabus", "patterns"], "cardId": "card-digital-pedagogy",
+    "prompt": "Un docente vuole raccogliere risposte rapide da tutta la classe e visualizzare subito un controllo formativo. Quale categoria di strumento è più coerente?",
+    "options": ["Un sistema di quiz o sondaggi interattivi", "Un archivio compresso senza interazione", "Un'applicazione per il disegno tecnico offline", "Un editor di testo senza condivisione"],
+    "correctOption": 0,
+    "explanation": "Le analisi citano quiz istantanei come caso d'uso didattico; lo strumento va scelto in funzione dell'obiettivo."
+  },
+  {
+    "id": "dig-03", "domain": "digital", "topicId": "digital-citizenship", "pattern": "digital-use-case", "sourceIds": ["syllabus", "patterns"], "cardId": "card-digital-citizenship",
+    "prompt": "Prima di condividere online un elaborato che contiene nomi e immagini di compagni, quale comportamento è più coerente con la cittadinanza e la sicurezza digitale?",
+    "options": ["Controllare le informazioni personali e le impostazioni di condivisione prima della pubblicazione", "Pubblicare tutto con accesso pubblico per impostazione predefinita", "Riutilizzare credenziali condivise per semplificare l'accesso", "Inviare il file a destinatari non verificati"],
+    "correctOption": 0,
+    "explanation": "Un uso didattico consapevole delle tecnologie comprende attenzione a dati personali e condivisione, coerentemente con cittadinanza e sicurezza digitale."
+  },
+  {
+    "id": "dig-04", "domain": "digital", "topicId": "digital-frameworks", "pattern": "masked-reference", "sourceIds": ["syllabus"], "cardId": "card-digcomp",
+    "prompt": "Una docente cerca il quadro europeo delle competenze digitali specificamente rivolto a docenti e formatori. Quale riferimento dell'Allegato 2-ter è pertinente?",
+    "options": ["DigCompEdu", "DigComp 3.0", "Agenda 2030", "GreenComp"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter definisce DigCompEdu come quadro europeo delle competenze digitali dei docenti e formatori."
+  },
+  {
+    "id": "dig-05", "domain": "digital", "topicId": "school-ai", "pattern": "operational-regulation", "sourceIds": ["syllabus"], "cardId": "card-school-ai",
+    "prompt": "Una candidata deve riconoscere l'atto citato nel programma per le Linee guida sull'introduzione dell'intelligenza artificiale nelle istituzioni scolastiche. Quale riferimento seleziona?",
+    "options": ["D.M. 9 agosto 2025, n. 166", "D.M. 15 settembre 2023, n. 184", "D.M. 22 dicembre 2022, n. 328", "D.M. 7 settembre 2024, n. 183"],
+    "correctOption": 0,
+    "explanation": "L'Allegato 2-ter indica le Linee guida per l'introduzione dell'IA nelle istituzioni scolastiche, adottate con D.M. 166/2025."
+  }
+]

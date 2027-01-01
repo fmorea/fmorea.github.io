@@ -32,6 +32,19 @@ Piattaforma telematica d'esame eseguibile direttamente da **GitHub Pages** (`fmo
 
 I modelli elettrici e ottici sono semplificati a scopo didattico; il bilancio ottico non assegna parametri impliciti alla rete FTTH.
 
+## Modulo Concorso docenti
+Il percorso `concorso-docenti/` aggiunge una simulazione statica e schede di teoria per la preparazione al concorso della scuola secondaria. La home page rimanda al modulo senza cambiare il flusso degli esami esistente.
+
+- `concorso-docenti/data/blueprint.json` contiene durata, punteggio e distribuzione dei 50 quesiti.
+- `concorso-docenti/data/knowledge-base.json` mappa gli argomenti ai domini e ai materiali sorgente in `Concorso/`.
+- `concorso-docenti/data/question-bank.json` contiene i quesiti originali, le chiavi, le spiegazioni, i pattern e i riferimenti.
+- `concorso-docenti/data/study-cards.json` contiene schede con concetto, confusioni frequenti e scenario in classe.
+- Risposte, timer, flag, risultati e statistiche per argomento sono conservati in `localStorage` sul dispositivo; non vengono inviati a un server.
+
+Per modificare o ampliare il contenuto, aggiornare la banca dei quesiti e le relative mappature, quindi eseguire `node concorso-docenti/validate-content.cjs`. Il controllo verifica distribuzione, quattro alternative distinte, chiavi, duplicati dei prompt, relazioni con gli argomenti, schede e fonti. Non può certificare la correttezza disciplinare o normativa: i quesiti attuali sono una bozza editoriale e richiedono revisione esperta. La cartella `Concorso/` è materiale sorgente; non viene modificata dal modulo.
+
+La struttura della prova è quella richiesta per questa simulazione, non una dichiarazione di conformità ufficiale. Verificare durata, punteggio e riferimenti normativi sui bandi e sugli atti ministeriali vigenti prima di usare il modulo come riproduzione ufficiale della prova.
+
 Il TTY 2 di `programmazione.html` avvia un kernel Linux x86 reale tramite [v86](https://github.com/copy/v86), con animazione di avvio BIOS POST + barra di caricamento, console seriale xterm (`ResizeObserver`, `stty` e wheel-scroll non bloccante per la pagina), shell BusyBox `ash` e filesystem 9p condiviso in `/mnt/` con i file dell'editor C (TTY 1), inclusi riavvio VM e sincronizzazione bidirezionale. Il runtime e l’immagine Buildroot sono in `assets/vendor/v86/`; xterm.js 5.5.0 è in `assets/vendor/xterm/`. Le licenze BSD di v86 e MIT di xterm.js sono incluse accanto ai rispettivi file. La pagina va servita via HTTP/HTTPS: l’avvio WebAssembly non funziona aprendo direttamente un file `file://`. Poiché l’immagine Buildroot minimale non include `gcc` nativo, all’avvio della shell vengono installati in `/tmp/.fmorea/bin` i comandi `gcc` / `cc` / `fmorea-run` che collegano il terminale Linux al checker `FMOREAC.check` (`assets/js/fmorea-c.js`) e all’interprete C (supportando compilazione `-o`, `./out` e `scanf` interattivo su stdin Linux), oltre al pannello di esecuzione rapida sotto l’editor TTY 1.
 
 ## Convenzione Nomi File Quiz (`quiz/`)

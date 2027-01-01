@@ -1,0 +1,17 @@
+{
+  "title": "Concorso docenti secondaria",
+  "edition": "D.D.G. 2865/2026 · D.M. 214/2026",
+  "durationMinutes": 100,
+  "questionsPerAttempt": 50,
+  "pointsPerCorrect": 2,
+  "pointsPerWrong": 0,
+  "pointsPerOmitted": 0,
+  "passScore": 70,
+  "domains": [
+    { "id": "pedagogical", "label": "Pedagogico", "count": 10 },
+    { "id": "psychopedagogical", "label": "Psicopedagogico", "count": 15 },
+    { "id": "methodological", "label": "Metodologico-didattico", "count": 15 },
+    { "id": "english", "label": "Inglese · B2", "count": 5 },
+    { "id": "digital", "label": "Competenze digitali", "count": 5 }
+  ]
+}

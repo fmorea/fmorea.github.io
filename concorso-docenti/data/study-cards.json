@@ -1,0 +1,240 @@
+[
+  {
+    "id": "card-active-pedagogy", "topicId": "active-pedagogy", "title": "Attivismo: imparare facendo",
+    "takeaway": "Nella pedagogia attiva l'esperienza e l'attività dell'allievo sono centrali nel percorso di apprendimento. Le batterie richiamano spesso Dewey e il learning by doing.",
+    "confusion": "Non attribuire automaticamente il learning by doing a Piaget: le tracce lo associano a Dewey.",
+    "scenario": "Una classe indaga un problema del territorio, formula ipotesi, raccoglie dati e discute le conclusioni: l'esperienza guida la costruzione di conoscenze.",
+    "sourceIds": ["patterns", "historical-pnrr3"]
+  },
+  {
+    "id": "card-citizenship", "topicId": "education-citizenship", "title": "Educazione civica: riferimenti e progettazione",
+    "takeaway": "Nel programma compaiono la Legge 92/2019 e le Linee guida adottate con D.M. 183/2024. Riconosci gli atti e collegali alla progettazione educativa.",
+    "confusion": "Non confondere la legge istitutiva del 2019 con il decreto ministeriale del 2024 che adotta le Linee guida.",
+    "scenario": "Nel progettare un'attività di educazione civica, il team individua il riferimento normativo vigente e costruisce un percorso coerente con il curricolo.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-ped-challenges", "topicId": "pedagogical-challenges", "title": "Scuola, cittadinanza e sfide contemporanee",
+    "takeaway": "Il programma richiama cittadinanza, sostenibilità, successo formativo, plurilinguismo e trasformazioni digitali come cornici educative europee e internazionali.",
+    "confusion": "Agenda 2030, competenze chiave UE e DigComp sono quadri diversi: individua l'ambito specifico citato nel quesito.",
+    "scenario": "Una classe confronta soluzioni a un problema ambientale locale e motiva le proprie scelte con dati e punti di vista diversi.",
+    "sourceIds": ["syllabus", "patterns"]
+  },
+  {
+    "id": "card-learning-theories", "topicId": "learning-theories", "title": "Riconoscere le teorie dell'apprendimento",
+    "takeaway": "Il programma elenca comportamentismo, cognitivismo, costruttivismo, socio-costruttivismo, Gestalt e apprendimento sociale: riconosci quale processo mette al centro ciascun quesito.",
+    "confusion": "Una teoria non coincide con una tecnica didattica: distingui il quadro esplicativo dalla singola attività in classe.",
+    "scenario": "Quando un item descrive un docente che modella una strategia o riduce gradualmente l'aiuto, cerca il costrutto specifico descritto, non una generica etichetta.",
+    "sourceIds": ["syllabus", "reverse-engineering"]
+  },
+  {
+    "id": "card-piaget", "topicId": "piaget", "title": "Piaget: assimilazione e accomodamento",
+    "takeaway": "Assimilare significa interpretare una nuova esperienza attraverso schemi già disponibili; accomodare significa modificare gli schemi quando non bastano.",
+    "confusion": "Non invertire i due processi: assimilazione adatta l'esperienza allo schema, accomodamento adatta lo schema all'esperienza.",
+    "scenario": "Uno studente modifica la propria classificazione dopo aver incontrato un caso che non rientra nelle categorie che usava: è accomodamento.",
+    "sourceIds": ["patterns", "historical-2575"]
+  },
+  {
+    "id": "card-vygotsky", "topicId": "vygotsky", "title": "Vygotskij: apprendere con gli altri",
+    "takeaway": "La zona di sviluppo prossimale riguarda ciò che l'allievo può affrontare con una guida o collaborazione, oltre a ciò che riesce già a fare da solo.",
+    "confusion": "Non scambiare la ZSP con una prestazione già autonoma o con una fase dello sviluppo di Piaget.",
+    "scenario": "Un docente propone un compito accessibile con un suggerimento iniziale e ritira l'aiuto quando lo studente acquisisce sicurezza.",
+    "sourceIds": ["patterns", "historical-2575"]
+  },
+  {
+    "id": "card-bruner", "topicId": "bruner", "title": "Bruner: scoperta e scaffolding",
+    "takeaway": "L'apprendimento per scoperta valorizza l'esplorazione guidata; lo scaffolding è un supporto temporaneo che viene progressivamente ridotto.",
+    "confusion": "Scaffolding indica il sostegno graduato, non il traguardo autonomo né la zona di sviluppo prossimale in sé.",
+    "scenario": "Durante un problema, l'insegnante offre domande-guida e poi le ritira man mano che il gruppo procede: è scaffolding.",
+    "sourceIds": ["patterns", "historical-pnrr3", "reverse-engineering"]
+  },
+  {
+    "id": "card-bandura", "topicId": "bandura", "title": "Bandura: modello e autoefficacia",
+    "takeaway": "Nell'apprendimento sociale si può apprendere osservando modelli; l'autoefficacia riguarda la convinzione di poter organizzare le azioni necessarie a un compito.",
+    "confusion": "Osservare un modello non è la stessa cosa che ricevere un premio; autoefficacia non significa abilità oggettiva già posseduta.",
+    "scenario": "Prima di un'attività nuova, il docente mostra una strategia, rende visibili i passaggi e incoraggia lo studente a provarla.",
+    "sourceIds": ["patterns", "historical-2575"]
+  },
+  {
+    "id": "card-metacognition", "topicId": "metacognition", "title": "Metacognizione: pensare al proprio apprendimento",
+    "takeaway": "La metacognizione rende lo studente consapevole di come apprende e lo aiuta a pianificare, monitorare e valutare le strategie adottate.",
+    "confusion": "Ricordare una definizione non basta: cerca processi di consapevolezza e regolazione delle strategie.",
+    "scenario": "Al termine di un esercizio, lo studente spiega quale strategia ha usato, dove si è bloccato e cosa cambierà al prossimo tentativo.",
+    "sourceIds": ["patterns", "historical-2575"]
+  },
+  {
+    "id": "card-development", "topicId": "development", "title": "Sviluppo tipico e atipico",
+    "takeaway": "Il programma richiede conoscenze di psicologia dello sviluppo tipico e atipico, con attenzione alla preadolescenza e all'adolescenza.",
+    "confusion": "Una risposta educativa efficace considera bisogni e traiettorie individuali, senza trasformare una singola osservazione in una diagnosi.",
+    "scenario": "Di fronte a difficoltà persistenti, il docente osserva il funzionamento nei diversi contesti e coordina il confronto con la comunità professionale.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-gardner", "topicId": "multiple-intelligences", "title": "Gardner: pluralità di profili",
+    "takeaway": "La teoria delle intelligenze multiple è associata a Howard Gardner e invita a non ridurre le potenzialità degli studenti a un'unica dimensione.",
+    "confusion": "Non attribuire a Gardner la teoria degli stadi cognitivi (Piaget) o la ZSP (Vygotskij).",
+    "scenario": "Un docente offre diverse modalità per esplorare e rappresentare un concetto, mantenendo chiari gli obiettivi comuni.",
+    "sourceIds": ["patterns"]
+  },
+  {
+    "id": "card-assessment", "topicId": "assessment", "title": "Valutare per accompagnare e certificare",
+    "takeaway": "La valutazione formativa raccoglie informazioni durante il percorso per orientare l'apprendimento; quella sommativa sintetizza gli esiti a conclusione di una fase.",
+    "confusion": "Non confondere il momento e la funzione: formativa è in itinere e orienta i passi successivi; sommativa bilancia gli esiti.",
+    "scenario": "Un docente usa un breve controllo intermedio per modificare la lezione successiva: sta usando la valutazione in chiave formativa.",
+    "sourceIds": ["patterns", "reverse-engineering", "syllabus"]
+  },
+  {
+    "id": "card-cooperative", "topicId": "cooperative-learning", "title": "Cooperative learning: interdipendenza positiva",
+    "takeaway": "Nel cooperative learning strutturato i componenti lavorano con obiettivi condivisi e responsabilità; l'interdipendenza positiva lega il successo individuale al lavoro del gruppo.",
+    "confusion": "Mettere gli studenti seduti insieme non trasforma automaticamente un'attività in cooperative learning.",
+    "scenario": "Ogni componente prepara una parte e il prodotto comune richiede che tutti integrino il proprio contributo.",
+    "sourceIds": ["patterns"]
+  },
+  {
+    "id": "card-individual-personal", "topicId": "inclusive-teaching", "title": "Individualizzare e personalizzare",
+    "takeaway": "Il programma distingue i modi e gli strumenti per una didattica individualizzata e personalizzata, coerente con i bisogni formativi e volta a valorizzare i talenti.",
+    "confusion": "Non proporre una soluzione standard uguale per tutti: il quesito richiede coerenza tra bisogno osservato e scelta didattica.",
+    "scenario": "La classe lavora verso obiettivi comuni, mentre il docente varia supporti, tempi o percorsi in base ai bisogni documentati.",
+    "sourceIds": ["syllabus", "reverse-engineering"]
+  },
+  {
+    "id": "card-dsa", "topicId": "dsa-bes", "title": "DSA e BES: distinguere misure e strumenti",
+    "takeaway": "Le tracce richiamano Legge 170/2010 e chiedono di collegare il bisogno allo strumento appropriato. Gli strumenti compensativi facilitano o sostituiscono una prestazione deficitaria; le misure dispensative esonerano da una specifica attività.",
+    "confusion": "Non invertire compensazione e dispensa; una scelta didattica va ricondotta al bisogno e al quadro previsto, non applicata indistintamente.",
+    "scenario": "Per una difficoltà di lettura, la sintesi vocale può facilitare l'accesso al testo; dispensare dalla lettura ad alta voce riguarda invece l'attività da cui si esonera.",
+    "sourceIds": ["syllabus", "patterns", "reverse-engineering"]
+  },
+  {
+    "id": "card-curriculum", "topicId": "curriculum", "title": "Curricolo e progettazione coerente",
+    "takeaway": "La mediazione didattica e la progettazione curricolare e interdisciplinare devono collegare contenuti, obiettivi, attività, osservazione e valutazione.",
+    "confusion": "Un'attività interessante da sola non garantisce coerenza: verifica il legame con gli obiettivi e con le evidenze di apprendimento.",
+    "scenario": "Più docenti concordano un problema autentico e progettano contributi disciplinari che convergono su risultati condivisi.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-autonomy", "topicId": "school-autonomy", "title": "Autonomia scolastica e PTOF",
+    "takeaway": "Il programma richiama l'autonomia scolastica, il D.P.R. 275/1999 e la Legge 107/2015: colloca il PTOF nel quadro dell'offerta formativa dell'istituzione.",
+    "confusion": "Non confondere il piano dell'offerta formativa d'istituto con un singolo piano di lezione o con un documento individuale dello studente.",
+    "scenario": "Il consiglio progetta un percorso coerente con l'identità formativa della scuola e con la sua progettazione curricolare.",
+    "sourceIds": ["syllabus", "patterns"]
+  },
+  {
+    "id": "card-snv", "topicId": "school-evaluation", "title": "Autovalutazione e miglioramento",
+    "takeaway": "Il programma include il Sistema Nazionale di Valutazione (D.P.R. 80/2013) e i principi di autovalutazione di istituto, con attenzione al miglioramento.",
+    "confusion": "L'autovalutazione non è solo una classifica: serve a leggere evidenze e orientare azioni di miglioramento.",
+    "scenario": "Una scuola analizza dati e processi, individua una priorità e verifica in seguito se le azioni intraprese hanno prodotto cambiamenti.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-orientation", "topicId": "orientation", "title": "Orientamento e talenti",
+    "takeaway": "Le Linee guida per l'orientamento (D.M. 328/2022) rientrano nei riferimenti del programma; il profilo richiesto include orientamento e valorizzazione dei talenti.",
+    "confusion": "Orientare non significa decidere al posto dello studente: sostieni consapevolezza, esplorazione e progettualità.",
+    "scenario": "Uno studente confronta interessi e punti di forza con possibili percorsi; il docente lo guida a motivare la propria scelta.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-english-reading", "topicId": "english-reading", "title": "Reading comprehension · B2",
+    "takeaway": "Nei quesiti di lettura, cerca l'evidenza nel testo e distingui l'idea principale dai dettagli. Una risposta plausibile ma non supportata dal brano è un distrattore.",
+    "confusion": "Non scegliere in base a una parola ripetuta: controlla il significato della frase nel suo contesto.",
+    "scenario": "Riformula mentalmente la domanda, localizza il passaggio pertinente e verifica che l'opzione rispetti il punto di vista dell'autore.",
+    "sourceIds": ["patterns", "blueprint"]
+  },
+  {
+    "id": "card-english-use", "topicId": "english-use", "title": "Use of English · B2",
+    "takeaway": "I quesiti possono verificare phrasal verbs, connettivi e periodi ipotetici: scegli la forma corretta anche rispetto al significato del contesto.",
+    "confusion": "Più opzioni possono sembrare grammaticali; solo una deve completare correttamente il senso della frase.",
+    "scenario": "Prima di scegliere un phrasal verb, identifica il significato richiesto dalla frase e poi verifica la costruzione grammaticale.",
+    "sourceIds": ["patterns", "blueprint"]
+  },
+  {
+    "id": "card-digital-pedagogy", "topicId": "digital-pedagogy", "title": "Tecnologie scelte in funzione didattica",
+    "takeaway": "La competenza digitale richiesta riguarda l'uso didattico di tecnologie e dispositivi per potenziare la qualità dell'apprendimento.",
+    "confusion": "Uno strumento digitale non è efficace solo perché è nuovo: valuta la corrispondenza tra obiettivo, attività e funzionalità.",
+    "scenario": "Per raccogliere idee in modo asincrono, il docente sceglie uno spazio collaborativo accessibile e dà istruzioni chiare per il contributo.",
+    "sourceIds": ["syllabus", "patterns", "reverse-engineering"]
+  },
+  {
+    "id": "card-digital-citizenship", "topicId": "digital-citizenship", "title": "Cittadinanza e sicurezza digitale",
+    "takeaway": "Il programma include la cittadinanza digitale e la sicurezza come ambiti d'uso consapevole delle tecnologie nella didattica.",
+    "confusion": "Non ridurre la competenza digitale all'uso tecnico di un'applicazione: considera anche comportamenti e responsabilità.",
+    "scenario": "Prima di pubblicare un elaborato online, la classe valuta il pubblico, i dati personali presenti e le impostazioni di condivisione.",
+    "sourceIds": ["syllabus", "patterns"]
+  },
+  {
+    "id": "card-digcomp", "topicId": "digital-frameworks", "title": "DigComp e DigCompEdu",
+    "takeaway": "DigComp 3.0 è il quadro europeo delle competenze digitali per i cittadini; DigCompEdu riguarda le competenze digitali di docenti e formatori.",
+    "confusion": "Non scambiare il quadro per cittadini con quello specifico per educatori.",
+    "scenario": "Per riflettere sul proprio sviluppo professionale digitale, un docente consulta il quadro dedicato a docenti e formatori.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-school-ai", "topicId": "school-ai", "title": "IA nelle istituzioni scolastiche",
+    "takeaway": "Il programma cita le Linee guida per l'introduzione dell'IA nelle istituzioni scolastiche, adottate con D.M. 166/2025.",
+    "confusion": "Distingui il riferimento normativo richiesto dal programma da affermazioni operative non documentate nella fonte.",
+    "scenario": "Prima di proporre un'attività con IA, il docente verifica le indicazioni istituzionali applicabili e la coerenza con gli obiettivi didattici.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-school-law", "topicId": "school-law", "title": "Costituzione e quadro normativo scolastico",
+    "takeaway": "Il programma richiede conoscenza della Costituzione, della Legge 107/2015 e delle norme indicate per autonomia e ordinamenti scolastici.",
+    "confusion": "Distingui legge, decreto legislativo e regolamento: una domanda può chiedere il tipo di atto o l'ambito esatto, non solo il tema generale.",
+    "scenario": "Davanti a un quesito normativo, individua prima la materia (autonomia, ciclo, inclusione) e poi abbina l'atto specifico citato nel programma.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-school-cycles", "topicId": "school-cycles", "title": "Ordinamenti, valutazione e certificazione",
+    "takeaway": "L'Allegato 2-ter include disposizioni sui cicli di istruzione, sugli ordinamenti di licei, istituti tecnici e professionali, sulla valutazione e sulla certificazione delle competenze.",
+    "confusion": "Non trattare tutti i decreti come intercambiabili: riconosci l'ordine scolastico e la materia indicati nel titolo dell'atto.",
+    "scenario": "Per risolvere un caso su un percorso di istruzione, verifica a quale ordine o tipologia di istituto si riferisce la norma menzionata.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-school-governance", "topicId": "school-governance", "title": "Governance della scuola",
+    "takeaway": "Il programma include la governance delle istituzioni scolastiche con riferimento al D.lgs. 297/1994, in particolare al Titolo I, capo I.",
+    "confusion": "Non confondere la governance dell'istituzione con la progettazione didattica di una singola classe.",
+    "scenario": "Quando un quesito riguarda l'organizzazione istituzionale, individua prima il piano di governance e il riferimento legislativo richiamato.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-teacher-profession", "topicId": "teacher-profession", "title": "Stato giuridico e formazione del docente",
+    "takeaway": "Tra i riferimenti del programma figurano il CCNL vigente e il D.M. 226/2022 per l'anno di formazione e prova dei docenti neoassunti.",
+    "confusion": "Distingui la disciplina del rapporto di lavoro dagli aspetti di formazione e prova: sono collegati, ma non sono lo stesso riferimento.",
+    "scenario": "Un quesito sull'anno di prova richiede di riconoscere la disciplina specificamente indicata per formazione e valutazione del docente neoassunto.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-school-agencies", "topicId": "school-agencies", "title": "Sistema di valutazione e soggetti nazionali",
+    "takeaway": "Il programma cita finalità e compiti di INVALSI e INDIRE e include il Sistema Nazionale di Valutazione disciplinato dal D.P.R. 80/2013.",
+    "confusion": "Non attribuire automaticamente a un ente ogni attività di valutazione o formazione: leggi con attenzione l'azione descritta e il soggetto richiesto.",
+    "scenario": "In un quesito istituzionale, separa l'ente citato, la funzione richiesta e lo strumento di autovalutazione o miglioramento.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-inclusion-disability", "topicId": "inclusion-disability", "title": "Inclusione e disabilità: riferimenti essenziali",
+    "takeaway": "Il programma richiama la Legge 104/1992, il D.lgs. 66/2017 e il modello PEI del D.I. 182/2020 come modificato dal D.I. 153/2023; cita inoltre il D.lgs. 62/2024 sulla condizione di disabilità e il progetto di vita.",
+    "confusion": "Distingui il quadro generale per l'inclusione, le norme di promozione dell'inclusione scolastica e gli atti sul modello nazionale di PEI.",
+    "scenario": "Nel discutere la progettazione di un percorso inclusivo, identifica quale atto riguarda il modello PEI e quale quadro normativo il quesito sta richiamando.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-inclusion-background", "topicId": "inclusion-background", "title": "BES e pluralità dei contesti",
+    "takeaway": "Il programma considera DSA e altri BES e include riferimenti per alunni provenienti da contesti migratori, fuori dalla famiglia di origine, adottati o in istruzione ospedaliera o domiciliare.",
+    "confusion": "Non ridurre l'inclusione a una sola categoria diagnostica: il programma richiama bisogni e contesti diversi.",
+    "scenario": "Un consiglio di classe coordina un percorso attento alla storia e al contesto dello studente, facendo riferimento alle indicazioni pertinenti.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-school-wellbeing", "topicId": "school-wellbeing", "title": "Prevenire bullismo e cyberbullismo",
+    "takeaway": "Tra i riferimenti del programma figurano la Legge 71/2017 per la tutela dei minori e le Linee di orientamento del D.M. 18/2021.",
+    "confusion": "Non confondere l'atto legislativo di tutela con le linee di orientamento per la prevenzione e il contrasto dei fenomeni.",
+    "scenario": "Di fronte a un episodio online che coinvolge studenti, la scuola attiva un intervento educativo e consulta i riferimenti di tutela e orientamento previsti.",
+    "sourceIds": ["syllabus"]
+  },
+  {
+    "id": "card-european-frameworks", "topicId": "european-frameworks", "title": "Cornici europee e internazionali",
+    "takeaway": "Il programma accosta documenti diversi: Agenda 2030, competenze chiave UE, spazio europeo dell'istruzione, GreenComp, DigComp 3.0 e DigCompEdu.",
+    "confusion": "Abbina ciascun quadro alla propria finalità: sostenibilità, competenze chiave, cooperazione educativa o competenze digitali di cittadini e docenti.",
+    "scenario": "Quando una scuola progetta un percorso, sceglie il quadro di riferimento in base alla competenza che vuole sviluppare e non tratta i framework come sinonimi.",
+    "sourceIds": ["syllabus"]
+  }
+]
