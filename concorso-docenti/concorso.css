@@ -155,18 +155,24 @@ h3 { margin: 12px 0 5px; font-size: 16px; }
 .chapter-heading { padding: 23px 24px 17px; border-bottom: 1px solid var(--slate-200); background: linear-gradient(120deg, #fff7f7, #fff); }
 .chapter-heading h2 { margin: 0 0 7px; font-size: clamp(20px, 3vw, 27px); }
 .chapter-heading p { margin: 0; color: var(--slate-600); }
+.chapter-progress { height: 7px; margin-top: 17px; overflow: hidden; border-radius: 99px; background: #fee2e2; }
+.chapter-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--red-800), #e87979); transition: width .25s ease; }
+.chapter-progress-label { margin-top: 5px !important; color: var(--slate-500) !important; font-size: 11px; }
 .theory-unit-body { padding: 18px 24px 22px; }
-.theory-map { margin: 0 0 22px; padding: 13px 15px; border: 1px solid #fecaca; border-radius: 10px; background: linear-gradient(145deg, #fff7f7, #fff); }
+.theory-map { margin: 0 0 22px; padding: 16px; border: 1px solid #fecaca; border-radius: 12px; background: linear-gradient(145deg, #fff7f7, #fff 62%); }
 .theory-map > summary { color: var(--red-900); cursor: pointer; font-size: 13px; font-weight: 800; }
 .theory-map[open] > summary { margin-bottom: 15px; }
-.theory-map-root { width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 10px 16px; border-radius: 99px; background: var(--red-800); color: #fff; font-size: 14px; font-weight: 800; text-align: center; }
-.theory-map-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.theory-map-branch { padding: 13px; border: 1px solid var(--slate-200); border-radius: 10px; background: #fff; }
-.theory-map-branch h3 { margin: 0 0 8px; color: var(--red-900); font-size: 14px; }
+.theory-map-root { width: fit-content; max-width: 100%; margin: 0 auto 20px; padding: 11px 18px; border: 2px solid #7f1d1d; border-radius: 11px; background: var(--red-800); color: #fff; font-size: 14px; font-weight: 800; text-align: center; box-shadow: 0 4px 12px #7f1d1d20; }
+.theory-map-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.theory-map-branch { position: relative; padding: 14px; border: 1px solid var(--slate-200); border-top: 4px solid #b91c1c; border-radius: 10px; background: #fff; box-shadow: 0 2px 7px #0f172a0a; }
+.theory-map-branch:nth-child(4n + 2) { border-top-color: #2563eb; }
+.theory-map-branch:nth-child(4n + 3) { border-top-color: #0f766e; }
+.theory-map-branch:nth-child(4n + 4) { border-top-color: #d97706; }
+.theory-map-branch h3 { margin: 0 0 9px; color: var(--red-900); font-size: 14px; }
 .theory-map-nodes { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 9px; }
 .theory-map-node { padding: 4px 7px; border: 1px solid var(--slate-200); border-radius: 7px; background: var(--slate-50); color: var(--slate-700); font-size: 11px; font-weight: 700; }
 .theory-map-node:not(:last-child)::after { margin-left: 7px; color: var(--red-700); content: "→"; }
-.theory-map-branch p { margin: 0; color: var(--slate-600); font-size: 12px; }
+.theory-map-branch p { margin: 0; padding-top: 9px; border-top: 1px dashed var(--slate-200); color: var(--slate-600); font-size: 12px; line-height: 1.55; }
 .theory-lessons { display: grid; gap: 6px; }
 .theory-lesson { padding: 18px 2px 8px; border-bottom: 1px solid var(--slate-200); }
 .theory-lesson h3 { margin: 0 0 12px; color: var(--red-900); font-size: 18px; }

@@ -83,6 +83,21 @@
     });
   }
 
+  function getStudyUnits() {
+    return data.units.slice().sort(function (first, second) {
+      var firstDomain = getTopic(first.topicIds[0]).domain;
+      var secondDomain = getTopic(second.topicIds[0]).domain;
+      var firstDomainIndex = data.blueprint.domains.findIndex(function (domain) {
+        return domain.id === firstDomain;
+      });
+      var secondDomainIndex = data.blueprint.domains.findIndex(function (domain) {
+        return domain.id === secondDomain;
+      });
+      return firstDomainIndex - secondDomainIndex ||
+        data.units.indexOf(first) - data.units.indexOf(second);
+    });
+  }
+
   function validateContent() {
     var errors = [];
     var expectedTotal = data.blueprint.questionsPerAttempt;
@@ -317,17 +332,25 @@
   }
 
   function renderCourseMap() {
+    var units = getStudyUnits();
     byId("course-map").innerHTML = data.blueprint.domains.map(function (domain) {
       var topics = data.knowledge.topics.filter(function (topic) { return topic.domain === domain.id; });
-      var unitCount = data.units.filter(function (unit) {
+      var unitCount = units.filter(function (unit) {
         return unit.topicIds.some(function (topicId) {
           return topics.some(function (topic) { return topic.id === topicId; });
         });
       }).length;
-      return '<button class="course-map-item" type="button" data-action="filter-domain" data-domain-id="' +
+      var firstUnit = units.find(function (unit) {
+        return unit.topicIds.some(function (topicId) {
+          return topics.some(function (topic) { return topic.id === topicId; });
+        });
+      });
+      return '<button class="course-map-item" type="button" data-action="jump-domain" data-domain-id="' +
         escapeHtml(domain.id) + '" aria-pressed="' + String(selectedDomainId === domain.id) +
         '"><strong>' + escapeHtml(domain.label) + "</strong><span>" +
-        unitCount + " unità · " + topics.length + " nuclei</span></button>";
+        unitCount + " capitoli · " + topics.length + " nuclei" +
+        (firstUnit ? " · inizia dal cap. " + (units.indexOf(firstUnit) + 1) : "") +
+        "</span></button>";
     }).join("");
   }
 
@@ -369,14 +392,18 @@
       : '<span></span>';
     var next = chapterIndex < chapterCount - 1
       ? '<button class="button button-primary" type="button" data-action="next-unit">Capitolo successivo →</button>'
-      : '<span></span>';
+      : '<button class="button button-primary" type="button" data-action="restart-manual">Ricomincia dal capitolo 1 ↑</button>';
+    var progressPercent = Math.round(((chapterIndex + 1) / chapterCount) * 100);
 
     return '<article class="theory-unit" id="' + escapeHtml(unit.id) + '">' +
       '<header class="chapter-heading"><span class="eyebrow">' +
       escapeHtml(domainNames.join(" · ")) + " · Capitolo " + (chapterIndex + 1) +
       " di " + chapterCount + '</span><h2>' + escapeHtml(chapterTitle) +
-      "</h2><p>" + escapeHtml(unit.subtitle) + "</p></header>" +
-      '<div class="theory-unit-body"><details class="theory-map"><summary>La mappa del capitolo</summary>' +
+      "</h2><p>" + escapeHtml(unit.subtitle) + "</p>" +
+      '<div class="chapter-progress" role="progressbar" aria-label="Avanzamento del manuale" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+      progressPercent + '"><span style="width:' + progressPercent + '%"></span></div>' +
+      '<p class="chapter-progress-label">Percorso completato: ' + progressPercent + "%</p></header>" +
+      '<div class="theory-unit-body"><details class="theory-map" open><summary>Mappa visiva del capitolo</summary>' +
       '<div class="theory-map-root">' + escapeHtml(unit.map.root) + "</div>" +
       '<div class="theory-map-branches">' + mapBranches + "</div></details>" +
       '<div class="theory-lessons">' + lessons + "</div>" +
@@ -401,10 +428,7 @@
       var topic = getTopic(focusTopicId);
       if (topic) selectedDomainId = topic.domain;
     }
-    var units = data.units.filter(function (unit) {
-      var unitTopics = unit.topicIds.map(getTopic);
-      return unitTopics.some(function (item) { return item.domain === selectedDomainId; });
-    });
+    var units = getStudyUnits();
     if (!units.some(function (unit) { return unit.id === selectedUnitId; })) {
       selectedUnitId = null;
     }
@@ -415,6 +439,11 @@
     if (!selectedUnitId && units.length) selectedUnitId = units[0].id;
 
     var selected = units.find(function (unit) { return unit.id === selectedUnitId; });
+    if (selected && !selected.topicIds.some(function (topicId) {
+      return getTopic(topicId).domain === selectedDomainId;
+    })) {
+      selectedDomainId = getTopic(selected.topicIds[0]).domain;
+    }
     var chapterList = units.map(function (unit, index) {
       return '<button class="chapter-link' + (unit.id === selectedUnitId ? " is-selected" : "") +
         '" type="button" data-action="select-unit" data-unit-id="' + escapeHtml(unit.id) +
@@ -455,9 +484,10 @@
   function openStudy(cardId) {
     showScreen("screen-study");
     var card = getCard(cardId);
+    selectedUnitId = null;
     if (card) selectedDomainId = getTopic(card.topicId).domain;
     renderCourseMap();
-    renderStudyUnits();
+    renderStudyUnits(card ? card.topicId : null);
     renderStudyCards(cardId);
   }
 
@@ -469,17 +499,13 @@
   }
 
   function moveUnit(offset) {
-    var units = data.units.filter(function (unit) {
-      return unit.topicIds.some(function (topicId) {
-        var topic = getTopic(topicId);
-        return topic && topic.domain === selectedDomainId;
-      });
-    });
+    var units = getStudyUnits();
     var currentIndex = units.findIndex(function (unit) { return unit.id === selectedUnitId; });
     var next = units[currentIndex + offset];
     if (!next) return;
     selectedUnitId = next.id;
     renderStudyUnits();
+    renderStudyCards();
     byId(selectedUnitId).scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -760,19 +786,37 @@
         openStudy(actionElement.getAttribute("data-card-id"));
       } else if (action === "open-topic") {
         openTopicStudy(actionElement.getAttribute("data-topic-id"));
-      } else if (action === "filter-domain") {
+      } else if (action === "jump-domain") {
         showScreen("screen-study");
         selectedDomainId = actionElement.getAttribute("data-domain-id");
-        selectedUnitId = null;
+        var domainTopics = data.knowledge.topics.filter(function (topic) {
+          return topic.domain === selectedDomainId;
+        });
+        var domainUnit = getStudyUnits().find(function (unit) {
+          return unit.topicIds.some(function (topicId) {
+            return domainTopics.some(function (topic) { return topic.id === topicId; });
+          });
+        });
+        selectedUnitId = domainUnit ? domainUnit.id : null;
         renderStudyUnits();
         renderStudyCards();
+        if (selectedUnitId) byId(selectedUnitId).scrollIntoView({ behavior: "smooth", block: "start" });
       } else if (action === "select-unit") {
         selectedUnitId = actionElement.getAttribute("data-unit-id");
         renderStudyUnits();
+        renderStudyCards();
+        byId(selectedUnitId).scrollIntoView({ behavior: "smooth", block: "start" });
       } else if (action === "previous-unit") {
         moveUnit(-1);
       } else if (action === "next-unit") {
         moveUnit(1);
+      } else if (action === "restart-manual") {
+        var firstUnit = getStudyUnits()[0];
+        selectedUnitId = firstUnit.id;
+        selectedDomainId = getTopic(firstUnit.topicIds[0]).domain;
+        renderStudyUnits();
+        renderStudyCards();
+        byId(selectedUnitId).scrollIntoView({ behavior: "smooth", block: "start" });
       } else if (action === "start-exam") {
         startExam("exam");
       } else if (action === "start-practice") {

@@ -1,7 +1,7 @@
 [
   {
     "id": "learning-foundations",
-    "title": "1 · Come si spiega l'apprendimento",
+    "title": "3 · Come si spiega l'apprendimento",
     "subtitle": "Dai comportamenti osservabili ai processi mentali e alla costruzione di significato.",
     "topicIds": ["learning-theories"],
     "sourceIds": ["syllabus", "manual-edises", "manual-maps"],
@@ -41,7 +41,7 @@
   },
   {
     "id": "development-and-mediation",
-    "title": "2 · Sviluppo, interazione e mediazione",
+    "title": "4 · Sviluppo, interazione e mediazione",
     "subtitle": "Leggere le teorie degli autori attraverso ciò che l'allievo può fare, con e senza aiuto.",
     "topicIds": ["piaget", "vygotsky", "bruner", "development"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
@@ -81,7 +81,7 @@
   },
   {
     "id": "pedagogical-traditions",
-    "title": "3 · Idee pedagogiche e loro conseguenze per la scuola",
+    "title": "1 · Idee pedagogiche e loro conseguenze per la scuola",
     "subtitle": "Orientarsi tra pedagogia trasmissiva, attivismo, educazione popolare e pensiero complesso.",
     "topicIds": ["active-pedagogy"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile", "manual-maps"],
@@ -122,7 +122,7 @@
   },
   {
     "id": "citizenship-and-challenges",
-    "title": "3 · Cittadinanza, benessere e sfide educative",
+    "title": "2 · Cittadinanza, benessere e sfide educative",
     "subtitle": "Collegare finalità educative, vita di classe, prevenzione e quadri europei senza confonderli con i metodi didattici.",
     "topicIds": ["education-citizenship", "pedagogical-challenges", "school-wellbeing", "european-frameworks"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
@@ -163,7 +163,7 @@
   },
   {
     "id": "cognition-motivation",
-    "title": "4 · Memoria, motivazione e autoregolazione",
+    "title": "5 · Memoria, motivazione e autoregolazione",
     "subtitle": "Capire come si apprendono strategie, fiducia nel compito e consapevolezza del proprio lavoro.",
     "topicIds": ["bandura", "metacognition", "multiple-intelligences"],
     "sourceIds": ["patterns", "manual-edises", "manual-facile"],
@@ -204,7 +204,7 @@
   },
   {
     "id": "teaching-methods",
-    "title": "5 · Metodologie: dal nome dell'attività alla sua struttura",
+    "title": "6 · Metodologie: dal nome dell'attività alla sua struttura",
     "subtitle": "Riconoscere cosa fa davvero l'allievo, quale ruolo assume il docente e come si verifica l'apprendimento.",
     "topicIds": ["cooperative-learning"],
     "sourceIds": ["patterns", "manual-edises", "manual-maps"],
@@ -245,7 +245,7 @@
   },
   {
     "id": "curriculum-design",
-    "title": "6 · Progettare: dall'offerta della scuola al compito",
+    "title": "7 · Progettare: dall'offerta della scuola al compito",
     "subtitle": "Tenere insieme PTOF, curricolo, obiettivi, risultati attesi, attività ed evidenze.",
     "topicIds": ["curriculum", "school-autonomy", "orientation"],
     "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
@@ -287,7 +287,7 @@
   },
   {
     "id": "assessment-evidence",
-    "title": "7 · Osservazione e valutazione: decidere a partire dalle evidenze",
+    "title": "8 · Osservazione e valutazione: decidere a partire dalle evidenze",
     "subtitle": "Distinguere funzione, tempo e uso della valutazione; trasformare l'errore in informazione utile.",
     "topicIds": ["assessment", "school-evaluation", "school-agencies"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
@@ -327,7 +327,7 @@
   },
   {
     "id": "inclusive-teaching",
-    "title": "8 · Inclusione: progettare partecipazione e accesso",
+    "title": "9 · Inclusione: progettare partecipazione e accesso",
     "subtitle": "Collegare profilo, barriere, obiettivi, strumenti e collaborazione professionale.",
     "topicIds": ["inclusive-teaching", "dsa-bes", "inclusion-disability", "inclusion-background"],
     "sourceIds": ["syllabus", "patterns", "reverse-engineering", "manual-edises", "manual-maps"],
@@ -369,7 +369,7 @@
   },
   {
     "id": "school-system",
-    "title": "9 · Normativa e istituzione scolastica: orientarsi nei riferimenti",
+    "title": "10 · Normativa e istituzione scolastica: orientarsi nei riferimenti",
     "subtitle": "Leggere gli atti per oggetto, destinatari e funzione; collegare norma e decisione scolastica.",
     "topicIds": ["school-law", "school-cycles", "school-governance", "teacher-profession", "school-agencies"],
     "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
@@ -411,7 +411,7 @@
   },
   {
     "id": "digital-learning",
-    "title": "10 · Tecnologie, cittadinanza digitale e IA",
+    "title": "12 · Tecnologie, cittadinanza digitale e IA",
     "subtitle": "Scegliere lo strumento per il compito didattico, non il compito per lo strumento.",
     "topicIds": ["digital-pedagogy", "digital-citizenship", "digital-frameworks", "school-ai"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
