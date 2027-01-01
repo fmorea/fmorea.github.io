@@ -415,8 +415,9 @@
       });
       return '<button class="course-map-item" type="button" data-action="jump-domain" data-domain-id="' +
         escapeHtml(domain.id) + '" aria-pressed="' + String(selectedDomainId === domain.id) +
-        '"><strong>' + escapeHtml(domain.label) + "</strong><span>" +
-        unitCount + " capitoli · " + topics.length + " nuclei" +
+        '"><strong>' + escapeHtml(domain.label) + "</strong><span> " +
+        unitCount + (unitCount === 1 ? " capitolo · " : " capitoli · ") +
+        topics.length + " nuclei" +
         (firstUnit ? " · inizia dal cap. " + (units.indexOf(firstUnit) + 1) : "") +
         "</span></button>";
     }).join("");
