@@ -118,10 +118,12 @@ cards.forEach((card) => {
 });
 
 units.forEach((unit) => {
+  const allLessons = [...(unit.lessons || []), ...(unit.additionalLessons || [])];
   if (unitIds.has(unit.id)) addError(`ID unità teorica duplicato: ${unit.id}`);
   unitIds.add(unit.id);
   if (!unit.subtitle || !unit.map?.root || !Array.isArray(unit.map.branches) ||
       !Array.isArray(unit.lessons) || !Array.isArray(unit.contrasts) ||
+      (unit.additionalLessons && !Array.isArray(unit.additionalLessons)) ||
       !unit.case?.context || !Array.isArray(unit.case.analysis) ||
       !unit.retrieval?.question || !unit.retrieval?.answer) {
     addError(`Struttura didattica incompleta nell'unità ${unit.id}`);
@@ -144,14 +146,14 @@ units.forEach((unit) => {
       addError(`Nodo di mappa incompleto nell'unità ${unit.id}`);
     }
   });
-  (unit.lessons || []).forEach((lesson) => {
+  allLessons.forEach((lesson) => {
     const paragraphs = (lesson.body || "").split(/\n\s*\n/).filter((paragraph) => paragraph.trim());
     if (!lesson.heading || lesson.body.length < 1000 || paragraphs.length < 2) {
       addError(`Spiegazione troppo breve o incompleta nell'unità ${unit.id}`);
     }
   });
-  const lessonCharacters = (unit.lessons || []).reduce((total, lesson) => total + (lesson.body || "").length, 0);
-  const lessonWords = (unit.lessons || []).reduce((total, lesson) => {
+  const lessonCharacters = allLessons.reduce((total, lesson) => total + (lesson.body || "").length, 0);
+  const lessonWords = allLessons.reduce((total, lesson) => {
     return total + (lesson.body || "").trim().split(/\s+/).filter(Boolean).length;
   }, 0);
   if (lessonCharacters < 3500 || lessonWords < 500) {

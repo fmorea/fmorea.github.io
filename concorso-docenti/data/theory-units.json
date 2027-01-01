@@ -3,6 +3,16 @@
     "id": "learning-foundations",
     "title": "3 · Come si spiega l'apprendimento",
     "subtitle": "Dai comportamenti osservabili ai processi mentali e alla costruzione di significato.",
+    "additionalLessons": [
+      {
+        "heading": "4. Elaborare l'informazione: attenzione, memoria e recupero",
+        "body": "I modelli di elaborazione dell'informazione descrivono l'apprendimento come un insieme di operazioni coordinate, non come una registrazione passiva. L'attenzione seleziona una parte degli stimoli; la memoria di lavoro mantiene e manipola per poco tempo le informazioni necessarie al compito; la memoria a lungo termine conserva conoscenze e procedure che possono essere recuperate e riorganizzate. Queste componenti interagiscono: ciò che l'allievo già conosce influenza che cosa nota, come interpreta una spiegazione e quali collegamenti riesce a costruire.\n\nLa conseguenza didattica non è semplificare ogni contenuto, ma rendere gestibile il lavoro cognitivo. Un docente può segmentare una procedura complessa, esplicitare il lessico essenziale, modellare un esempio e poi chiedere agli studenti di ricostruirlo senza guardare. Il recupero attivo è diverso dalla rilettura: richiamare un concetto, applicarlo a un caso nuovo e ricevere feedback fa emergere quanto è disponibile e che cosa va ancora consolidato. Alternare spiegazione, esercizio guidato, pausa e ripresa distribuita aiuta a evitare che la familiarità con la pagina venga scambiata per padronanza.\n\nLa mappa da ricordare è funzionale: attenzione e conoscenze pregresse orientano l'elaborazione; la pratica con feedback stabilizza procedure e concetti; recupero e trasferimento verificano se l'apprendimento è utilizzabile. Non basta classificare uno studente come “visivo” o “uditivo”: si progetta la rappresentazione più adatta al contenuto e si osserva la prestazione."
+      },
+      {
+        "heading": "5. Costruttivismo: interpretare, verificare, rivedere",
+        "body": "Le prospettive costruttiviste partono dall'idea che conoscere non significhi copiare una realtà già pronta nella mente. Lo studente interpreta le informazioni con categorie, aspettative e conoscenze precedenti; perciò due persone possono attribuire significati diversi alla stessa consegna. Questo non vuol dire che ogni interpretazione sia ugualmente adeguata: le spiegazioni devono confrontarsi con evidenze, coerenza e possibilità di usare ciò che si è compreso in altri contesti.\n\nKelly descrive la persona come impegnata a costruire e verificare interpretazioni degli eventi; von Glasersfeld insiste sul fatto che le conoscenze sono costruzioni da mettere alla prova rispetto all'esperienza, non fotografie neutrali del mondo. Von Foerster richiama la responsabilità dell'osservatore: chi insegna non è esterno al sistema educativo, perché le domande, le categorie e le decisioni del docente influenzano ciò che viene osservato e le opportunità che si aprono. Questi contributi non sono sinonimi e non vanno ridotti alla formula “ognuno ha la sua verità”.\n\nIn classe il docente può far emergere le idee iniziali, chiedere previsioni motivate, proporre dati che le confermino o le contraddicano e accompagnare la revisione. L'errore diventa informativo quando si comprende quale ragionamento lo ha prodotto e quale prova può aiutare a modificarlo. Una discussione costruttiva non rinuncia ai criteri disciplinari: li rende espliciti e mostra come una spiegazione diventa più solida."
+      }
+    ],
     "topicIds": ["learning-theories"],
     "sourceIds": ["syllabus", "manual-edises", "manual-maps"],
     "reading": [
@@ -43,10 +53,24 @@
     "id": "development-and-mediation",
     "title": "4 · Sviluppo, interazione e mediazione",
     "subtitle": "Leggere le teorie degli autori attraverso ciò che l'allievo può fare, con e senza aiuto.",
+    "additionalLessons": [
+      {
+        "heading": "4. Freud ed Erikson: sviluppo, identità e relazioni",
+        "body": "Freud ha proposto una teoria psicoanalitica della personalità e dello sviluppo, distinguendo processi consci e inconsci e descrivendo l'interazione fra Es, Io e Super-Io. La sua teoria degli stadi psicosessuali appartiene a un quadro storico specifico e non va trattata come una diagnosi scolastica. Nel programma serve soprattutto a riconoscere l'autore e i concetti associati; l'insegnante non inferisce da un comportamento in classe conflitti inconsci o una fase evolutiva.\n\nErikson rilegge lo sviluppo lungo l'intero arco della vita e mette al centro crisi o compiti psicosociali: in adolescenza, per esempio, la costruzione dell'identità si confronta con le aspettative sociali e con la ricerca di continuità personale. “Crisi” non significa necessariamente patologia: indica una tensione evolutiva che può essere affrontata in modi diversi. La scuola contribuisce offrendo esperienze di responsabilità, appartenenza, esplorazione e riconoscimento, senza imporre un'identità all'allievo.\n\nNel confronto tra i due autori, Freud privilegia la dinamica intrapsichica e la storia affettiva; Erikson descrive compiti psicosociali che attraversano l'intero ciclo di vita. In entrambi i casi, la teoria non sostituisce l'osservazione educativa: aiuta a formulare domande sul contesto, non autorizza etichette o diagnosi."
+      },
+      {
+        "heading": "5. Bowlby e Ainsworth: sicurezza e base per esplorare",
+        "body": "La teoria dell'attaccamento di Bowlby considera il legame con le figure di riferimento come un sistema che contribuisce alla protezione e alla regolazione emotiva. In situazioni di incertezza o stress, un bambino può cercare vicinanza e conforto; quando si sente sufficientemente sicuro, può tornare a esplorare. L'attaccamento non coincide con la dipendenza né con un comportamento di affetto osservato una volta: è un modello relazionale che si comprende nel tempo e in contesti significativi.\n\nAinsworth ha studiato differenze nei modi di organizzare la relazione di attaccamento, sviluppando procedure osservative specifiche. Le classificazioni che ne derivano appartengono alla ricerca sullo sviluppo e non sono categorie che un docente possa assegnare sulla base della partecipazione, della timidezza o di un episodio. A scuola la conseguenza professionale è più prudente: prevedere relazioni affidabili, routine leggibili, risposte coerenti e possibilità di chiedere aiuto senza umiliazione.\n\nIl clima di sicurezza non elimina le sfide cognitive; rende più praticabile affrontarle. Se uno studente evita un compito, il docente raccoglie informazioni su difficoltà, relazioni, accessibilità e precedenti esperienze prima di interpretare il comportamento. L'obiettivo non è sostituirsi alla famiglia o allo specialista, ma costruire un ambiente scolastico prevedibile e collaborare con le figure competenti quando emergono bisogni che richiedono un confronto più ampio."
+      },
+      {
+        "heading": "6. Kohlberg e Selman: ragionare sul giusto e assumere prospettive",
+        "body": "Kohlberg analizza il ragionamento morale attraverso dilemmi e distingue forme di giustificazione, non semplicemente comportamenti corretti o scorretti. La sua proposta si articola in livelli e stadi: le ragioni possono riferirsi alle conseguenze per sé, alle aspettative e alle regole sociali oppure a principi più generali. Due persone possono scegliere la stessa azione per motivi diversi; per capire il ragionamento occorre ascoltare la giustificazione. La teoria ha limiti e discussioni note: non è una scala diagnostica da applicare automaticamente a ogni adolescente.\n\nSelman studia la capacità di assumere prospettive sociali, cioè di rappresentare come un'altra persona possa vedere una situazione e come le due prospettive possano essere confrontate. In classe questo tema emerge nei conflitti, nella lettura di testi e nella discussione di casi: chiedere “che cosa potrebbe sapere o temere ciascun personaggio?” è diverso dal domandare chi abbia ragione.\n\nUna progettazione educativa può offrire dilemmi non caricaturali, regole discusse con criteri e attività di ascolto reciproco. Non si impone una risposta morale già confezionata: si insegnano argomentazione, considerazione delle conseguenze, riconoscimento dei diritti e capacità di rivedere un giudizio alla luce di nuove informazioni. Nei quiz, distingui lo sviluppo del ragionamento morale dall'insegnamento di un particolare sistema di valori e dall'empatia intesa come semplice emozione."
+      }
+    ],
     "topicIds": ["piaget", "vygotsky", "bruner", "development"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
     "reading": [
-      { "sourceId": "manual-edises", "locator": "PDF pp. 40-97 · Cap. 2: sviluppo; Piaget, Vygotskij e Bruner" },
+      { "sourceId": "manual-edises", "locator": "PDF pp. 40-97 · Cap. 2: sviluppo cognitivo, psicosociale, attaccamento, giudizio morale e prospettiva sociale" },
       { "sourceId": "manual-facile", "locator": "PDF p. 8 · indice: psicologia della Gestalt, teorie cognitive e Piaget" }
     ],
     "map": {
@@ -83,6 +107,12 @@
     "id": "pedagogical-traditions",
     "title": "1 · Idee pedagogiche e loro conseguenze per la scuola",
     "subtitle": "Orientarsi tra pedagogia trasmissiva, attivismo, educazione popolare e pensiero complesso.",
+    "additionalLessons": [
+      {
+        "heading": "4. Bloom: rendere visibile la qualità dell'apprendimento",
+        "body": "Bloom è associato sia alla tassonomia degli obiettivi cognitivi sia agli studi sul mastery learning. La tassonomia aiuta a descrivere operazioni diverse: ricordare informazioni, comprenderle, applicarle, analizzarle, valutarle e produrre qualcosa di nuovo. Le revisioni successive hanno riformulato la classificazione, ma il suo uso didattico resta utile se non diventa un'etichetta automatica. Un verbo come “conoscere” è troppo generico per progettare una verifica; “confrontare due spiegazioni usando tre evidenze” indica invece un'azione osservabile e criteri possibili.\n\nNel mastery learning il punto non è che tutti debbano impiegare lo stesso tempo o che l'apprendimento sia garantito da una tecnica. L'idea è organizzare obiettivi chiari, verifiche formative e opportunità di recupero prima di procedere, in modo che le lacune non si accumulino senza essere viste. Se una prova intermedia mostra che molti allievi confondono due concetti, il docente rivede spiegazione, esempi e pratica invece di attribuire l'insuccesso soltanto agli studenti.\n\nPer usare Bloom in modo professionale, collega sempre l'operazione mentale al contenuto e all'evidenza: “analizzare” che cosa? Con quali dati? Come si riconosce una risposta adeguata? Un'attività complessa non è automaticamente di livello alto se consiste nel seguire istruzioni; una domanda apparentemente semplice può richiedere ragionamento profondo se costringe a giustificare una scelta."
+      }
+    ],
     "topicIds": ["active-pedagogy"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile", "manual-maps"],
     "reading": [
@@ -124,6 +154,16 @@
     "id": "citizenship-and-challenges",
     "title": "2 · Cittadinanza, benessere e sfide educative",
     "subtitle": "Collegare finalità educative, vita di classe, prevenzione e quadri europei senza confonderli con i metodi didattici.",
+    "additionalLessons": [
+      {
+        "heading": "4. La comunicazione del docente costruisce il contesto",
+        "body": "La comunicazione in classe comprende parole, tono, ritmo, postura, sguardo, distanza e organizzazione dei turni. Questi segnali possono sostenere o ostacolare la comprensione della consegna e la partecipazione, ma non esiste una formula non verbale che permetta di leggere con certezza intenzioni o stati d'animo. Perciò il docente osserva la risposta degli studenti, chiarisce i messaggi e verifica che cosa è stato capito, invece di attribuire significati univoci a un gesto.\n\nUno stile comunicativo efficace combina aspettative esplicite e ascolto: la regola viene spiegata, applicata con coerenza e discussa quando necessario; il feedback descrive il comportamento e il passo successivo senza etichettare la persona. Nel gestire un disaccordo, riformulare ciò che l'altro ha detto, chiedere prove e offrire un tempo di replica riduce il rischio che la discussione diventi uno scontro di status. Il docente resta responsabile dei confini e della sicurezza, senza trasformare ogni conflitto in una punizione immediata.\n\nIl gruppo classe è un sistema di relazioni, non una somma di individui isolati. Ruoli, appartenenze e norme informali influenzano chi parla, chi viene ascoltato e chi rimane ai margini. Routine inclusive, turni distribuiti, compiti con contributi diversi e occasioni di collaborazione permettono di osservare tali dinamiche e intervenire prima che l'esclusione diventi abituale."
+      },
+      {
+        "heading": "5. Bullismo e prevenzione: distinguere episodio, conflitto e persecuzione",
+        "body": "Un litigio occasionale tra pari non coincide automaticamente con il bullismo. Nelle definizioni scolastiche ricorrono condotte intenzionali e ripetute nel tempo, insieme a uno squilibrio di potere che rende difficile per chi le subisce interromperle o difendersi. Nel cyberbullismo la tecnologia può amplificare diffusione, permanenza e pubblico dei contenuti; la valutazione deve comunque considerare comportamenti, contesto, impatto e procedure previste, non limitarsi al mezzo utilizzato.\n\nLa prevenzione si costruisce con regole condivise, alfabetizzazione emotiva e digitale, supervisione degli spazi, canali di segnalazione accessibili e interventi coerenti. Se emerge un caso, il docente tutela la persona coinvolta, documenta quanto osservato, informa le figure responsabili secondo le procedure dell'istituto e non conduce confronti improvvisati che possano esporre o colpevolizzare chi ha segnalato. Mediazione e riconciliazione non sono risposte automatiche quando permane un forte squilibrio di potere.\n\nL'educazione civica collega diritti, responsabilità, partecipazione e uso critico delle informazioni. Una discussione o un progetto di classe può diventare esperienza di cittadinanza quando gli studenti argomentano, ascoltano prospettive diverse e vedono come le regole proteggono le persone. I riferimenti normativi e le procedure operative vanno controllati nelle fonti ufficiali vigenti: la teoria pedagogica non sostituisce gli obblighi di tutela."
+      }
+    ],
     "topicIds": ["education-citizenship", "pedagogical-challenges", "school-wellbeing", "european-frameworks"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
     "reading": [
@@ -165,6 +205,12 @@
     "id": "cognition-motivation",
     "title": "5 · Memoria, motivazione e autoregolazione",
     "subtitle": "Capire come si apprendono strategie, fiducia nel compito e consapevolezza del proprio lavoro.",
+    "additionalLessons": [
+      {
+        "heading": "5. Apprendimento esperienziale e modelli degli stili: utilità e limiti",
+        "body": "Il ciclo esperienziale associato a Kolb organizza l'apprendimento in momenti collegati: esperienza concreta, osservazione riflessiva, costruzione di concetti e sperimentazione di nuove azioni. Non è una ricetta che impone una lezione in quattro fasi identiche; è una lente per verificare se l'attività offre anche occasioni di interpretare l'esperienza e trasferire ciò che si è ricavato. Un laboratorio seguito da una riflessione sui dati e da un nuovo tentativo è più completo del solo “fare”.\n\nNel manuale sono presentati anche modelli di preferenze o stili, tra cui Dunn e Dunn, VARK di Fleming e Felder-Silverman per l'ambito scientifico. Sono classificazioni storiche utili per riconoscere il lessico che può comparire nei quesiti, ma non vanno trasformate in diagnosi o in assegnazioni permanenti dello studente a un canale. Le evidenze non giustificano l'idea che insegnare sempre secondo uno stile dichiarato produca necessariamente risultati migliori.\n\nLa decisione didattica più solida parte dall'obiettivo: per imparare la pronuncia serve ascoltare e produrre suoni; per comprendere una relazione spaziale può essere utile un diagramma; per argomentare occorre lavorare con enunciati e prove. Variare modalità e rappresentazioni dà accesso a più studenti, ma ogni scelta va collegata al contenuto, al carico cognitivo e alla verifica. Quando un allievo preferisce una modalità, la si può valorizzare senza rinunciare a sviluppare altre strategie."
+      }
+    ],
     "topicIds": ["bandura", "metacognition", "multiple-intelligences"],
     "sourceIds": ["patterns", "manual-edises", "manual-facile"],
     "reading": [
@@ -206,6 +252,12 @@
     "id": "teaching-methods",
     "title": "6 · Metodologie: dal nome dell'attività alla sua struttura",
     "subtitle": "Riconoscere cosa fa davvero l'allievo, quale ruolo assume il docente e come si verifica l'apprendimento.",
+    "additionalLessons": [
+      {
+        "heading": "5. Spiegazione, lezione frontale e scoperta: scegliere con criterio",
+        "body": "La lezione espositiva può essere efficace quando il docente organizza una spiegazione breve, rende visibile la struttura del contenuto, controlla i prerequisiti e inserisce domande che fanno recuperare o collegare le idee. Diventa fragile quando si protrae senza riscontri e presume che ascoltare equivalga a capire. La scelta non è tra “lezione tradizionale” e “attività innovativa”: è tra una sequenza coerente con l'obiettivo e una che non produce evidenze di apprendimento.\n\nUn metodo induttivo parte da casi, dati o fenomeni e accompagna gli studenti a formulare una regola o una spiegazione; un metodo deduttivo presenta prima un principio e poi ne esplora le applicazioni. Nessuno dei due è sempre superiore: per una convenzione nuova può essere efficiente una spiegazione esplicita, mentre per confrontare ipotesi può servire un percorso d'indagine. In entrambi i casi, il docente delimita il problema, seleziona esempi, anticipa gli errori e conclude con una formalizzazione.\n\nNel Reciprocal Teaching gli studenti esercitano strategie di comprensione — prevedere, porre domande, chiarire, riassumere — con ruoli e modellamento iniziali che diventano progressivamente meno necessari. La Community of Learners mette al centro una comunità che indaga e condivide responsabilità epistemiche, con l'insegnante come guida esperta. Per scegliere tra questi approcci chiediti: quale pensiero voglio rendere praticabile, quale sostegno serve e come saprò che ogni studente ha imparato?"
+      }
+    ],
     "topicIds": ["cooperative-learning"],
     "sourceIds": ["patterns", "manual-edises", "manual-maps"],
     "reading": [
@@ -247,6 +299,12 @@
     "id": "curriculum-design",
     "title": "7 · Progettare: dall'offerta della scuola al compito",
     "subtitle": "Tenere insieme PTOF, curricolo, obiettivi, risultati attesi, attività ed evidenze.",
+    "additionalLessons": [
+      {
+        "heading": "5. Continuità e orientamento come progettazione nel tempo",
+        "body": "La continuità educativa non significa ripetere gli stessi contenuti in ogni ordine di scuola. Richiede di costruire passaggi comprensibili fra esperienze, linguaggi, aspettative e livelli di autonomia, condividendo informazioni pertinenti nel rispetto dei ruoli e della riservatezza. Una classe che accoglie studenti provenienti da percorsi diversi può rilevare i prerequisiti con attività iniziali, rendere espliciti i nuovi criteri e offrire ponti didattici senza presumere che tutti abbiano svolto le stesse attività.\n\nL'orientamento è un processo che aiuta lo studente a leggere interessi, competenze, progressi e possibilità formative. Non consiste nel predire una scelta definitiva sulla base di un voto o di un singolo colloquio. Compiti autentici, portfolio ragionati, restituzioni descrittive e informazioni chiare sulle alternative possono sostenere decisioni più consapevoli. Il docente contribuisce offrendo esperienze e domande, ma non decide al posto dello studente né riduce l'orientamento a un modulo burocratico.\n\nPer progettare la continuità, il team individua quali apprendimenti sono già disponibili, quali nuovi traguardi si aprono e quali evidenze consentiranno di seguire il progresso. Un passaggio informativo è utile se guida una scelta educativa concreta; accumulare dati o etichette senza una finalità non migliora il percorso. Il curricolo diventa così una traiettoria leggibile, collegata al contesto e capace di lasciare spazio a revisioni."
+      }
+    ],
     "topicIds": ["curriculum", "school-autonomy", "orientation"],
     "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
     "reading": [
@@ -289,6 +347,12 @@
     "id": "assessment-evidence",
     "title": "8 · Osservazione e valutazione: decidere a partire dalle evidenze",
     "subtitle": "Distinguere funzione, tempo e uso della valutazione; trasformare l'errore in informazione utile.",
+    "additionalLessons": [
+      {
+        "heading": "4. Qualità della valutazione: criteri, prove e interpretazione",
+        "body": "Una valutazione informativa richiede coerenza tra obiettivo, compito e criterio. Se si vuole osservare la capacità di argomentare con fonti, una prova che chiede soltanto di ripetere definizioni non fornisce evidenza sufficiente; se si vuole valutare il calcolo, una consegna ambigua sul testo può introdurre una barriera estranea all'obiettivo. Prima della prova il docente esplicita che cosa conta, quali livelli di qualità si distinguono e quali supporti sono ammessi.\n\nUna rubrica analitica descrive dimensioni separate — per esempio accuratezza, uso delle prove, organizzazione e chiarezza — e rende più trasparente il feedback. Non garantisce da sola una valutazione giusta: i descrittori devono essere comprensibili, pertinenti e applicati con attenzione. Confrontare elaborati campione, discutere criteri e rivedere giudizi discordanti aiuta il team a costruire interpretazioni più coerenti. L'autovalutazione e la valutazione tra pari sono formative quando gli studenti usano criteri condivisi per individuare un passo migliorabile; non sostituiscono la responsabilità valutativa del docente.\n\nOgni prova ha limiti: campiona solo una parte delle competenze e può essere influenzata da familiarità, ansia, accessibilità o condizioni di somministrazione. Per decisioni importanti conviene triangolare fonti diverse e osservare il progresso nel tempo. La precisione non significa accumulare più voti, ma raccogliere evidenze adeguate e spiegare che cosa consentono — e che cosa non consentono — di concludere."
+      }
+    ],
     "topicIds": ["assessment", "school-evaluation", "school-agencies"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
     "reading": [
@@ -329,6 +393,12 @@
     "id": "inclusive-teaching",
     "title": "9 · Inclusione: progettare partecipazione e accesso",
     "subtitle": "Collegare profilo, barriere, obiettivi, strumenti e collaborazione professionale.",
+    "additionalLessons": [
+      {
+        "heading": "5. Plurilinguismo e svantaggio: riconoscere il bisogno senza deficit",
+        "body": "Uno studente che sta apprendendo l'italiano può conoscere i concetti disciplinari ma non riuscire ancora a esprimerli con il lessico scolastico richiesto. La lingua di scolarizzazione è una condizione di accesso a tutte le discipline; perciò l'insegnante osserva separatamente, per quanto possibile, comprensione del contenuto, familiarità con il genere testuale e padronanza linguistica. Immagini, glossari, testi graduati, anticipazione del lessico, esempi e occasioni di produzione orale possono sostenere l'accesso senza impoverire il traguardo concettuale.\n\nIl plurilinguismo è una risorsa identitaria e cognitiva, non una spiegazione automatica di ogni difficoltà. La progettazione considera storia scolastica, continuità, alfabetizzazione nella lingua d'origine e opportunità di partecipazione. Gli adattamenti vanno monitorati: un supporto utile nella fase iniziale può diventare superfluo, mentre una consegna apparentemente chiara può contenere riferimenti culturali impliciti che escludono alcuni studenti.\n\nAnche uno svantaggio economico o una situazione familiare complessa non definiscono le capacità della persona. La scuola individua barriere concrete — accesso ai materiali, tempi, spazi di studio, connessione, carichi di cura — e attiva le risorse istituzionali disponibili. Evita di chiedere esposizioni pubbliche della vita privata o di trasformare la provenienza in un'etichetta. La risposta inclusiva combina aspettative alte e sostegni realistici, osservazione continua e collaborazione con famiglia e servizi nel rispetto delle competenze di ciascuno."
+      }
+    ],
     "topicIds": ["inclusive-teaching", "dsa-bes", "inclusion-disability", "inclusion-background"],
     "sourceIds": ["syllabus", "patterns", "reverse-engineering", "manual-edises", "manual-maps"],
     "reading": [
@@ -371,6 +441,12 @@
     "id": "school-system",
     "title": "10 · Normativa e istituzione scolastica: orientarsi nei riferimenti",
     "subtitle": "Leggere gli atti per oggetto, destinatari e funzione; collegare norma e decisione scolastica.",
+    "additionalLessons": [
+      {
+        "heading": "6. La scuola dentro il sistema: livelli, responsabilità e aggiornamento",
+        "body": "Per orientarsi nella legislazione è utile distinguere i livelli: principi costituzionali, leggi e decreti legislativi, regolamenti, atti amministrativi e documenti di istituto. Non è una graduatoria che risolve ogni caso da sola: occorre verificare competenza, ambito, date, eventuali modifiche e disposizioni attuative. Una circolare può fornire indicazioni amministrative, ma non va automaticamente trattata come una legge; un documento scolastico organizza scelte interne entro il quadro superiore e non può cancellare diritti stabiliti altrove.\n\nIl manuale EdiSES ricostruisce anche l'evoluzione storica dell'istruzione italiana, l'organizzazione dello Stato e il rapporto tra amministrazioni centrali e autonomie territoriali. Questa prospettiva è utile per capire perché una competenza appartenga allo Stato, alla Regione, all'ente locale o all'istituzione scolastica. Per un quesito situazionale, isola l'oggetto, individua chi ha il potere o il dovere pertinente e controlla l'atto nella versione vigente; non dedurre il responsabile dalla sola vicinanza tematica.\n\nI manuali più datati descrivono assetti e denominazioni che possono essere stati aggiornati. Le loro ricostruzioni storiche aiutano a comprendere continuità e riforme, ma gli elementi operativi vanno confrontati con il programma attuale e con fonti istituzionali aggiornate. Per il concorso, annota sia il riferimento previsto dall'Allegato 2-ter sia l'eventuale aggiornamento; nella pratica professionale non applicare una sintesi d'esame come consulenza legale."
+      }
+    ],
     "topicIds": ["school-law", "school-cycles", "school-governance", "teacher-profession", "school-agencies"],
     "sourceIds": ["syllabus", "manual-edises", "manual-facile"],
     "reading": [
@@ -413,6 +489,12 @@
     "id": "digital-learning",
     "title": "12 · Tecnologie, cittadinanza digitale e IA",
     "subtitle": "Scegliere lo strumento per il compito didattico, non il compito per lo strumento.",
+    "additionalLessons": [
+      {
+        "heading": "4. Libri di testo e risorse digitali: selezionare, non accumulare",
+        "body": "La scelta di un libro o di una risorsa digitale è una decisione didattica collegata a curricolo, destinatari e obiettivi. Si esaminano accuratezza dei contenuti, progressione, chiarezza, qualità degli esempi, pluralità delle rappresentazioni, accessibilità e possibilità di usare i materiali in modo flessibile. Una ricca dotazione di video o esercizi interattivi non garantisce che una risorsa sostenga l'apprendimento: occorre vedere che cosa lo studente farà, quale feedback riceverà e come il docente userà le evidenze.\n\nPer un materiale digitale si verificano anche requisiti tecnici e organizzativi: compatibilità con i dispositivi disponibili, leggibilità, sottotitoli o alternative accessibili, modalità offline quando necessaria, licenza d'uso, raccolta dei dati e condizioni del servizio. La scelta e l'adozione di libri di testo seguono procedure e responsabilità collegiali definite; il singolo docente può proporre risorse, ma deve rispettare le decisioni e gli atti applicabili all'istituto.\n\nUn ambiente di apprendimento comprende arredi, strumenti, relazioni, regole, tempi e opportunità di partecipazione. Cambiare la disposizione dei banchi o introdurre una LIM ha valore solo se modifica in modo intenzionale l'interazione o rende accessibile un'attività. Prima di adottare una novità, descrivi il problema didattico, il vantaggio atteso e l'indicatore che ti dirà se il vantaggio si è realizzato. Se non puoi nominare il valore aggiunto, la tecnologia rischia di essere solo decorazione."
+      }
+    ],
     "topicIds": ["digital-pedagogy", "digital-citizenship", "digital-frameworks", "school-ai"],
     "sourceIds": ["syllabus", "patterns", "manual-edises", "manual-facile"],
     "reading": [
@@ -453,6 +535,12 @@
     "id": "english-b2",
     "title": "11 · Inglese B2: leggere il contesto e scegliere la forma",
     "subtitle": "Una strategia verificabile per reading comprehension e use of English.",
+    "additionalLessons": [
+      {
+        "heading": "4. Grammatica in contesto: controllare tempo, riferimento e forma",
+        "body": "Nei quesiti a scelta multipla, la grammatica si risolve meglio procedendo per indizi. Prima identifica il tipo di parola o struttura richiesto; poi controlla il riferimento temporale, il soggetto e il collegamento con la frase precedente. Con i tempi verbali, chiediti se l'azione è conclusa, abituale, in corso o collegata al presente; con i pronomi, verifica a quale nome rinviano; con i connettivi, stabilisci se la relazione è di causa, contrasto, concessione, risultato o successione.\n\nUn esempio originale: “Although the students had prepared carefully, they ___ the instructions before starting the experiment.” La concessione introdotta da although non determina da sola il tempo della seconda forma; il contesto indica quale azione è avvenuta e quando. Risolvi prima la relazione, poi valuta le opzioni grammaticali. Per le preposizioni e i phrasal verbs, considera la collocazione completa, non tradurre separatamente ogni parola.\n\nPer fissare una regola, annota una frase corretta, una variante che cambia significato e la prova che ti ha permesso di scegliere. Errori ricorrenti come confondere present perfect e past simple, omettere l'ausiliare nelle domande indirette o scegliere un connettivo solo per familiarità si correggono con esempi comparati e recupero distribuito, non con liste isolate da memorizzare."
+      }
+    ],
     "topicIds": ["english-reading", "english-use"],
     "sourceIds": ["patterns", "blueprint"],
     "reading": [

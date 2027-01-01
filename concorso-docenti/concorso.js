@@ -155,7 +155,9 @@
       if (unitIds.has(unit.id)) errors.push("ID unità teorica duplicato: " + unit.id);
       unitIds.add(unit.id);
       if (!unit.subtitle || !unit.map || !unit.map.root || !Array.isArray(unit.map.branches) ||
-          !unit.lessons || !unit.contrasts || !unit.case || !unit.retrieval) {
+          !Array.isArray(unit.lessons) ||
+          (unit.additionalLessons && !Array.isArray(unit.additionalLessons)) ||
+          !unit.contrasts || !unit.case || !unit.retrieval) {
         errors.push("Struttura didattica incompleta nell'unità " + unit.id);
       }
       if (!Array.isArray(unit.topicIds) || unit.topicIds.length === 0) {
@@ -362,7 +364,7 @@
           return '<span class="theory-map-node">' + escapeHtml(node) + "</span>";
         }).join("") + "</div><p>" + escapeHtml(branch.relation) + "</p></section>";
     }).join("");
-    var lessons = unit.lessons.map(function (lesson) {
+    var lessons = unit.lessons.concat(unit.additionalLessons || []).map(function (lesson) {
       var paragraphs = lesson.body.split(/\n\s*\n/).map(function (paragraph) {
         return "<p>" + escapeHtml(paragraph.trim()) + "</p>";
       }).join("");
