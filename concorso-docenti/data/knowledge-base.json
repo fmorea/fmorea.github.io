@@ -31,6 +31,12 @@
       "locator": "Esempio storico di formulazione e difficoltà"
     },
     {
+      "id": "historical-2575-v90",
+      "label": "Batteria Concorso 2575 · versione 90",
+      "path": "../Concorso/Domande_2575_v90.pdf",
+      "locator": "Quesiti storici su normativa scolastica, PTOF e libertà d'insegnamento"
+    },
+    {
       "id": "blueprint",
       "label": "Specifiche richieste per questa simulazione",
       "path": null,
