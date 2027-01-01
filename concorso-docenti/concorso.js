@@ -447,6 +447,30 @@
         escapeHtml(schema.sourceNote) + "</p></section>";
   }
 
+  function renderSourceIllustrations(unit) {
+    var illustrations = unit.illustrations || [];
+    if (!illustrations.length) return "";
+
+    var figures = illustrations.map(function (illustration) {
+      var description = illustration.title + " · pagina " + illustration.page +
+        " di Concorso docenti 2024-25 facile";
+      return '<figure class="source-illustration"><a href="' +
+        escapeHtml(illustration.image) + '" target="_blank" rel="noopener" aria-label="' +
+        escapeHtml("Apri l'immagine: " + description) + '">' +
+        '<img src="' + escapeHtml(illustration.image) + '" alt="' +
+        escapeHtml(illustration.alt) + '" loading="lazy" decoding="async">' +
+        "</a><figcaption><strong>" + escapeHtml(illustration.title) +
+        "</strong><span>Concorso docenti 2024-25 facile, p. " +
+        escapeHtml(String(illustration.page)) + ".</span></figcaption></figure>";
+    }).join("");
+
+    return '<section class="source-illustrations" aria-labelledby="source-illustrations-title">' +
+      '<header><span>Schemi originali dal manuale</span><h3 id="source-illustrations-title">' +
+      "Le pagine di Concorso docenti 2024-25 facile</h3><p>Immagini delle tavole di riferimento; selezionale per aprirle a dimensione intera.</p></header>" +
+      '<div class="source-illustration-list">' + figures + "</div>" +
+      '<p class="source-illustration-credit">Riproduzioni inserite con autorizzazione degli autori.</p></section>';
+  }
+
   function renderTheoryUnit(unit, chapterIndex, chapterCount) {
     var chapterTitle = unit.title.replace(/^\d+\s*[·.-]\s*/, "");
     var schema = getTheorySchema(unit.id);
@@ -498,6 +522,7 @@
       progressPercent + '"><span style="width:' + progressPercent + '%"></span></div>' +
       '<p class="chapter-progress-label">Percorso completato: ' + progressPercent + "%</p></header>" +
       '<div class="theory-unit-body">' + renderTheorySchema(schema) +
+      renderSourceIllustrations(unit) +
       '<details class="theory-map"><summary>Mappa concettuale dei nuclei</summary>' +
       '<div class="theory-map-root">' + escapeHtml(unit.map.root) + "</div>" +
       '<div class="theory-map-branches">' + mapBranches + "</div></details>" +

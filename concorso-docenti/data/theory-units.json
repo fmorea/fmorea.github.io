@@ -261,6 +261,22 @@
     "id": "teaching-methods",
     "title": "6 · Metodologie: dal nome dell'attività alla sua struttura",
     "subtitle": "Riconoscere cosa fa davvero l'allievo, quale ruolo assume il docente e come si verifica l'apprendimento.",
+    "illustrations": [
+      {
+        "title": "Didattica e approcci didattici",
+        "image": "assets/manual-facile/didattica-approcci-p292.jpg",
+        "alt": "Pagina 292: confronto fra pedagogia e didattica e schema degli approcci didattici.",
+        "page": 292,
+        "sourceId": "manual-facile"
+      },
+      {
+        "title": "Didattica per concetti e mappe concettuali",
+        "image": "assets/manual-facile/didattica-per-concetti-p293.jpg",
+        "alt": "Pagina 293: percorso interdisciplinare per concetti e tipologie di mappe concettuali.",
+        "page": 293,
+        "sourceId": "manual-facile"
+      }
+    ],
     "additionalLessons": [
       {
         "heading": "5. Spiegazione, lezione frontale e scoperta: scegliere con criterio",
@@ -314,6 +330,15 @@
     "id": "curriculum-design",
     "title": "7 · Progettare: dall'offerta della scuola al compito",
     "subtitle": "Tenere insieme PTOF, curricolo, obiettivi, risultati attesi, attività ed evidenze.",
+    "illustrations": [
+      {
+        "title": "Orientamento e curricolo orientativo",
+        "image": "assets/manual-facile/curricolo-orientativo-p279.jpg",
+        "alt": "Pagina 279: schema del curricolo orientativo, con moduli, e-portfolio, tutoraggio e azioni di orientamento.",
+        "page": 279,
+        "sourceId": "manual-facile"
+      }
+    ],
     "additionalLessons": [
       {
         "heading": "5. Continuità e orientamento come progettazione nel tempo",
@@ -367,6 +392,29 @@
     "id": "assessment-evidence",
     "title": "8 · Osservazione e valutazione: decidere a partire dalle evidenze",
     "subtitle": "Distinguere funzione, tempo e uso della valutazione; trasformare l'errore in informazione utile.",
+    "illustrations": [
+      {
+        "title": "Osservazione didattica",
+        "image": "assets/manual-facile/osservazione-p324.jpg",
+        "alt": "Pagina 324: finalità e tipologie dell'osservazione didattica.",
+        "page": 324,
+        "sourceId": "manual-facile"
+      },
+      {
+        "title": "Metodi di osservazione e analisi dei risultati",
+        "image": "assets/manual-facile/metodi-osservazione-p325.jpg",
+        "alt": "Pagina 325: strumenti per raccogliere dati osservativi e passaggi per analizzare i risultati.",
+        "page": 325,
+        "sourceId": "manual-facile"
+      },
+      {
+        "title": "Valutazione didattica",
+        "image": "assets/manual-facile/valutazione-p326.jpg",
+        "alt": "Pagina 326: valutazione diagnostica, formativa e sommativa e livelli di analisi.",
+        "page": 326,
+        "sourceId": "manual-facile"
+      }
+    ],
     "additionalLessons": [
       {
         "heading": "4. Qualità della valutazione: criteri, prove e interpretazione",
@@ -465,6 +513,15 @@
     "id": "school-system",
     "title": "10 · Normativa e istituzione scolastica: orientarsi nei riferimenti",
     "subtitle": "Leggere gli atti per oggetto, destinatari e funzione; collegare norma e decisione scolastica.",
+    "illustrations": [
+      {
+        "title": "Mappa tematica delle fonti normative scolastiche",
+        "image": "assets/manual-facile/mappa-fonti-p208.jpg",
+        "alt": "Pagina 208: mappa delle fonti suddivisa in norme generali, autonomia scolastica e governance.",
+        "page": 208,
+        "sourceId": "manual-facile"
+      }
+    ],
     "additionalLessons": [
       {
         "heading": "6. La scuola dentro il sistema: livelli, responsabilità e aggiornamento",

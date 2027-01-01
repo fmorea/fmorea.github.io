@@ -179,6 +179,17 @@ units.forEach((unit) => {
       addError(`Riferimento di lettura incompleto nell'unità ${unit.id}`);
     }
   });
+  (unit.illustrations || []).forEach((illustration) => {
+    const imagePath = path.resolve(__dirname, illustration.image || "");
+    const relativeImagePath = path.relative(__dirname, imagePath);
+    if (!illustration.title || !illustration.alt || !Number.isInteger(illustration.page) ||
+        !sourceIds.has(illustration.sourceId) || !illustration.image ||
+        relativeImagePath.startsWith("..") || path.isAbsolute(relativeImagePath)) {
+      addError(`Riferimento immagine non valido nell'unità ${unit.id}`);
+    } else if (!fs.existsSync(imagePath)) {
+      addError(`Immagine sorgente mancante nell'unità ${unit.id}: ${illustration.image}`);
+    }
+  });
 });
 
 schemas.forEach((schema) => {
