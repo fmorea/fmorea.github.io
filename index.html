@@ -1076,6 +1076,95 @@ nav .nav-logo {
       text-align: left;
     }
 
+    .concorso-section {
+      margin: 22px 0 18px;
+      padding: 20px;
+      border: 1px solid #fecaca;
+      border-top: 4px solid #b91c1c;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff7f7 0%, #fff 72%);
+      text-align: left;
+    }
+
+    .concorso-section-label {
+      display: block;
+      margin-bottom: 5px;
+      color: #991b1b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .concorso-section h2 {
+      margin: 0 0 5px;
+      font-size: 21px;
+    }
+
+    .concorso-section-intro {
+      max-width: 740px;
+      margin: 0 0 15px;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    .concorso-feature-card {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 16px;
+      border: 1px solid #fecaca;
+      border-radius: 13px;
+      background: #fff;
+      color: #0f172a;
+      text-align: left;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(127, 29, 29, .08);
+      transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+
+    .concorso-feature-card:hover,
+    .concorso-feature-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: #b91c1c;
+      box-shadow: 0 12px 26px rgba(127, 29, 29, .14);
+    }
+
+    .concorso-feature-icon {
+      display: inline-flex;
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #fecaca;
+      border-radius: 14px;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .concorso-feature-copy { min-width: 0; flex: 1 1 auto; }
+    .concorso-feature-copy strong { display: block; margin-bottom: 3px; font-size: 17px; }
+    .concorso-feature-copy span { display: block; color: #475569; font-size: 13px; }
+    .concorso-feature-arrow { flex: 0 0 auto; color: #b91c1c; font-size: 24px; font-weight: 800; }
+
+    .concorso-feature-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 13px;
+    }
+
+    .concorso-feature-metrics span {
+      padding: 5px 9px;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      background: #fff;
+      color: #7f1d1d;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
     .tool-card {
       display: inline-block;
       width: 32%;
@@ -1174,20 +1263,6 @@ nav .nav-logo {
       -ms-flex-align: center;
       align-items: center;
       gap: 6px;
-    }
-
-    .tool-badge-new {
-      display: inline-block;
-      padding: 1px 7px;
-      border: 1px solid #bfdbfe;
-      border-radius: 9999px;
-      background: #eff6ff;
-      color: #1d4ed8;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .05em;
-      text-transform: uppercase;
-      line-height: 1.5;
     }
 
     .tool-card-title {
@@ -1396,6 +1471,12 @@ nav .nav-logo {
       .tool-card-icon { width: 34px; height: 34px; border-radius: 9px; }
       .tool-card-title { font-size: 14px; }
       .tool-card-desc { font-size: 11.5px; }
+      .concorso-section { margin: 16px 0; padding: 15px; border-radius: 13px; }
+      .concorso-feature-card { gap: 11px; padding: 12px; }
+      .concorso-feature-icon { width: 44px; height: 44px; flex-basis: 44px; border-radius: 11px; }
+      .concorso-feature-copy strong { font-size: 15px; }
+      .concorso-feature-copy span { font-size: 12px; }
+      .concorso-feature-arrow { font-size: 21px; }
       .lesson-image-wrap { min-height: 240px; padding: 8px; }
       .lesson-image { max-height: none; }
       .lesson-zoom-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; gap: 6px; padding: 8px; }
@@ -1845,9 +1926,27 @@ nav .nav-logo {
         <span class="rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800" style="padding: 5px 12px; display: inline-block;" data-i18n="platform_badge">Piattaforma didattica</span>
         <h1 data-i18n="hero_title">Da dove vuoi iniziare?</h1>
 
+        <section class="concorso-section" aria-labelledby="concorso-section-title">
+          <span class="concorso-section-label" data-i18n="concorso_section_label">Preparazione concorsi pubblici</span>
+          <h2 id="concorso-section-title" data-i18n="concorso_section_title">Preparati ai concorsi pubblici</h2>
+          <a href="concorso-docenti/index.html" class="concorso-feature-card" id="home-tool-concorso">
+            <span class="concorso-feature-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
+                <path d="M4 5.5v16M8 7h8M8 11h8M8 15h5"></path>
+              </svg>
+            </span>
+            <span class="concorso-feature-copy">
+              <strong data-i18n="tool_concorso_title">Concorso docenti · Teoria e simulazione</strong>
+              <span data-i18n="tool_concorso_desc">50 quesiti · ripasso adattivo · schede per argomento</span>
+            </span>
+            <span class="concorso-feature-arrow" aria-hidden="true">→</span>
+          </a>
+        </section>
+
         <!-- LABORATORI E STRUMENTI INTERATTIVI IN CIMA -->
         <section class="tools-section" aria-labelledby="tools-section-title">
-          <span id="tools-section-title" class="tools-section-label" data-i18n="tools_section_title">Strumenti interattivi</span>
+          <span id="tools-section-title" class="tools-section-label" data-i18n="tools_section_title">Toolkit didattici per studenti</span>
           <div class="tools-grid">
             <a href="resistenze.html" class="tool-card" id="home-tool-resistenze">
               <span class="tool-card-icon" aria-hidden="true">
@@ -1863,7 +1962,6 @@ nav .nav-logo {
               <span class="tool-card-body">
                 <span class="tool-card-head">
                   <span class="tool-card-title" data-i18n="tool_resistenze_title">Codice colori resistenze</span>
-                  <span class="tool-badge-new" data-i18n="badge_new">Nuovo</span>
                 </span>
                 <span class="tool-card-desc" data-i18n="tool_resistenze_desc">3–6 bande · colori ↔ Ω · serie E12/E24</span>
               </span>
@@ -1889,7 +1987,6 @@ nav .nav-logo {
               <span class="tool-card-body">
                 <span class="tool-card-head">
                   <span class="tool-card-title" data-i18n="tool_breadboard_title">Simulatore Breadboard</span>
-                  <span class="tool-badge-new" data-i18n="badge_new">Nuovo</span>
                 </span>
                 <span class="tool-card-desc" data-i18n="tool_breadboard_desc">Resistenze, LED, NPN, voltmetro e schema live</span>
               </span>
@@ -1905,7 +2002,6 @@ nav .nav-logo {
               <span class="tool-card-body">
                 <span class="tool-card-head">
                   <span class="tool-card-title" data-i18n="tool_elettronica_title">Laboratorio AC, Diodi &amp; BJT</span>
-                  <span class="tool-badge-new" data-i18n="badge_new">Nuovo</span>
                 </span>
                 <span class="tool-card-desc" data-i18n="tool_elettronica_desc">Fasori, oscilloscopio RC/RLC, 1N4148, raddrizzatori e BJT</span>
               </span>
@@ -1930,25 +2026,8 @@ nav .nav-logo {
               <span class="tool-card-body">
                 <span class="tool-card-head">
                   <span class="tool-card-title" data-i18n="tool_arduino_title">Simulatore Arduino Uno</span>
-                  <span class="tool-badge-new" data-i18n="badge_new">Nuovo</span>
                 </span>
                 <span class="tool-card-desc" data-i18n="tool_arduino_desc">16 esperienze · sketch C++, pin I/O, PWM e seriale</span>
-              </span>
-              <span class="tool-card-arrow" aria-hidden="true">→</span>
-            </a>
-            <a href="concorso-docenti/index.html" class="tool-card" id="home-tool-concorso">
-              <span class="tool-card-icon" aria-hidden="true" style="background: #fef2f2; border-color: #fecaca; color: #b91c1c;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
-                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path>
-                  <path d="M4 5.5v16M8 7h8M8 11h8M8 15h5"></path>
-                </svg>
-              </span>
-              <span class="tool-card-body">
-                <span class="tool-card-head">
-                  <span class="tool-card-title" data-i18n="tool_concorso_title">Concorso docenti · Teoria e simulazione</span>
-                  <span class="tool-badge-new" data-i18n="badge_new">Nuovo</span>
-                </span>
-                <span class="tool-card-desc" data-i18n="tool_concorso_desc">50 quesiti · ripasso adattivo · schede per argomento</span>
               </span>
               <span class="tool-card-arrow" aria-hidden="true">→</span>
             </a>
@@ -1966,7 +2045,6 @@ nav .nav-logo {
               <span class="tool-card-body">
                 <span class="tool-card-head">
                   <span class="tool-card-title" data-i18n="tool_fibra_title">Laboratorio Fibra ottica FTTH</span>
-                  <span class="tool-badge-new" data-i18n="badge_new">Nuovo</span>
                 </span>
                 <span class="tool-card-desc" data-i18n="tool_fibra_desc">Rete FTTH · PFS, splitter, PTE e dissezione cavo TOL60</span>
               </span>
@@ -1986,7 +2064,6 @@ nav .nav-logo {
               <span class="tool-card-body">
                 <span class="tool-card-head">
                   <span class="tool-card-title" data-i18n="tool_programmazione_title">Programmazione</span>
-                  <span class="tool-badge-new" data-i18n="badge_new">Nuovo</span>
                 </span>
                 <span class="tool-card-desc" data-i18n="tool_programmazione_desc">Editor C · Linux WebAssembly (v86) · 11 template C</span>
               </span>
@@ -3045,8 +3122,7 @@ nav .nav-logo {
         mode_erasmus_action: "Apri presentazione (EN) →",
         home_erasmus_title: "Presentazione Erasmus+ (4B INF)",
         home_erasmus_desc: "Telecomunicazioni · Presentazione in inglese per docenti in visita Erasmus+",
-        tools_section_title: "Strumenti interattivi",
-        badge_new: "Nuovo",
+        tools_section_title: "Toolkit didattici per studenti",
         tool_resistenze_title: "Codice colori resistenze",
         tool_resistenze_desc: "3–6 bande · colori ↔ Ω · serie E12/E24",
         tool_breadboard_title: "Breadboard & simulatore DC",
@@ -3059,6 +3135,8 @@ nav .nav-logo {
         tool_fibra_desc: "Rete FTTH · PFS, splitter, PTE e dissezione cavo TOL60",
         tool_concorso_title: "Concorso docenti · Teoria e simulazione",
         tool_concorso_desc: "50 quesiti · ripasso adattivo · schede per argomento",
+        concorso_section_label: "Preparazione concorsi pubblici",
+        concorso_section_title: "Preparati ai concorsi pubblici",
         tool_programmazione_title: "Laboratorio C",
         tool_programmazione_desc: "Editor C · Linux WebAssembly (v86) · 11 template C",
         qrcode_badge: "Accesso Rapido Mobile",
@@ -3205,8 +3283,7 @@ nav .nav-logo {
         mode_erasmus_action: "Open presentation (EN) →",
         home_erasmus_title: "Erasmus+ Presentation (4B INF)",
         home_erasmus_desc: "Telecommunications · English presentation for visiting Erasmus+ teachers",
-        tools_section_title: "Interactive Tools",
-        badge_new: "New",
+        tools_section_title: "Interactive toolkits for students",
         tool_resistenze_title: "Resistor Color Code",
         tool_resistenze_desc: "3–6 bands · colors ↔ Ω · E12/E24 series",
         tool_breadboard_title: "Breadboard & DC Simulator",
@@ -3219,6 +3296,8 @@ nav .nav-logo {
         tool_fibra_desc: "FTTH network · FDH, splitters, terminal boxes & TOL60 cable dissection",
         tool_concorso_title: "Teacher recruitment · Theory & exam",
         tool_concorso_desc: "50 questions · adaptive review · topic study cards",
+        concorso_section_label: "Public service exam preparation",
+        concorso_section_title: "Prepare for public service exams",
         tool_programmazione_title: "C Programming Lab",
         tool_programmazione_desc: "C editor · Linux WebAssembly (v86) · 11 C templates",
         qrcode_badge: "Quick Mobile Access",
